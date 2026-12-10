@@ -40,6 +40,19 @@
           "value": "nosniff"
         }
       ]
+    },
+    {
+      "source": "/crm-entry(.html)?",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -57,6 +70,14 @@
     },
     {
       "source": "/CRM/",
+      "destination": "/crm-entry.html"
+    },
+    {
+      "source": "/experience",
+      "destination": "/experience.html"
+    },
+    {
+      "source": "/crm-entry",
       "destination": "/crm-entry.html"
     }
   ]
