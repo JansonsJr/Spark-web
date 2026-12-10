@@ -40,6 +40,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a|
  else{const [b,hash]=h.split('#');const u=new URL(b,location.href);u.searchParams.set('lang',l);a.href=u.pathname.split('/').pop()+u.search+(hash?'#'+hash:'')}},true);
 /* Autoplay muted clips only while visible */
 const vids=document.querySelectorAll('video[data-autoplay]');if(vids.length&&'IntersectionObserver'in window){const vo=new IntersectionObserver(es=>es.forEach(x=>{const v=x.target;if(x.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{threshold:.25});vids.forEach(v=>vo.observe(v))}
+/* Footage: tap a clip to play or pause it */
+document.querySelectorAll('.sb-clip').forEach(b=>{const v=b.querySelector('video');const st=()=>b.classList.toggle('playing',!v.paused);v.addEventListener('play',st);v.addEventListener('pause',st);b.addEventListener('click',()=>v.paused?v.play().catch(()=>{}):v.pause())});
 /* Reveal on scroll and count-up numbers ([data-rv], [data-count]) */
 const els=document.querySelectorAll('[data-rv],[data-count],.g-track');if(!els.length)return;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -1,0 +1,122 @@
+/* SPARK BOT – defence page. One family (Archivo), slate + fog, deck-yellow only for actions. */
+body.sbot{--night:#10202a;--deep:#0b161d;--fog:#e9ecea;--ink:#1b2328;--steel:#61717a;--line:#c9d0cd;--dline:#ffffff1f;--deck:#f2c230;
+ margin:0;background:var(--fog);color:var(--ink);font:400 17px/1.6 Archivo,Roboto,Arial,sans-serif;font-stretch:100%}
+.sbot h1,.sbot h2,.sbot h3{margin:0;font-family:Archivo,Arial,sans-serif;font-weight:800;font-stretch:112%;letter-spacing:-.025em;line-height:1}
+.sbot p{margin:0}
+.sb-wrap{max-width:1240px;margin:0 auto;padding:0 5vw}
+.sb-dark{background:var(--night);color:#fff}
+.sb-btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;background:var(--deck);color:#10202a;font:700 16px Archivo,Arial,sans-serif;text-decoration:none;border:2px solid var(--deck)}
+.sb-btn:hover{background:#ffd34a;border-color:#ffd34a}
+.sb-btn.line{background:none;color:inherit;border-color:currentColor}.sb-btn.line:hover{background:#ffffff14}
+.sb-btn:focus-visible,.sb-clip:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* Hero: the boat at speed, full bleed; the claim and four figures on top */
+.sb-hero{position:relative;min-height:calc(100svh - 72px);display:flex;flex-direction:column;justify-content:flex-end;color:#fff;overflow:hidden;background:var(--deep)}
+.sb-hero-media{position:absolute;inset:0}
+.sb-hero-media img,.sb-hero-media video{width:100%;height:100%;object-fit:cover;object-position:60% 55%}
+.sb-hero-media video{display:none}
+.sb-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b161d00 30%,#0b161dd9 78%,#0b161d 100%),linear-gradient(90deg,#0b161d99,#0b161d00 60%)}
+.sb-hero-in{position:relative;z-index:1;width:100%;max-width:1240px;margin:0 auto;padding:0 5vw 40px}
+.sb-hero h1{font-size:clamp(56px,10.5vw,168px);font-stretch:118%;max-width:9.5ch;line-height:.9;letter-spacing:-.035em}
+.sb-hero h1 span{display:block;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+.sb-hero h1 span:nth-child(2){animation-delay:.12s}.sb-hero h1 span:nth-child(3){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(.35em)}}
+.sb-lede{max-width:34em;margin-top:26px;font-size:clamp(18px,1.6vw,21px);color:#d9e1e5}
+.sb-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.sb-figs{position:relative;z-index:1;border-top:1px solid var(--dline);background:#0b161de6}
+.sb-figs dl{max-width:1240px;margin:0 auto;padding:0 5vw;display:grid;grid-template-columns:repeat(4,1fr)}
+.sb-figs div{padding:22px 0}.sb-figs div+div{padding-left:28px;border-left:1px solid var(--dline)}
+.sb-figs dt{font-size:14px;color:#9fb0ba}.sb-figs dd{margin:4px 0 0;font:800 clamp(28px,3vw,44px)/1 Archivo,Arial,sans-serif;font-stretch:112%;letter-spacing:-.02em}
+.sb-figs small{font-size:.5em;font-weight:600;margin-left:4px;color:#9fb0ba}
+
+/* Statement */
+.sb-statement{padding:clamp(72px,10vw,140px) 0}
+.sb-statement p{font:600 clamp(26px,3.2vw,44px)/1.2 Archivo,Arial,sans-serif;font-stretch:104%;letter-spacing:-.015em;max-width:24em}
+.sb-statement p+p{margin-top:28px;font-size:clamp(17px,1.4vw,19px);font-weight:400;line-height:1.6;color:var(--steel);max-width:44em}
+.sb-statement strong{font-weight:700;color:var(--ink)}
+
+/* Section heads */
+.sb-head{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:end;margin-bottom:48px}
+.sb-head h2{font-size:clamp(40px,5.6vw,84px)}
+.sb-head p{color:var(--steel);max-width:30em}.sb-dark .sb-head p{color:#9fb0ba}
+
+/* Platforms */
+.sb-platforms{padding:0 0 clamp(72px,10vw,140px)}
+.sb-plat{display:grid;grid-template-columns:1.25fr 1fr;gap:5vw;align-items:center;padding:48px 0;border-top:2px solid var(--ink)}
+.sb-plat+.sb-plat{border-top-width:1px;border-color:var(--line)}
+.sb-plat.flip .sb-plat-img{order:2}
+.sb-plat-img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#dfe4e2}
+.sb-plat-img.render{object-fit:contain;background:none}
+.sb-plat h3{font-size:clamp(32px,3.4vw,52px)}
+.sb-plat .role{margin:14px 0 26px;color:var(--steel);max-width:30em}
+.sb-specs{width:100%;border-collapse:collapse;font-size:16px}
+.sb-specs th,.sb-specs td{text-align:left;padding:11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.sb-specs th{font-weight:400;color:var(--steel);width:44%}
+.sb-specs td{font-weight:700}
+.sb-fine{margin-top:12px;font-size:13px;color:var(--steel)}
+
+/* Footage */
+.sb-footage{padding:clamp(72px,10vw,140px) 0}
+.sb-clips{display:grid;grid-template-columns:1.6fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:min(86vh,860px)}
+.sb-clip{position:relative;margin:0;overflow:hidden;background:var(--deep);cursor:pointer;border:0;padding:0}
+.sb-clip:first-child{grid-row:span 2}
+.sb-clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sb-clip figcaption{position:absolute;left:16px;right:16px;bottom:14px;font-size:14px;color:#fff;text-shadow:0 1px 8px #0009}
+.sb-clip .play{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:#10202acc;display:grid;place-items:center;transition:opacity .3s}
+.sb-clip .play:before{content:"";margin-left:3px;border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.sb-clip.playing .play{opacity:0}
+
+/* Sequence: launch, transit, control */
+.sb-ops{padding:clamp(72px,10vw,140px) 0}
+.sb-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;counter-reset:s;list-style:none;margin:0;padding:0}
+.sb-steps li{counter-increment:s}
+.sb-steps img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.sb-steps h3{font-size:26px;margin:18px 0 8px}
+.sb-steps h3:before{content:counter(s);display:inline-block;width:1.6em;color:var(--steel);font-weight:600}
+.sb-steps p{color:var(--steel);font-size:16px;max-width:26em}
+
+/* Electric vs combustion */
+.sb-why{padding:clamp(72px,10vw,140px) 0}
+.sb-why-in{display:grid;grid-template-columns:1fr 1.1fr;gap:6vw;align-items:start}
+.sb-why h2{font-size:clamp(40px,5vw,76px)}
+.sb-why .sb-why-copy p{margin-top:22px;color:#c9d4da;max-width:30em}
+.sb-cmp{width:100%;border-collapse:collapse;font-size:16px}
+.sb-cmp th,.sb-cmp td{padding:15px 10px 15px 0;text-align:left;border-bottom:1px solid var(--dline)}
+.sb-cmp thead th{font-weight:600;color:#9fb0ba;font-size:14px}
+.sb-cmp tbody th{font-weight:400;color:#9fb0ba}
+.sb-cmp td{color:#c9d4da}.sb-cmp td+td{color:#fff;font-weight:700}
+
+/* Systems */
+.sb-systems{padding:clamp(72px,10vw,140px) 0}
+.sb-dl{display:grid;grid-template-columns:repeat(3,1fr);gap:0 5vw;margin:0}
+.sb-dl div{padding:22px 0;border-top:1px solid var(--line)}
+.sb-dl dt{font-weight:700;font-size:19px}.sb-dl dd{margin:6px 0 0;color:var(--steel);font-size:16px}
+
+/* Built in Riga */
+.sb-build{display:grid;grid-template-columns:1fr 1fr;min-height:640px}
+.sb-build-img{position:relative}.sb-build-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sb-build-copy{padding:clamp(56px,8vw,110px) 5vw;display:flex;flex-direction:column;justify-content:center}
+.sb-build-copy h2{font-size:clamp(38px,4.6vw,68px)}
+.sb-build-copy p{margin-top:22px;color:#c9d4da;max-width:32em}
+.sb-map{margin-top:32px;width:100%;max-width:520px;aspect-ratio:16/9;object-fit:cover;display:block;opacity:.92}
+.sb-map-cap{margin-top:8px;font-size:13px;color:#9fb0ba}
+
+/* Close */
+.sb-close{padding:clamp(80px,12vw,160px) 0;text-align:left}
+.sb-close h2{font-size:clamp(44px,7vw,112px);max-width:11ch}
+.sb-close p{margin-top:24px;color:var(--steel);max-width:34em}
+.sb-close .sb-actions .line{color:var(--ink)}
+.sbot .sf{background:var(--night)}
+
+@media (max-width:980px){
+ .sb-hero{min-height:100svh}
+ .sb-hero-media img{display:none}.sb-hero-media video{display:block}
+ .sb-hero-in{padding-bottom:28px}
+ .sb-figs dl{grid-template-columns:1fr 1fr}.sb-figs div:nth-child(3){padding-left:0;border-left:0}.sb-figs div:nth-child(n+3){border-top:1px solid var(--dline)}
+ .sb-head,.sb-plat,.sb-why-in,.sb-build{grid-template-columns:1fr}.sb-plat.flip .sb-plat-img{order:0}
+ .sb-clips{grid-template-columns:1fr 1fr;grid-template-rows:none;height:auto}.sb-clip{aspect-ratio:9/16}.sb-clip:first-child{grid-column:span 2;grid-row:auto;aspect-ratio:4/5}
+ .sb-steps{grid-template-columns:1fr;gap:40px}.sb-steps img{aspect-ratio:4/3}
+ .sb-dl{grid-template-columns:1fr}
+ .sb-build-img{min-height:60vh}
+}
+@media (prefers-reduced-motion:reduce){.sb-hero h1 span{animation:none}}
