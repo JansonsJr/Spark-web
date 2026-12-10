@@ -112,5 +112,5 @@ Jānis asked for a 3D test viewer in the configurator now, with AR, ahead of the
 - Model: `frontend/models/spark270-test.glb`, converted from `SPARK-3D-Lab.html` (SPARK 270 CAD design study, **not the ST330**), welded and simplified to 3.3 MB, true scale in metres.
 - Viewer: Google `<model-viewer>` 4.4.0, self-hosted in `frontend/vendor/` (Apache-2.0), loaded only when "3D View" is opened.
 - AR: WebXR (Android Chrome + ARCore) and Quick Look (iPhone / iPad) show the colours chosen in the viewer; the Scene Viewer fallback on Android shows the file's default colours.
-- Hull / deck colours in the viewer are illustrative test colours: not RAL, not priced, not saved in the configuration or offer.
+- Hull and deck are always one colour. The colour is chosen in Design (4 standard colours + custom on request) and drives the 3D model and AR. Hex values are screen approximations, not RAL.
 - When the real ST330 model exists: replace the GLB (keep material names `Hull`, `Deck`, `Floor`, `Trim`, `Hardware`), and drive colours from the CRM catalog instead of the test palette.
