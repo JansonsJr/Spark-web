@@ -210,3 +210,20 @@ body.pg.bot{--k:#0b0d0c;--p:#121614;--ln:#2a302c;--tx:#e8eae6;--mu:#98a199;--ac:
  .offer-dock{bottom:var(--tb)!important}
  .sp-sound-tip{bottom:calc(var(--tb) + 16px)!important}
 }
+/* Phone: no top bar – floating logo that retracts to the icon on scroll; tools live in the menu */
+.sh-logo .lg-d{display:none}
+.sh-mob-tools{display:flex;gap:10px;align-items:center}
+@media (max-width:1080px){
+ .sh,.sh.overlay,.sh.overlay.solid,.sh.overlay.menu-open{position:fixed;top:0;left:0;right:0;height:auto;padding:calc(12px + env(safe-area-inset-top)) 5vw 0;background:none;border:0;pointer-events:none}
+ .sh.overlay:before{display:none}
+ .sh-logo,.sh .tb,.sh .sh-mob{pointer-events:auto}
+ .sh-logo{width:110px;overflow:hidden;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+ .sh-logo img{width:110px;height:26px}
+ .sh.scrolled:not(.mob) .sh-logo{width:23px}
+ .sh.light:not(.mob) .sh-logo .lg-w{display:none}.sh.light:not(.mob) .sh-logo .lg-d{display:block}
+ .config-page .sh:not(.mob) .sh-logo{width:23px}
+ .sh-tools{display:none}
+ .sh-mob{padding-top:calc(58px + env(safe-area-inset-top));z-index:-1}
+ .sh-mob .sh-mob-tools select,.sh-mob .sh-mob-tools #sound-toggle{height:38px}
+ body.config-page{padding-top:0}
+}

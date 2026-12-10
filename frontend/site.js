@@ -21,7 +21,11 @@ if(sh){
  /* Active tab on the configurator page follows the hash */
  const tabs=sh.querySelectorAll('.tb-i[data-tb]');const hashTab=()=>{if(!/explore\.html$|\/explore$|\/offers$/.test(location.pathname))return;const h=location.hash;const k=h.startsWith('#inventory')?'boats':(!h||h.startsWith('#configurator'))?'build':'';tabs.forEach(t=>t.toggleAttribute('aria-current',t.dataset.tb===k))};addEventListener('hashchange',hashTab);hashTab();
  sh.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{setMob(false);closeAll();sync()}));
- if(sh.classList.contains('overlay')){const f=()=>sh.classList.toggle('solid',scrollY>40);addEventListener('scroll',f,{passive:true});f()}
+ {const f=()=>{sh.classList.toggle('solid',scrollY>40);sh.classList.toggle('scrolled',scrollY>40)};addEventListener('scroll',f,{passive:true});f()}
+ /* Phone: language and sound move into the menu */
+ const tools=sh.querySelector('.sh-tools'),mt=sh.querySelector('.sh-mob-tools'),mq=matchMedia('(max-width:1080px)');
+ const place=()=>{if(!tools||!mt)return;const items=[...(mq.matches?tools:mt).querySelectorAll(':scope > select,:scope > #sound-toggle')];(mq.matches?items:items.reverse()).forEach(n=>mq.matches?mt.append(n):tools.prepend(n))};
+ mq.addEventListener?.('change',place);place();
 }
 function current(){return html.lang==='lv'?'lv':'en'}
 function label(){const l=current();document.querySelectorAll('[data-en][data-lv]').forEach(n=>{const v=n.dataset[l];if(n.textContent!==v)n.textContent=v});try{localStorage.setItem('sparkLang',l)}catch(e){}}
