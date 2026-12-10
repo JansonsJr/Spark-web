@@ -14,8 +14,12 @@ if(sh){
   g.addEventListener('focusout',e=>{if(!g.contains(e.relatedTarget))close()})});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAll();setMob(false);sync()}});
  document.addEventListener('click',e=>{if(!sh.contains(e.target)){closeAll();sync()}});
- function setMob(on){sh.classList.toggle('mob',on);burger?.setAttribute('aria-expanded',String(on));mob?.setAttribute('aria-hidden',String(!on));document.body.classList.toggle('menu-lock',on);sync()}
+ const tbm=sh.querySelector('.tb-menu');
+ function setMob(on){sh.classList.toggle('mob',on);burger?.setAttribute('aria-expanded',String(on));tbm?.setAttribute('aria-expanded',String(on));mob?.setAttribute('aria-hidden',String(!on));document.body.classList.toggle('menu-lock',on);sync()}
  burger?.addEventListener('click',()=>setMob(!sh.classList.contains('mob')));
+ tbm?.addEventListener('click',()=>setMob(!sh.classList.contains('mob')));
+ /* Active tab on the configurator page follows the hash */
+ const tabs=sh.querySelectorAll('.tb-i[data-tb]');const hashTab=()=>{if(!/explore\.html$|\/explore$|\/offers$/.test(location.pathname))return;const h=location.hash;const k=h.startsWith('#inventory')?'boats':(!h||h.startsWith('#configurator'))?'build':'';tabs.forEach(t=>t.toggleAttribute('aria-current',t.dataset.tb===k))};addEventListener('hashchange',hashTab);hashTab();
  sh.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{setMob(false);closeAll();sync()}));
  if(sh.classList.contains('overlay')){const f=()=>sh.classList.toggle('solid',scrollY>40);addEventListener('scroll',f,{passive:true});f()}
 }
