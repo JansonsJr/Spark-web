@@ -1,0 +1,80 @@
+/* Shared SPARK site chrome: top menu (.sh) and footer (.sf). Used by every page. */
+.sh,.sh *,.sf,.sf *{box-sizing:border-box}
+.sh{position:sticky;top:0;z-index:9500;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:72px;padding:14px 5vw;background:#0d1b2a;color:#fff;font:400 13px/1.2 Roboto,Arial,sans-serif;transition:background .35s,box-shadow .35s}
+.sh.overlay{position:fixed;left:0;right:0;background:linear-gradient(#0d1b2acc,#0d1b2a00)}
+.sh.overlay.solid{background:#0d1b2af2;box-shadow:0 1px 0 #ffffff14}
+.sh-logo{display:block;flex:none;line-height:0;background:none!important;padding:0!important;box-shadow:none!important}
+.sh-logo img{display:block;width:136px;height:auto;max-width:none}
+.sh-nav{display:flex;align-items:center;gap:22px;flex-wrap:nowrap}
+.sh-nav a{color:#fff;text-decoration:none;white-space:nowrap;background:none;border:0;padding:4px 0}
+.sh-nav a:hover,.sh-nav a[aria-current=page]{text-decoration:underline;text-underline-offset:6px}
+.sh-tools{display:flex;align-items:center;gap:10px}
+.sh select{appearance:auto;color:#fff;background:#0d1b2a;border:1px solid #ffffff80;border-radius:3px;padding:6px 8px;font:500 13px Roboto,Arial,sans-serif;cursor:pointer}
+.sh #sound-toggle{display:flex;align-items:center;justify-content:center;width:36px;height:34px;padding:0;color:#fff;background:none;border:1px solid #ffffff80;border-radius:3px;cursor:pointer}
+.sh #sound-toggle .sound-on{display:none}.sh #sound-toggle[aria-pressed=true] .sound-on{display:block}.sh #sound-toggle[aria-pressed=true] .sound-off{display:none}
+.sh-burger{display:none;width:40px;height:36px;padding:0;color:#fff;background:none;border:1px solid #ffffff80;border-radius:3px;cursor:pointer}
+.sh-burger span,.sh-burger span:before,.sh-burger span:after{display:block;position:relative;width:18px;height:2px;margin:auto;background:#fff;content:"";transition:transform .25s}
+.sh-burger span:before{position:absolute;top:-6px}.sh-burger span:after{position:absolute;top:6px}
+.sh.open .sh-burger span{background:none}.sh.open .sh-burger span:before{transform:translateY(6px) rotate(45deg)}.sh.open .sh-burger span:after{transform:translateY(-6px) rotate(-45deg)}
+@media (max-width:1080px){
+ .sh{min-height:56px;padding:8px 4vw;gap:10px}
+ .sh-logo img{width:92px}
+ .sh-burger{display:block}
+ .sh-nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:6px 5vw 18px;background:#0d1b2a;box-shadow:0 14px 30px #0006}
+ .sh.open .sh-nav{display:flex}
+ .sh-nav a{padding:14px 0;font-size:16px;border-bottom:1px solid #ffffff1a}
+}
+html.sp-in-frame .sh,html.sp-in-frame .sf{display:none!important}
+@media print{.sh,.sf{display:none!important}}
+
+/* Footer, adapted from sparkboats.eu */
+.sf{position:relative;z-index:8500;background:#0d1b2a;color:#c9d4e4;font:400 14px/1.6 Roboto,Arial,sans-serif;padding:56px 5vw 28px}
+.sf a{color:#fff;text-decoration:none}.sf a:hover{text-decoration:underline;text-underline-offset:4px}
+.sf-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px;max-width:1260px;margin:0 auto}
+.sf-brand img{width:136px;height:auto;display:block;margin-bottom:18px}
+.sf h4{margin:0 0 12px;color:#fff;font:700 12px/1.3 Montserrat,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.sf ul{list-style:none;margin:0;padding:0}.sf li{margin:0 0 8px}
+.sf-social{display:flex;gap:10px;margin-top:14px}
+.sf-social a{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid #ffffff55;border-radius:50%}
+.sf-social a:hover{background:#ffffff18;text-decoration:none}
+.sf-bottom{max-width:1260px;margin:40px auto 0;padding-top:20px;border-top:1px solid #ffffff1f;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:12px;color:#91a9c5}
+.sf-fund{max-width:1260px;margin:14px auto 0;font-size:12px;color:#778da9}
+@media (max-width:900px){.sf-grid{grid-template-columns:1fr 1fr;gap:28px}.sf-brand{grid-column:1/-1}}
+@media (max-width:520px){.sf{padding:44px 6vw 24px}.sf-grid{grid-template-columns:1fr}}
+
+/* Standard content pages (about, faq, contact, bot) */
+body.pg{margin:0;background:#fff;color:#0d1b2a;font:16px/1.6 Roboto,Arial,sans-serif}
+.pg h1,.pg h2,.pg h3{font-family:Montserrat,Arial,sans-serif;letter-spacing:-.04em;line-height:1.1;margin:0}
+.pg-hero{padding:clamp(56px,9vw,120px) 5vw clamp(40px,6vw,72px);background:#f3f5f7}
+.pg-hero .eyebrow{display:block;margin-bottom:14px;color:#415a77;font:700 12px Montserrat,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.pg-hero h1{font-size:clamp(38px,6vw,84px);max-width:16ch}
+.pg-hero p{max-width:640px;margin-top:20px;font-size:clamp(17px,1.6vw,20px);color:#415a77}
+.pg-main{max-width:1060px;margin:0 auto;padding:clamp(40px,6vw,80px) 5vw}
+.pg-main h2{font-size:clamp(26px,3vw,38px);margin:0 0 18px}
+.pg-main section+section{margin-top:clamp(40px,6vw,72px)}
+.pg-main p{margin:0 0 14px;max-width:70ch}
+.pg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.pg-card{border:1px solid #dce1e5;padding:24px}
+.pg-card h3{font-size:19px;margin-bottom:8px}.pg-card p{margin:0;color:#415a77}
+.pg-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));border-top:2px solid #0d1b2a}
+.pg-facts div{padding:16px 0;border-bottom:1px solid #dce1e5}.pg-facts b{display:block;font:700 22px Montserrat,Arial,sans-serif;letter-spacing:-.03em}.pg-facts span{color:#415a77;font-size:14px}
+.pg-btn{display:inline-flex;align-items:center;min-height:48px;padding:12px 22px;margin:8px 10px 0 0;background:#1765c9;color:#fff;text-decoration:none;font-weight:500}
+.pg-btn.alt{background:none;color:inherit;border:1px solid currentColor}
+.pg-faq details{border-bottom:1px solid #dce1e5;padding:4px 0}
+.pg-faq summary{cursor:pointer;list-style:none;padding:16px 36px 16px 0;position:relative;font:600 18px/1.35 Montserrat,Arial,sans-serif;letter-spacing:-.02em}
+.pg-faq summary::-webkit-details-marker{display:none}
+.pg-faq summary:after{content:"+";position:absolute;right:4px;top:12px;font-size:26px;font-weight:400}
+.pg-faq details[open] summary:after{content:"–"}
+.pg-faq details p{margin:0 0 18px;color:#415a77}
+.pg-contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.pg-contact a{color:#1765c9}
+.pg-note{font-size:14px;color:#778da9}
+/* SPARK Bot: own theme (dark, technical) */
+body.pg.bot{background:#05080d;color:#e6edf5}
+.bot .pg-hero{background:radial-gradient(120% 90% at 85% 0,#12324d 0,#05080d 62%);border-bottom:1px solid #1d2b3a}
+.bot .pg-hero .eyebrow{color:#5fd3c6}.bot .pg-hero p{color:#9fb3c8}
+.bot .pg-main p,.bot .pg-card p,.bot .pg-facts span{color:#9fb3c8}
+.bot .pg-card{border-color:#1d2b3a;background:#0a111a}
+.bot .pg-facts{border-top-color:#5fd3c6}.bot .pg-facts div{border-bottom-color:#1d2b3a}
+.bot .pg-btn{background:#5fd3c6;color:#05080d}.bot .pg-btn.alt{background:none;color:#e6edf5}
+.bot .mono{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;font-size:12px;color:#5fd3c6}
