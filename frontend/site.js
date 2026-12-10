@@ -38,6 +38,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a|
  if(!/^(index|experience|explore|about|faq|contact|bot)\.html/.test(h))return;const l=current();
  if(h.startsWith('explore.html')){if(/[?&]lang=/.test(h))return;const [b,hash='configurator']=h.split('#');a.href=b+'#'+hash+(hash.includes('?')?'&':'?')+'lang='+l}
  else{const [b,hash]=h.split('#');const u=new URL(b,location.href);u.searchParams.set('lang',l);a.href=u.pathname.split('/').pop()+u.search+(hash?'#'+hash:'')}},true);
+/* Autoplay muted clips only while visible */
+const vids=document.querySelectorAll('video[data-autoplay]');if(vids.length&&'IntersectionObserver'in window){const vo=new IntersectionObserver(es=>es.forEach(x=>{const v=x.target;if(x.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{threshold:.25});vids.forEach(v=>vo.observe(v))}
 /* Reveal on scroll and count-up numbers ([data-rv], [data-count]) */
 const els=document.querySelectorAll('[data-rv],[data-count],.g-track');if(!els.length)return;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
