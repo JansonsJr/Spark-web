@@ -93,3 +93,4 @@ body.pg.bot{background:#05080d;color:#e6edf5}
 .bot-cta{text-align:center;padding:clamp(32px,5vw,60px);border:1px solid #1d2b3a;border-radius:14px;background:#0a111a}.bot-cta p{margin:10px auto 18px}
 .bot .pg-main{max-width:1200px}
 @media (max-width:760px){.bot-split{grid-template-columns:1fr}.bot-split.rev>img{order:0}.bot-gallery{grid-template-columns:1fr 1fr}.bot-gallery a,.bot-gallery a:nth-child(n+4){grid-column:span 1}.bot-gallery a:last-child{grid-column:span 2}}
+.bot .bot-hero .pg-btn{align-self:flex-start}
