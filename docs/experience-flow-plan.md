@@ -105,3 +105,12 @@ Full plan: workspace/user/spark-skin-plan.md. S1 tokens, S2 switching, S3 Skin E
 - Old: RAL Step 1 only, in Laravel, read-only, no edit screen, no browser preview required.
 - New: RAL is Step B in a full Experience → Configurator → CRM flow, with a browser preview after every step, and an edit screen in the CRM so new colours appear in the Configurator without Code.
 - The RAL commit 840e6f3 is still useful: catalog_cards table + 8 RAL + Custom as drafts. It is the data source for Step B, not the finished product.
+
+## Update 2026-12-10: 3D + AR test viewer (Jānis' request)
+
+Jānis asked for a 3D test viewer in the configurator now, with AR, ahead of the real ST330 model.
+- Model: `frontend/models/spark270-test.glb`, converted from `SPARK-3D-Lab.html` (SPARK 270 CAD design study, **not the ST330**), welded and simplified to 3.3 MB, true scale in metres.
+- Viewer: Google `<model-viewer>` 4.4.0, self-hosted in `frontend/vendor/` (Apache-2.0), loaded only when "3D View" is opened.
+- AR: WebXR (Android Chrome + ARCore) and Quick Look (iPhone / iPad) show the colours chosen in the viewer; the Scene Viewer fallback on Android shows the file's default colours.
+- Hull / deck colours in the viewer are illustrative test colours: not RAL, not priced, not saved in the configuration or offer.
+- When the real ST330 model exists: replace the GLB (keep material names `Hull`, `Deck`, `Floor`, `Trim`, `Hardware`), and drive colours from the CRM catalog instead of the test palette.
