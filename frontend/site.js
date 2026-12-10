@@ -40,6 +40,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a|
  else{const [b,hash]=h.split('#');const u=new URL(b,location.href);u.searchParams.set('lang',l);a.href=u.pathname.split('/').pop()+u.search+(hash?'#'+hash:'')}},true);
 /* Autoplay muted clips only while visible */
 const vids=document.querySelectorAll('video[data-autoplay]');if(vids.length&&'IntersectionObserver'in window){const vo=new IntersectionObserver(es=>es.forEach(x=>{const v=x.target;if(x.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{threshold:.25});vids.forEach(v=>vo.observe(v))}
+/* Clips with a start point loop from that point */
+document.querySelectorAll('video[data-start]').forEach(v=>{const st=parseFloat(v.dataset.start)||0;v.addEventListener('ended',()=>{v.currentTime=st;v.play().catch(()=>{})})});
 /* Footage: tap a clip to play or pause it */
 document.querySelectorAll('.sb-clip').forEach(b=>{const v=b.querySelector('video');const st=()=>b.classList.toggle('playing',!v.paused);v.addEventListener('play',st);v.addEventListener('pause',st);b.addEventListener('click',()=>v.paused?v.play().catch(()=>{}):v.pause())});
 /* Reveal on scroll and count-up numbers ([data-rv], [data-count]) */
