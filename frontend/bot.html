@@ -3,6 +3,7 @@
  <video class="ms-hero-v wide" data-src="media/bot/hero-wide.mp4" poster="media/bot/hero-wide.jpg" muted loop playsinline autoplay preload="none" data-autoplay></video>
  <video class="ms-hero-v tall" data-src="media/bot/hero-tall.mp4" poster="media/bot/hero-tall.jpg" muted loop playsinline autoplay preload="none" data-autoplay></video>
  <div class="ms-hero-in">
+  <img class="ms-mark" src="media/bot/spark-bot-mark.png" alt="SPARK BOT" width="182" height="56">
   <h1><span data-en="Send the boat," data-lv="Sūtiet laivu,">Send the boat,</span><span data-en="not the crew." data-lv="nevis apkalpi.">not the crew.</span></h1>
   <p class="ms-lede" data-en="SPARK BOT is a modular uncrewed surface vessel for patrol, logistics and high-risk missions, built from hull to software in Riga." data-lv="SPARK BOT ir modulārs bezpilota virsūdens kuģis patrulēšanai, loģistikai un augsta riska misijām, no korpusa līdz programmatūrai būvēts Rīgā.">SPARK BOT is a modular uncrewed surface vessel for patrol, logistics and high-risk missions, built from hull to software in Riga.</p>
   <div class="ms-actions"><a class="ms-btn" href="mailto:sales@sparkboats.eu?subject=SPARK%20BOT%20demonstration" data-en="Arrange a demonstration" data-lv="Pieteikt demonstrāciju">Arrange a demonstration</a><a class="ms-btn line" href="#deploy" data-en="Follow a mission" data-lv="Sekot misijai">Follow a mission</a></div>
@@ -17,11 +18,11 @@
 
 <nav class="ms-rail" aria-label="Mission">
  <ol>
-  <li><a href="#deploy" data-en="Deploy" data-lv="Nolaišana">Deploy</a></li>
-  <li><a href="#operate" data-en="Operate" data-lv="Vadība">Operate</a></li>
-  <li><a href="#perform" data-en="Perform" data-lv="Darbība">Perform</a></li>
-  <li><a href="#configure" data-en="Configure" data-lv="Konfigurācija">Configure</a></li>
-  <li><a href="#proof" data-en="Proof" data-lv="Pierādījums">Proof</a></li>
+  <li><a href="#deploy"><span data-en="Deploy" data-lv="Nolaišana">Deploy</span></a></li>
+  <li><a href="#operate"><span data-en="Operate" data-lv="Vadība">Operate</span></a></li>
+  <li><a href="#perform"><span data-en="Perform" data-lv="Darbība">Perform</span></a></li>
+  <li><a href="#configure"><span data-en="Configure" data-lv="Konfigurācija">Configure</span></a></li>
+  <li><a href="#proof"><span data-en="Proof" data-lv="Pierādījums">Proof</span></a></li>
  </ol>
  <span class="ms-rail-bar" aria-hidden="true"></span>
 </nav>
@@ -52,10 +53,26 @@
 <section class="ms-phase ms-perform" id="perform">
  <div class="ms-run">
   <video src="media/bot/run-slow.mp4" poster="media/bot/run-slow.jpg" muted loop playsinline preload="none" data-autoplay></video>
-  <div class="ms-run-hud" aria-hidden="true"><span>SPD <b>35</b> kn</span><span>DRFT <b>0.12</b> m</span><span>JET <b>15</b> kW</span></div>
+  <div class="ms-gcs" aria-hidden="true">
+   <div class="g-top"><img src="media/bot/spark-bot-mark.png" alt="" width="91" height="28"><span>MODE <b>REMOTE</b></span><span class="g-link">LINK <i class="g-bars" data-g="bars"><i></i><i></i><i></i><i></i></i><b data-g="lat">42</b> ms</span><span class="g-gps">GPS <b data-g="sat">14</b> sat</span><span>BAT <b data-g="bat">78</b> %<i class="g-meter"><i data-g="batbar"></i></i></span><span class="g-t">T+ <b data-g="t">00:12:04</b></span></div>
+   <div class="g-spd"><small>SPD</small><b data-g="spd">0.0</b><small>kn</small><i class="g-meter v"><i data-g="spdbar"></i></i></div>
+   <div class="g-side"><span>HULL <b class="ok">OK</b></span><small>Vacuum and pressure</small><span>JET <b data-g="jet">0.0</b> kW</span><svg viewBox="0 0 120 80"><path data-g="trk" d="M8 72C26 66 34 30 60 28S98 46 112 10"/><circle r="3.5" data-g="dot" cx="8" cy="72"/></svg></div>
+   <div class="g-hdg"><div class="g-tape" data-g="tape"></div><b data-g="hdg">214°</b></div>
+   <p class="g-note" data-en="Illustrative display" data-lv="Ilustratīvs displejs">Illustrative display</p>
+  </div>
  </div>
  <div class="ms-perform-in">
   <header class="ms-ph"><span class="ms-n">03</span><h2 data-en="An electric waterjet. Nothing to foul." data-lv="Elektriskā strūkla. Nekā, kas aizķertos.">An electric waterjet. Nothing to foul.</h2><p data-en="No combustion engine to service and no exposed propeller. No fuel to move forward, no oil to change, no exhaust. The vessel is ready when the battery is." data-lv="Nav iekšdedzes dzinēja, ko apkopt, un nav atklāta propellera. Nav degvielas, ko piegādāt, eļļas, ko mainīt, un izplūdes. Kuģis ir gatavs, kad akumulators ir uzlādēts.">No combustion engine to service and no exposed propeller. No fuel to move forward, no oil to change, no exhaust. The vessel is ready when the battery is.</p></header>
+  <div class="ms-drive">
+  <figure class="ms-dt">
+   <img src="media/bot/drivetrain.webp" alt="SPARK electric drivetrain: two battery packs, battery display, motor and controller, waterjet" loading="lazy" width="910" height="826">
+   <span class="c" style="--x:26%;--y:17%" data-en="Battery display" data-lv="Akumulatora displejs">Battery display</span>
+   <span class="c" style="--x:60%;--y:28%" data-en="Battery pack" data-lv="Akumulatoru bloks">Battery pack</span>
+   <span class="c" style="--x:28%;--y:53%" data-en="Battery pack" data-lv="Akumulatoru bloks">Battery pack</span>
+   <span class="c" style="--x:55%;--y:56%" data-en="Motor and controller" data-lv="Motors un kontrolieris">Motor and controller</span>
+   <span class="c" style="--x:79%;--y:73%" data-en="Waterjet" data-lv="Ūdensstrūkla">Waterjet</span>
+  </figure>
+  <ol class="ms-dt-key"><li data-en="Battery display" data-lv="Akumulatora displejs">Battery display</li><li data-en="Battery pack" data-lv="Akumulatoru bloks">Battery pack</li><li data-en="Battery pack" data-lv="Akumulatoru bloks">Battery pack</li><li data-en="Motor and controller" data-lv="Motors un kontrolieris">Motor and controller</li><li data-en="Waterjet" data-lv="Ūdensstrūkla">Waterjet</li></ol>
   <table class="ms-cmp">
    <thead><tr><th></th><th data-en="Petrol outboard" data-lv="Benzīna motors">Petrol outboard</th><th>SPARK BOT</th></tr></thead>
    <tbody>
@@ -65,16 +82,28 @@
     <tr><th data-en="Exhaust" data-lv="Izplūde">Exhaust</th><td data-en="Yes" data-lv="Ir">Yes</td><td data-en="None" data-lv="Nav">None</td></tr>
    </tbody>
   </table>
+  </div>
  </div>
 </section>
 
 <section class="ms-phase" id="configure">
- <header class="ms-ph"><span class="ms-n">04</span><h2 data-en="One drivetrain, two hulls." data-lv="Viena piedziņa, divi korpusi.">One drivetrain, two hulls.</h2><p data-en="The same electric drivetrain and control system, in two hulls sized for different missions. Payload bays are open for sensors and mission equipment." data-lv="Tā pati elektriskā piedziņa un vadības sistēma divos korpusos dažādām misijām. Kravas nodalījumi ir atvērti sensoriem un misijas aprīkojumam.">The same electric drivetrain and control system, in two hulls sized for different missions. Payload bays are open for sensors and mission equipment.</p></header>
+ <header class="ms-ph"><span class="ms-n">04</span><h2 data-en="One drivetrain, two hulls." data-lv="Viena piedziņa, divi korpusi.">One drivetrain, two hulls.</h2><p data-en="The same electric drivetrain and control system, in two hulls sized for different missions. The open-deck hull takes mission modules; the flat-deck platform is built for high-risk tasks." data-lv="Tā pati elektriskā piedziņa un vadības sistēma divos korpusos dažādām misijām. Atvērtā klāja korpusā ievieto misijas moduļus, plakanā klāja platforma paredzēta augsta riska uzdevumiem.">The same electric drivetrain and control system, in two hulls sized for different missions. The open-deck hull takes mission modules; the flat-deck platform is built for high-risk tasks.</p></header>
  <div class="ms-hulls">
-  <article>
-   <img src="media/bot/usv-render.webp" alt="Transport and patrol USV" loading="lazy" width="1000" height="1000">
-   <h3 data-en="Transport and patrol USV" data-lv="Transporta un patruļas USV">Transport and patrol USV</h3>
-   <p data-en="Patrol, surveillance and logistics on coastal and inland water. Adaptable for search and rescue and environmental monitoring." data-lv="Patrulēšana, novērošana un loģistika piekrastē un iekšējos ūdeņos. Pielāgojams meklēšanai un glābšanai un vides monitoringam.">Patrol, surveillance and logistics on coastal and inland water. Adaptable for search and rescue and environmental monitoring.</p>
+  <article class="ms-mod">
+   <div class="ms-mod-stage">
+    <img class="on" data-mod="patrol" src="media/bot/mod-patrol.webp" alt="Multi-mission USV with patrol and transport layout" loading="lazy" width="300" height="213">
+    <img data-mod="uav" src="media/bot/mod-uav.webp" alt="Multi-mission USV with drone launch pad" loading="lazy" width="300" height="210">
+    <img data-mod="rov" src="media/bot/mod-rov.webp" alt="Multi-mission USV deploying an underwater vehicle" loading="lazy" width="300" height="210">
+   </div>
+   <div class="ms-mod-tabs" role="tablist" aria-label="Mission module">
+    <button role="tab" aria-selected="true" data-mod="patrol" data-en="Patrol and transport" data-lv="Patruļa un transports">Patrol and transport</button>
+    <button role="tab" aria-selected="false" data-mod="uav" data-en="Drone launch" data-lv="Dronu palaišana">Drone launch</button>
+    <button role="tab" aria-selected="false" data-mod="rov" data-en="Underwater deployment" data-lv="Zemūdens izvietošana">Underwater deployment</button>
+   </div>
+   <h3 data-en="Multi-mission USV" data-lv="Daudzfunkciju USV">Multi-mission USV</h3>
+   <p class="on" data-mod="patrol" data-en="Patrol, surveillance and logistics on coastal and inland water. Adaptable for search and rescue and environmental monitoring." data-lv="Patrulēšana, novērošana un loģistika piekrastē un iekšējos ūdeņos. Pielāgojams meklēšanai un glābšanai un vides monitoringam.">Patrol, surveillance and logistics on coastal and inland water. Adaptable for search and rescue and environmental monitoring.</p>
+   <p data-mod="uav" data-en="A mobile launch base for aerial drones in surveillance, inspection and search and rescue." data-lv="Mobila palaišanas bāze gaisa droniem novērošanai, inspekcijām un meklēšanai un glābšanai.">A mobile launch base for aerial drones in surveillance, inspection and search and rescue.</p>
+   <p data-mod="rov" data-en="Launches and retrieves underwater vehicles (AUV and ROV) for monitoring, seabed mapping and tactical missions." data-lv="Palaiž un atgūst zemūdens aparātus (AUV un ROV) monitoringam, gultnes kartēšanai un taktiskām misijām.">Launches and retrieves underwater vehicles (AUV and ROV) for monitoring, seabed mapping and tactical missions.</p>
    <table class="ms-specs"><tbody>
     <tr><th data-en="Length × beam × height" data-lv="Garums × platums × augstums">Length × beam × height</th><td>3.35 × 1.65 × 1.20 m</td></tr>
     <tr><th data-en="Draught" data-lv="Iegrime">Draught</th><td>0.12–0.24 m</td></tr>
@@ -101,6 +130,7 @@
 
 <section class="ms-phase" id="proof">
  <header class="ms-ph"><span class="ms-n">05</span><h2 data-en="Built in Riga, tested on the Daugava." data-lv="Būvēts Rīgā, testēts Daugavā.">Built in Riga, tested on the Daugava.</h2><p data-en="Our team makes the composite hull and deck, fits propulsion and electrical systems and integrates the software under one roof. CEO Oto Dzenis has more than 16 years in composites. Operator feedback decides what changes in the next delivery." data-lv="Mūsu komanda zem viena jumta izgatavo kompozīta korpusu un klāju, uzstāda piedziņu un elektrosistēmas un integrē programmatūru. Izpilddirektoram Oto Dzenim ir vairāk nekā 16 gadu pieredze kompozītos. Operatoru atsauksmes nosaka, kas mainās nākamajā piegādē.">Our team makes the composite hull and deck, fits propulsion and electrical systems and integrates the software under one roof. CEO Oto Dzenis has more than 16 years in composites. Operator feedback decides what changes in the next delivery.</p></header>
+ <figure class="ms-chase"><img src="media/bot/chase.webp" alt="SPARK BOT under way with a chase boat" loading="lazy" width="1600" height="1066"><figcaption data-en="Under way with a chase boat" data-lv="Kustībā ar pavadošo laivu">Under way with a chase boat</figcaption></figure>
  <div class="ms-site">
   <figure class="ms-shop"><img src="media/bot/workshop.webp" alt="SPARK workshop in Riga" loading="lazy" width="1050" height="1400"><figcaption data-en="Workshop, Riga" data-lv="Darbnīca, Rīga">Workshop, Riga</figcaption></figure>
   <figure class="ms-map"><img src="media/bot/waterfront-map.webp" alt="Waterfront site on the Daugava" loading="lazy" width="1400" height="788"><figcaption data-en="Waterfront site with direct access to the Daugava and the Gulf of Riga for trials" data-lv="Krasta teritorija ar tiešu piekļuvi Daugavai un Rīgas jūras līcim izmēģinājumiem">Waterfront site with direct access to the Daugava and the Gulf of Riga for trials</figcaption></figure>
@@ -114,7 +144,7 @@
 </section>
 
 <section class="ms-close">
- <img src="media/bot/hero-harbour.webp" alt="" loading="lazy" width="2000" height="1333">
+ <img src="media/bot/hero-harbour.webp" alt="" loading="lazy" width="1920" height="1280">
  <div class="ms-close-in">
   <h2 data-en="See it on the water." data-lv="Redziet to uz ūdens.">See it on the water.</h2>
   <p data-en="A demonstration of the current production vessel in Riga is the practical first step. We also supply, integrate and co-develop." data-lv="Pašreizējā ražošanas kuģa demonstrācija Rīgā ir praktisks pirmais solis. Mēs arī piegādājam, integrējam un izstrādājam kopā.">A demonstration of the current production vessel in Riga is the practical first step. We also supply, integrate and co-develop.</p>
