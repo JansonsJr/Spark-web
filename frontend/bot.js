@@ -8,7 +8,10 @@ const v=wideScreen?wide:tall;if(v){v.src=v.dataset.src;v.preload='auto';v.play()
 const links=[...document.querySelectorAll('.ms-rail a')],rail=document.querySelector('.ms-rail');
 const phases=links.map(a=>document.querySelector(a.getAttribute('href')));
 let lastY=scrollY,ticking=false;
-const update=()=>{ticking=false;const h=innerHeight,y=h*.35;let cur=-1;
+/* Parallax: pictures drift against the scroll ([data-px] = strength) */
+const px=matchMedia('(prefers-reduced-motion:reduce)').matches?[]:[...document.querySelectorAll('[data-px]')];
+const drift=h=>px.forEach(el=>{const r=el.parentElement.getBoundingClientRect();if(r.bottom<-100||r.top>h+100)return;el.style.transform=`translate3d(0,${((r.top+r.height/2-h/2)*el.dataset.px).toFixed(1)}px,0)`});
+const update=()=>{ticking=false;const h=innerHeight,y=h*.35;let cur=-1;drift(h);
  phases.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<=y)cur=i});
  links.forEach((a,i)=>i===cur?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'));
  const first=phases[0].getBoundingClientRect().top,last=phases[phases.length-1].getBoundingClientRect().bottom;

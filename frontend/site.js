@@ -4,9 +4,10 @@ const html=document.documentElement;
 const sh=document.querySelector('.sh');
 if(sh){
  const burger=sh.querySelector('.sh-burger'),mob=sh.querySelector('.sh-mob'),groups=[...sh.querySelectorAll('.mm')];
- const closeAll=except=>groups.forEach(g=>{if(g!==except){g.classList.remove('open');g.querySelector('.mm-btn').setAttribute('aria-expanded','false')}});
+ const tog=g=>g.querySelector('.mm-tog')||g.querySelector('.mm-btn');
+ const closeAll=except=>groups.forEach(g=>{if(g!==except){g.classList.remove('open');tog(g).setAttribute('aria-expanded','false')}});
  const sync=()=>sh.classList.toggle('menu-open',groups.some(g=>g.classList.contains('open'))||sh.classList.contains('mob'));
- groups.forEach(g=>{const b=g.querySelector('.mm-btn');let t;
+ groups.forEach(g=>{const b=tog(g);let t;
   const open=()=>{clearTimeout(t);closeAll(g);g.classList.add('open');b.setAttribute('aria-expanded','true');sync()};
   const close=()=>{t=setTimeout(()=>{g.classList.remove('open');b.setAttribute('aria-expanded','false');sync()},140)};
   b.addEventListener('click',()=>g.classList.contains('open')?(g.classList.remove('open'),b.setAttribute('aria-expanded','false'),sync()):open());
