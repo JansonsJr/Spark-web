@@ -53,6 +53,14 @@ if(mod){const tabs=[...mod.querySelectorAll('[role=tab]')],imgs=[...mod.querySel
   if(t>=DWELL)pick((cur+1)%tabs.length,1);tabs[cur].style.setProperty('--t',Math.min(1,t/DWELL).toFixed(3));requestAnimationFrame(run)};
  if(!auto)stop()}
 
+/* Tactical platform: pinned while its figures play through, one per stretch of scroll */
+const tac=document.querySelector('.ms-tac');
+if(tac&&!still){tac.classList.add('pin');const st=[...tac.querySelectorAll('.ms-tac-step')],tk=[...tac.querySelectorAll('.ms-tac-ticks li')];let on=-1,q=0;
+ const place=()=>{q=0;const r=tac.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));tac.style.setProperty('--p',p.toFixed(3));
+  const i=Math.min(st.length-1,Math.floor(p*st.length*.999));if(i===on)return;on=i;
+  st.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('past',k<i)});tk.forEach((t,k)=>t.classList.toggle('on',k<=i))};
+ addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(place)},{passive:true});addEventListener('resize',place);place()}
+
 /* Trial reel: clips play one after another while in view; the room takes the clip's colours */
 const reel=document.querySelector('.ms-reel');
 if(reel){const v=reel.querySelector('.ms-reel-v'),btns=[...reel.querySelectorAll('.ms-reel-list button')],amb=reel.querySelector('.ms-reel-amb').getContext('2d'),
