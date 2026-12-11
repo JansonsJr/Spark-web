@@ -22,17 +22,35 @@ const update=()=>{ticking=false;const h=innerHeight,y=h*.35;let cur=-1;drift(h);
  const d=scrollY-lastY;if(Math.abs(d)>6){document.body.classList.toggle('sh-up',d>0&&scrollY>300);lastY=scrollY}};
 if(rail&&links.length){addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});addEventListener('resize',update);update()}
 
-/* Mission modules */
+/* Reveals replay each time a piece comes back into view; it enters from the side it was left on */
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(!still){const ro=new IntersectionObserver(es=>es.forEach(x=>{const el=x.target;
+  if(x.isIntersecting&&x.intersectionRatio>=.15){el.classList.add('in');el.removeAttribute('data-from')}
+  else if(!x.isIntersecting){el.classList.remove('in');el.dataset.from=x.boundingClientRect.top<0?'top':'bottom'}}),{threshold:[0,.15]});
+ document.querySelectorAll('.ms [data-rv]').forEach(el=>ro.observe(el))}
+
+/* Mission modules: advance on their own while in view; a click keeps the chosen one */
 const mod=document.querySelector('.ms-mod');
-if(mod){const tabs=[...mod.querySelectorAll('[role=tab]')];
- const pick=b=>{tabs.forEach(t=>t.setAttribute('aria-selected',t===b));mod.querySelectorAll('[data-mod]:not([role])').forEach(e=>e.classList.toggle('on',e.dataset.mod===b.dataset.mod))};
- tabs.forEach((b,i)=>{b.addEventListener('click',()=>pick(b));b.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){const n=tabs[(i+k+tabs.length)%tabs.length];n.focus();pick(n)}})})}
+if(mod){const tabs=[...mod.querySelectorAll('[role=tab]')],imgs=[...mod.querySelectorAll('.ms-mod-stage img')],DWELL=4800;
+ let cur=0,auto=!still,seen=false,hold=false,t=0,last=0;
+ const pick=i=>{if(i===cur)return;const was=imgs[cur];was.classList.remove('on');was.classList.add('out');setTimeout(()=>was.classList.remove('out'),800);cur=i;
+  tabs.forEach((b,k)=>{b.setAttribute('aria-selected',k===i);b.tabIndex=k===i?0:-1});
+  mod.querySelectorAll('[data-mod]:not([role])').forEach(e=>e.tagName==='P'&&e.classList.toggle('on',e.dataset.mod===tabs[i].dataset.mod));imgs[i].classList.add('on');t=0};
+ const stop=()=>{auto=false;tabs.forEach(b=>b.style.removeProperty('--t'))};
+ tabs.forEach((b,i)=>{b.tabIndex=i?-1:0;b.addEventListener('click',()=>{stop();pick(i)});
+  b.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){const n=(i+k+tabs.length)%tabs.length;stop();pick(n);tabs[n].focus()}})});
+ mod.addEventListener('pointerenter',()=>hold=true);mod.addEventListener('pointerleave',()=>hold=false);
+ mod.addEventListener('focusin',()=>hold=true);mod.addEventListener('focusout',()=>hold=false);
+ new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen){last=performance.now();requestAnimationFrame(run)}},{threshold:.4}).observe(mod);
+ const run=now=>{if(!auto||!seen)return;if(!hold)t+=now-last;last=now;
+  if(t>=DWELL)pick((cur+1)%tabs.length);tabs[cur].style.setProperty('--t',Math.min(1,t/DWELL).toFixed(3));requestAnimationFrame(run)};
+ if(!auto)stop()}
 
 /* Control screen: illustrative values that move with the footage */
 const g=document.querySelector('.ms-gcs');if(!g)return;
 const $=k=>g.querySelector(`[data-g="${k}"]`),vid=g.parentElement.querySelector('video'),tape=$('tape');
 for(let r=0;r<2;r++)for(let d=0;d<360;d+=10){const s=document.createElement('span');s.textContent=d%90?d:'NESW'[d/90];tape.append(s)}
-const trk=$('trk'),len=trk.getTotalLength(),bars=[...$('bars').children],t0=performance.now(),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const trk=$('trk'),len=trk.getTotalLength(),bars=[...$('bars').children],t0=performance.now();
 let next=0,on=false;
 const pad=n=>String(n).padStart(2,'0');
 const frame=now=>{if(!on)return;const t=vid.currentTime||0,el=(now-t0)/1000;
