@@ -304,6 +304,31 @@ body.sbot{--night:#0e161b;--hull:#161f24;--steel:#5d6d75;--mist:#9fb0b8;--line:#
 .ms [data-rv=left]:after,.ms [data-rv=right]:after{content:"";position:absolute;z-index:3;top:0;bottom:0;left:0;width:3px;background:var(--signal);box-shadow:0 0 24px var(--signal);opacity:0;pointer-events:none}
 .ms [data-rv=left].in:after{animation:sweep 1.3s cubic-bezier(.77,0,.18,1)}
 .ms [data-rv=right].in:after{animation:sweep 1.3s cubic-bezier(.77,0,.18,1) reverse}
+/* scope: a surveillance camera acquiring the picture. Focus hunts in grey, brackets close on it, it locks and colour comes up */
+.ms [data-rv=scope]{opacity:1;transform:none;overflow:hidden}
+.ms [data-rv=scope]:not(.ms-chase){position:relative}
+.ms [data-rv=scope]>img{filter:blur(18px) grayscale(1) contrast(1.4) brightness(.55);scale:1.1}
+.ms [data-rv=scope].in>img{animation:acquire 1.9s var(--d,0s) cubic-bezier(.3,.7,.3,1) both}
+@keyframes acquire{0%{filter:blur(18px) grayscale(1) contrast(1.4) brightness(.55);scale:1.1}
+ 22%{filter:blur(3px) grayscale(1) contrast(1.4) brightness(.75)}36%{filter:blur(11px) grayscale(1) contrast(1.4) brightness(.7)}
+ 54%{filter:blur(1px) grayscale(1) contrast(1.35) brightness(.85);scale:1.05}62%{filter:blur(5px) grayscale(1) contrast(1.35) brightness(.85)}
+ 74%{filter:blur(0) grayscale(1) contrast(1.3) brightness(1.5);scale:1.02}84%{filter:blur(0) grayscale(.6) contrast(1.1) brightness(1)}100%{filter:none;scale:1}}
+.ms-lock{position:absolute;z-index:3;left:0;right:0;top:0;height:100%;pointer-events:none;opacity:0}
+.ms-lock>span{position:absolute;inset:-4%;transition:none}
+.ms-lock b{position:absolute;width:26px;height:26px;border:0 solid var(--signal)}
+.ms-lock .tl{left:0;top:0;border-width:2px 0 0 2px}.ms-lock .tr{right:0;top:0;border-width:2px 2px 0 0}.ms-lock .bl{left:0;bottom:0;border-width:0 0 2px 2px}.ms-lock .br{right:0;bottom:0;border-width:0 2px 2px 0}
+.ms-lock i{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;background:linear-gradient(var(--signal),var(--signal)) 50%/1px 100% no-repeat,linear-gradient(var(--signal),var(--signal)) 50%/100% 1px no-repeat;opacity:.8}
+.ms-lock em{position:absolute;left:0;top:-22px;font:500 11px 'JetBrains Mono',monospace;font-style:normal;color:var(--signal);letter-spacing:.08em;white-space:nowrap}
+.ms-lock em:after{content:"LOCK";animation:inherit}
+.in>.ms-lock{animation:lockfade 2.6s var(--d,0s) both}
+.in>.ms-lock>span{animation:converge 1.5s var(--d,0s) steps(9,end) both}
+.in>.ms-lock em:after{animation:readout 1.9s var(--d,0s) steps(1) both}
+.in>.ms-lock i{animation:blinkx .18s var(--d,0s) 6 steps(1)}
+[data-lock=target]>.ms-lock>span{--e:38% 42%}
+@keyframes converge{0%{inset:-4%}55%{inset:var(--e,7%)}70%{inset:calc(var(--e,7%) - 0px)}100%{inset:var(--e,7%)}}
+@keyframes lockfade{0%{opacity:0}6%,78%{opacity:1}100%{opacity:0}}
+@keyframes readout{0%{content:"FOCUS"}40%{content:"TRACK"}72%{content:"LOCK"}}
+@keyframes blinkx{50%{opacity:0}}
 @keyframes sweep{0%{left:0;opacity:1}88%{opacity:1}100%{left:calc(100% - 3px);opacity:0}}
 .ms [data-rv=side]{transform:translateX(80px)}
 .ms [data-rv]:not([data-rv=clip]):not([data-rv=side])[data-from=top]{transform:translateY(-36px)}
@@ -311,4 +336,4 @@ body.sbot{--night:#0e161b;--hull:#161f24;--steel:#5d6d75;--mist:#9fb0b8;--line:#
 .ms-dt.in .c{opacity:1;transform:none}
 .ms-dt.in .c:nth-of-type(1){transition-delay:.35s}.ms-dt.in .c:nth-of-type(2){transition-delay:.45s}.ms-dt.in .c:nth-of-type(3){transition-delay:.55s}.ms-dt.in .c:nth-of-type(4){transition-delay:.65s}.ms-dt.in .c:nth-of-type(5){transition-delay:.75s}
 .ms .ms-ph p[data-rv]{transition-delay:.12s}
-@media (prefers-reduced-motion:reduce){.ms [data-rv]>img,.ms [data-rv]>video{opacity:1;filter:none;clip-path:none;translate:none;scale:1;transition:none}.ms [data-rv]:after{animation:none}.ms [data-rv],.ms-dt .c{opacity:1;transform:none;clip-path:none;transition:none}.ms-run .ms-gcs{opacity:1;animation:none}.ms-run:after,.ms-mod p.on{animation:none}.ms-pin{animation:none}.ms-hero h1 span,.ms-mark{animation:none}.ms-mod-stage img,.sbot .sh{transition:none}.ms-rail-bar{transition:none}}
+@media (prefers-reduced-motion:reduce){.ms-lock{display:none}.ms [data-rv=scope]>img{filter:none;scale:1;animation:none}.ms [data-rv]>img,.ms [data-rv]>video{opacity:1;filter:none;clip-path:none;translate:none;scale:1;transition:none}.ms [data-rv]:after{animation:none}.ms [data-rv],.ms-dt .c{opacity:1;transform:none;clip-path:none;transition:none}.ms-run .ms-gcs{opacity:1;animation:none}.ms-run:after,.ms-mod p.on{animation:none}.ms-pin{animation:none}.ms-hero h1 span,.ms-mark{animation:none}.ms-mod-stage img,.sbot .sh{transition:none}.ms-rail-bar{transition:none}}

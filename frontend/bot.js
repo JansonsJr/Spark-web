@@ -22,6 +22,13 @@ const update=()=>{ticking=false;const h=innerHeight,y=h*.35;let cur=-1;drift(h);
  const d=scrollY-lastY;if(Math.abs(d)>6){document.body.classList.toggle('sh-up',d>0&&scrollY>300);lastY=scrollY}};
 if(rail&&links.length){addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});addEventListener('resize',update);update()}
 
+/* Lock-on overlay for surveillance-style pictures, sized to the picture (not its caption) */
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('.ms [data-rv=scope]').forEach(el=>{
+ const img=el.querySelector(':scope>img'),o=document.createElement('span');o.className='ms-lock';o.setAttribute('aria-hidden','true');
+ o.innerHTML='<span><b class="tl"></b><b class="tr"></b><b class="bl"></b><b class="br"></b><em></em></span><i></i>';el.append(o);
+ const fit=()=>{if(!el.classList.contains('ms-chase')){o.style.top=img.offsetTop+'px';o.style.height=img.offsetHeight+'px'}};
+ fit();img.addEventListener('load',fit);addEventListener('resize',fit)});
+
 /* Reveals replay each time a piece comes back into view; it enters from the side it was left on */
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(!still){const ro=new IntersectionObserver(es=>es.forEach(x=>{const el=x.target;
