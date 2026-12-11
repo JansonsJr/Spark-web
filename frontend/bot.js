@@ -29,10 +29,10 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelector
  const fit=()=>{if(!el.classList.contains('ms-chase')){o.style.top=img.offsetTop+'px';o.style.height=img.offsetHeight+'px'}};
  fit();img.addEventListener('load',fit);addEventListener('resize',fit)});
 
-/* Reveals replay each time a piece comes back into view; it enters from the side it was left on */
+/* Text reveals replay each time it comes back into view, entering from the side it was left on; pictures reveal once */
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(!still){const ro=new IntersectionObserver(es=>es.forEach(x=>{const el=x.target;
-  if(x.isIntersecting&&x.intersectionRatio>=.15){el.classList.add('in');el.removeAttribute('data-from')}
+  if(x.isIntersecting&&x.intersectionRatio>=.15){el.classList.add('in');el.removeAttribute('data-from');if(el.dataset.rv||el.querySelector('img,video'))ro.unobserve(el)}
   else if(!x.isIntersecting){el.classList.remove('in');el.dataset.from=x.boundingClientRect.top<0?'top':'bottom'}}),{threshold:[0,.15]});
  document.querySelectorAll('.ms [data-rv]').forEach(el=>ro.observe(el))}
 
