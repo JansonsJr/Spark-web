@@ -53,6 +53,25 @@ if(mod){const tabs=[...mod.querySelectorAll('[role=tab]')],imgs=[...mod.querySel
   if(t>=DWELL)pick((cur+1)%tabs.length,1);tabs[cur].style.setProperty('--t',Math.min(1,t/DWELL).toFixed(3));requestAnimationFrame(run)};
  if(!auto)stop()}
 
+/* Trial reel: clips play one after another while in view; the room takes the clip's colours */
+const reel=document.querySelector('.ms-reel');
+if(reel){const v=reel.querySelector('.ms-reel-v'),btns=[...reel.querySelectorAll('.ms-reel-list button')],amb=reel.querySelector('.ms-reel-amb').getContext('2d'),
+  n=reel.querySelector('.n'),tc=reel.querySelector('.tc'),tog=reel.querySelector('.ms-reel-tog');
+ let cur=0,seen=false,held=still,raf=0,f=0;
+ const pad=x=>String(x).padStart(2,'0');
+ const paint=()=>{try{amb.drawImage(v,0,0,24,16)}catch(e){}};
+ const state=()=>{const p=v.paused;reel.classList.toggle('paused',p);tog.setAttribute('aria-label',p?'Play':'Pause')};
+ const tick=()=>{raf=0;const d=v.duration||1,s=v.currentTime;btns[cur].style.setProperty('--p',(s/d).toFixed(3));
+  tc.textContent=`T+${pad(Math.floor(s/60))}:${pad(Math.floor(s%60))}.${Math.floor(s*10%10)}`;if(f++%3===0)paint();if(!v.paused)raf=requestAnimationFrame(tick)};
+ const go=i=>{cur=i;btns.forEach((b,k)=>{k===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');b.style.setProperty('--p',k<i?1:0)});
+  v.src=btns[i].dataset.src;v.poster=btns[i].dataset.poster;n.textContent=`${pad(i+1)} / ${pad(btns.length)}`;if(seen&&!held)v.play().catch(()=>{});else{state();tick()}};
+ v.addEventListener('play',()=>{state();if(!raf)raf=requestAnimationFrame(tick)});v.addEventListener('pause',state);v.addEventListener('loadeddata',paint);
+ v.addEventListener('ended',()=>go((cur+1)%btns.length));
+ btns.forEach((b,i)=>b.addEventListener('click',()=>{held=false;go(i)}));
+ tog.addEventListener('click',()=>{if(v.paused){held=false;v.play().catch(()=>{})}else{held=true;v.pause()}});
+ new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen&&!held){if(v.preload==='none'){v.preload='auto'}v.play().catch(()=>{})}else if(!seen)v.pause()},{threshold:.35}).observe(reel);
+ state()}
+
 /* Control screen: illustrative values that move with the footage */
 const g=document.querySelector('.ms-gcs');if(!g)return;
 const $=k=>g.querySelector(`[data-g="${k}"]`),vid=g.parentElement.querySelector('video'),tape=$('tape');

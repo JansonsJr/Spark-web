@@ -133,8 +133,9 @@
 </section>
 
 <section class="ms-phase" id="proof">
- <header class="ms-ph"><span class="ms-n">05</span><h2 data-rv data-en="Built in Riga, tested on the Daugava." data-lv="Būvēts Rīgā, testēts Daugavā.">Built in Riga, tested on the Daugava.</h2><p data-rv data-en="Designed, built and trialled by one team, on the water it was built for." data-lv="Projektē, būvē un testē viena komanda – uz ūdens, kuram tas būvēts.">Designed, built and trialled by one team, on the water it was built for.</p></header>
- <figure class="ms-chase"><img data-px="-.1" src="media/bot/chase.webp" alt="SPARK BOT under way with a chase boat" loading="lazy" width="1600" height="1066"><figcaption data-en="Under way with a chase boat" data-lv="Kustībā ar pavadošo laivu">Under way with a chase boat</figcaption></figure>
+ <figure class="ms-chase"><img data-px="-.1" src="media/bot/chase.webp" alt="SPARK BOT under way with a chase boat" loading="lazy" width="1600" height="1066">
+  <header class="ms-ph ms-over"><span class="ms-n">05</span><h2 data-rv data-en="Built in Riga, tested on the Daugava." data-lv="Būvēts Rīgā, testēts Daugavā.">Built in Riga, tested on the Daugava.</h2><p data-rv data-en="Designed, built and trialled by one team, on the water it was built for." data-lv="Projektē, būvē un testē viena komanda – uz ūdens, kuram tas būvēts.">Designed, built and trialled by one team, on the water it was built for.</p></header>
+  <figcaption data-en="Under way with a chase boat" data-lv="Kustībā ar pavadošo laivu">Under way with a chase boat</figcaption></figure>
  <div class="ms-made">
   <figure class="ms-shop" data-rv="clip"><img data-px="-.06" src="media/bot/workshop.webp" alt="SPARK workshop in Riga with a SPARK BOT in the foreground" loading="lazy" width="1050" height="1400"><figcaption data-en="Workshop, Riga" data-lv="Darbnīca, Rīga">Workshop, Riga</figcaption></figure>
   <div class="ms-made-in">
@@ -143,11 +144,22 @@
    <figure class="ms-map" data-rv="side"><div class="ms-map-img"><img src="media/bot/site-map.webp" alt="Satellite view of the SPARK waterfront site on the Daugava, Riga" loading="lazy" width="900" height="620"><span class="ms-pin" aria-hidden="true"></span></div><figcaption><span data-en="Our waterfront site, Daugava estuary" data-lv="Mūsu teritorija pie ūdens, Daugavas grīva">Our waterfront site, Daugava estuary</span><small>Imagery ©2026 Airbus, Landsat / Copernicus, Maxar Technologies. Map data ©2026 Google</small></figcaption></figure>
   </div>
  </div>
- <h3 class="ms-log-h" data-en="Trial log" data-lv="Izmēģinājumu žurnāls">Trial log</h3>
- <div class="ms-log">
-  <button class="sb-clip" type="button" aria-label="Play clip: close pass at speed"><video src="media/bot/trial-pass.mp4" poster="media/bot/trial-pass.jpg" muted loop playsinline preload="none"></video><span class="play" aria-hidden="true"></span><figcaption data-en="Close pass at speed, Gulf of Riga" data-lv="Tuvs garāmbrauciens ātrumā, Rīgas jūras līcis">Close pass at speed, Gulf of Riga</figcaption></button>
-  <button class="sb-clip" type="button" aria-label="Play clip: surf zone"><video src="media/bot/trial-surf.mp4" poster="media/bot/trial-surf.jpg" muted loop playsinline preload="none"></video><span class="play" aria-hidden="true"></span><figcaption data-en="Through the surf zone" data-lv="Cauri viļņu zonai">Through the surf zone</figcaption></button>
-  <button class="sb-clip" type="button" aria-label="Play clip: seen from the ship"><video src="media/bot/trial-ship.mp4" poster="media/bot/trial-ship.jpg" muted loop playsinline preload="none"></video><span class="play" aria-hidden="true"></span><figcaption data-en="Running alongside the ship" data-lv="Brauciens blakus kuģim">Running alongside the ship</figcaption></button>
+ <div class="ms-reel" data-rv>
+  <canvas class="ms-reel-amb" width="24" height="16" aria-hidden="true"></canvas>
+  <div class="ms-reel-copy">
+   <h3 data-en="Trial log" data-lv="Izmēģinājumu žurnāls">Trial log</h3>
+   <p data-en="Clips from trials on the water. They play one after another; pick one to jump to it." data-lv="Klipi no izmēģinājumiem uz ūdens. Tie rādās viens pēc otra; izvēlies klipu, lai pārietu uz to.">Clips from trials on the water. They play one after another; pick one to jump to it.</p>
+  </div>
+  <div class="ms-reel-stage">
+   <video class="ms-reel-v" src="media/bot/trial-pass.mp4" poster="media/bot/trial-pass.jpg" muted playsinline preload="none"></video>
+   <div class="ms-reel-hud" aria-hidden="true"><span class="rec">REC</span><span class="n">01 / 03</span><span class="tc">T+00:00.0</span></div>
+   <button class="ms-reel-tog" type="button" aria-label="Pause"><i></i></button>
+  </div>
+  <ol class="ms-reel-list">
+    <li><button type="button" data-src="media/bot/trial-pass.mp4" data-poster="media/bot/trial-pass.jpg" aria-current="true"><span class="ms-reel-bar"><i></i></span><b data-en="Close pass at speed, Gulf of Riga" data-lv="Tuvs garāmbrauciens ātrumā, Rīgas jūras līcis">Close pass at speed, Gulf of Riga</b><small>0:10</small></button></li>
+    <li><button type="button" data-src="media/bot/trial-surf.mp4" data-poster="media/bot/trial-surf.jpg"><span class="ms-reel-bar"><i></i></span><b data-en="Through the surf zone" data-lv="Cauri viļņu zonai">Through the surf zone</b><small>0:10</small></button></li>
+    <li><button type="button" data-src="media/bot/trial-ship.mp4" data-poster="media/bot/trial-ship.jpg"><span class="ms-reel-bar"><i></i></span><b data-en="Running alongside the ship" data-lv="Brauciens blakus kuģim">Running alongside the ship</b><small>0:04</small></button></li>
+  </ol>
  </div>
 </section>
 
