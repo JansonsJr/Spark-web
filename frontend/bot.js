@@ -33,17 +33,24 @@ if(!still){const ro=new IntersectionObserver(es=>es.forEach(x=>{const el=x.targe
 const mod=document.querySelector('.ms-mod');
 if(mod){const tabs=[...mod.querySelectorAll('[role=tab]')],imgs=[...mod.querySelectorAll('.ms-mod-stage img')],DWELL=4800;
  let cur=0,auto=!still,seen=false,hold=false,t=0,last=0;
- const pick=i=>{if(i===cur)return;const was=imgs[cur];was.classList.remove('on');was.classList.add('out');setTimeout(()=>was.classList.remove('out'),800);cur=i;
+ const pick=(i,dir=Math.sign(i-cur))=>{if(i===cur)return;const was=imgs[cur],nxt=imgs[i];
+  nxt.style.transition='none';nxt.style.setProperty('--x',dir*45+'%');nxt.offsetWidth;nxt.style.transition='';
+  was.style.setProperty('--x',-dir*45+'%');was.classList.remove('on');nxt.classList.add('on');mod.style.setProperty('--dx',dir);cur=i;
   tabs.forEach((b,k)=>{b.setAttribute('aria-selected',k===i);b.tabIndex=k===i?0:-1});
-  mod.querySelectorAll('[data-mod]:not([role])').forEach(e=>e.tagName==='P'&&e.classList.toggle('on',e.dataset.mod===tabs[i].dataset.mod));imgs[i].classList.add('on');t=0};
+  mod.querySelectorAll('p[data-mod]').forEach(e=>e.classList.toggle('on',e.dataset.mod===tabs[i].dataset.mod));t=0};
  const stop=()=>{auto=false;tabs.forEach(b=>b.style.removeProperty('--t'))};
  tabs.forEach((b,i)=>{b.tabIndex=i?-1:0;b.addEventListener('click',()=>{stop();pick(i)});
-  b.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){const n=(i+k+tabs.length)%tabs.length;stop();pick(n);tabs[n].focus()}})});
+  b.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){const n=(i+k+tabs.length)%tabs.length;stop();pick(n,k);tabs[n].focus()}})});
+ /* swipe the render left or right */
+ const stage=mod.querySelector('.ms-mod-stage');let sx=null;
+ stage.addEventListener('pointerdown',e=>{sx=e.clientX});
+ stage.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40){const d=dx<0?1:-1;stop();pick((cur+d+tabs.length)%tabs.length,d)}});
+ stage.addEventListener('pointercancel',()=>sx=null);stage.addEventListener('dragstart',e=>e.preventDefault());
  mod.addEventListener('pointerenter',()=>hold=true);mod.addEventListener('pointerleave',()=>hold=false);
  mod.addEventListener('focusin',()=>hold=true);mod.addEventListener('focusout',()=>hold=false);
  new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen){last=performance.now();requestAnimationFrame(run)}},{threshold:.4}).observe(mod);
  const run=now=>{if(!auto||!seen)return;if(!hold)t+=now-last;last=now;
-  if(t>=DWELL)pick((cur+1)%tabs.length);tabs[cur].style.setProperty('--t',Math.min(1,t/DWELL).toFixed(3));requestAnimationFrame(run)};
+  if(t>=DWELL)pick((cur+1)%tabs.length,1);tabs[cur].style.setProperty('--t',Math.min(1,t/DWELL).toFixed(3));requestAnimationFrame(run)};
  if(!auto)stop()}
 
 /* Control screen: illustrative values that move with the footage */
