@@ -35,7 +35,7 @@ if(own){let l=new URLSearchParams(location.search).get('lang');if(!l)try{l=local
  own.addEventListener('change',()=>{html.lang=own.value;history.replaceState(null,'','?lang='+own.value+location.hash)})}
 new MutationObserver(label).observe(html,{attributes:true,attributeFilter:['lang']});label();
 document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.target==='_blank')return;const h=a.getAttribute('href');
- if(!/^(index|experience|explore|about|faq|contact|bot)\.html/.test(h))return;const l=current();
+ if(!/^(index|experience|explore|about|faq|contact|bot|bot-faq|bot-contact)\.html/.test(h))return;const l=current();
  if(h.startsWith('explore.html')){if(/[?&]lang=/.test(h))return;const [b,hash='configurator']=h.split('#');a.href=b+'#'+hash+(hash.includes('?')?'&':'?')+'lang='+l}
  else{const [b,hash]=h.split('#');const u=new URL(b,location.href);u.searchParams.set('lang',l);a.href=u.pathname.split('/').pop()+u.search+(hash?'#'+hash:'')}},true);
 /* Autoplay muted clips only while visible */
