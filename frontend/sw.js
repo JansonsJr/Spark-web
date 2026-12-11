@@ -1,5 +1,5 @@
 /* SPARK offline cache. Precaches the whole presentation so it runs without a network once installed. */
-const VERSION = 'spark-v13-site-20';
+const VERSION = 'spark-v13-site-21';
 const FILES = ["./", "index.html", "experience.html", "explore.html", "manifest.webmanifest", "icons/icon-maskable-512.png", "icons/icon-192.png", "icons/apple-touch-icon.png", "icons/icon-512.png", "media/019d561ffbf9.mp3", "media/030cbc318f83.webp", "media/104a43776cba.mp4", "media/1bf29ac3aa27.webp", "media/1f5cccf149c7.mp3", "media/211483c0705a.webp", "media/23b5f8a7fcc8.webp", "media/29c6e6a00394.jpg", "media/2ba45eb99ed0.webp", "media/39f619a60796.webp", "media/401a79a88ff2.mp3", "media/46a44292c596.png", "media/55b5f33bb1bb.webp", "media/5c265a44fedd.webp", "media/67e603636ca2.webp", "media/72d8bf0d2748.webp", "media/80cde37d7af9.jpg", "media/824c6965d55e.jpg", "media/9457037655b0.mp4", "media/9a087ea98456.webp", "media/a4dc37f823eb.mp3", "media/a6c037b86076.jpg", "media/b50d739ce105.mp3", "media/b8a2981541c1.mp3", "media/ca5abd4dc29f.jpg", "media/d6ec787da659.mp4", "media/dc337826f295.webp", "media/ef707126a519.webp", "media/f29cf3a31d65.webp", "media/f7b6c3edae60.webp"];
 const RUNTIME = 'spark-runtime';
 
