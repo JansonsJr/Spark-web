@@ -13,6 +13,8 @@ body.sbot{--night:#0e161b;--hull:#161f24;--steel:#5d6d75;--mist:#9fb0b8;--line:#
 .ms-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 
 /* Hero: the close pass at speed. Wide reel on desktop, the original portrait clip on phones. */
+html:has(body.sbot){scroll-snap-type:y proximity}
+.ms-hero,.ms-mod,.ms-tac,.ms-chase,.ms-reel,.ms-close{scroll-snap-align:start}
 .ms-hero{position:relative;min-height:calc(100svh - 72px);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:var(--night)}
 .ms-hero-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ms-hero-v.tall{display:none}
@@ -217,32 +219,24 @@ body.sbot{--night:#0e161b;--hull:#161f24;--steel:#5d6d75;--mist:#9fb0b8;--line:#
 .ms-pin{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--signal);animation:pin 2.2s infinite}
 @keyframes pin{0%{box-shadow:0 0 0 0 #f2c230aa}70%,100%{box-shadow:0 0 0 20px #f2c23000}}
 .ms .ms-map figcaption{display:flex;flex-direction:column;gap:2px;margin:0;padding:10px 0 12px}.ms-map small{font-size:11px;color:var(--steel)}
-/* Trial log: one reel, full screen; the clip's own colours wash the room around it */
-.ms-reel{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:100%;align-items:center;gap:clamp(24px,4vw,72px);height:100vh;min-height:640px;margin:clamp(72px,9vw,128px) calc(-1 * var(--gut)) 0 calc(-1 * (var(--gut) + 64px));padding:clamp(28px,5vh,64px) var(--gut) clamp(28px,5vh,64px) calc(var(--gut) + 64px);background:#000;overflow:hidden}
-.ms-reel-amb{position:absolute;left:-10%;top:-10%;width:120%;height:120%;filter:blur(56px) saturate(1.4);opacity:.7;transition:opacity 1s}
-.ms-reel:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 50% 50%,#0000,#000d);pointer-events:none}
-.ms-reel>:not(canvas){position:relative;z-index:2}
-.ms-reel-copy h3{font-size:clamp(40px,4.6vw,76px);font-stretch:120%;line-height:.95;margin-bottom:18px}
-.ms-reel-copy p{color:#c3ced3;max-width:20em;font-size:16px}
-.ms-reel-stage{height:100%;max-height:880px;aspect-ratio:9/16;background:#000;overflow:hidden;box-shadow:0 40px 120px #000c}
-.ms-reel-v{display:block;width:100%;height:100%;object-fit:cover}
-.ms-reel-stage:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 2px,#00000014 2px 3px);pointer-events:none}
-.ms-reel-hud{position:absolute;z-index:2;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:14px 16px;font:500 12px 'JetBrains Mono',monospace;color:#fff;background:linear-gradient(#000a,#0000);pointer-events:none}
+/* Trial log: three upright clips side by side make one widescreen frame (3 x 9:16 is about 16:9); on phones they become a swipe row */
+.ms-reel{position:relative;height:100vh;min-height:600px;margin:clamp(72px,9vw,128px) calc(-1 * var(--gut)) 0 calc(-1 * (var(--gut) + 64px));background:#000}
+.ms-reel-copy{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:flex-end;gap:32px;padding:96px var(--gut) 80px calc(var(--gut) + 64px);background:linear-gradient(#000d,#0000);pointer-events:none}
+.ms-reel-copy h3{font-size:clamp(40px,4.6vw,76px);font-stretch:120%;line-height:.95}
+.ms-reel-copy p{color:#c3ced3;font-size:16px;padding-bottom:8px}
+.ms-reel-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;height:100%}
+.ms-reel-clip{position:relative;margin:0;overflow:hidden;background:#0b1013;cursor:pointer}
+.ms-reel-clip video{display:block;width:100%;height:100%;object-fit:cover;transition:filter .5s,scale 1.2s cubic-bezier(.2,.8,.2,1)}
+.ms-reel-row:hover .ms-reel-clip video{filter:brightness(.55) grayscale(.5)}
+.ms-reel-row .ms-reel-clip:hover video{filter:none;scale:1.03}
+.ms-reel-clip:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 2px,#00000014 2px 3px),linear-gradient(#0000 65%,#000b);pointer-events:none}
+.ms-reel-hud{position:absolute;z-index:2;right:0;top:0;display:flex;gap:14px;padding:14px 16px;font:500 12px 'JetBrains Mono',monospace;color:#fff;pointer-events:none}
 .ms-reel-hud .rec:before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#e5484d;animation:rec 1.2s steps(1) infinite}
-.ms-reel.paused .rec:before{animation:none;background:#ffffff66}
+.ms-reel-clip.paused .rec:before{animation:none;background:#ffffff66}
 @keyframes rec{50%{opacity:0}}
-.ms-reel-tog{position:absolute;z-index:3;inset:0;width:100%;background:none;border:0;cursor:pointer}
-.ms-reel-tog i{display:none;position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:#0e161bcc;opacity:0;transition:opacity .3s}
-.ms-reel-tog i:before{content:"";position:absolute;left:25px;top:22px;width:5px;height:20px;border-left:5px solid #fff;border-right:5px solid #fff;box-sizing:content-box;width:4px}
-.ms-reel.paused .ms-reel-tog i:before{left:26px;top:21px;width:0;height:0;border:0;border-left:16px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent}
-.ms-reel-list{list-style:none;margin:0;padding:0;justify-self:end;display:flex;flex-direction:column;gap:10px;width:min(100%,300px)}
-.ms-reel-list button{display:block;width:100%;padding:14px 16px 16px;text-align:left;background:#0e161b99;border:1px solid #ffffff1f;color:var(--mist);font:inherit;cursor:pointer;backdrop-filter:blur(8px);transition:border-color .3s,background .3s}
-.ms-reel-list button:hover{border-color:#ffffff59}
-.ms-reel-list button[aria-current]{background:#0e161be0;border-color:#ffffff59}
-.ms-reel-list b{display:block;color:#fff;font-size:16px;line-height:1.25}
-.ms-reel-list small{display:block;margin-top:4px;font:500 12px 'JetBrains Mono',monospace}
-.ms-reel-bar{display:block;height:2px;margin-bottom:12px;background:#ffffff26}
-.ms-reel-bar i{display:block;height:100%;background:var(--signal);transform:scaleX(var(--p,0));transform-origin:left}
+.ms-reel-clip figcaption{position:absolute;z-index:2;left:18px;right:18px;bottom:18px;margin:0;color:#fff}
+.ms-reel-clip b{display:block;font-size:17px;line-height:1.25;max-width:18em}
+.ms-reel-clip small{display:block;margin-top:6px;font:500 12px 'JetBrains Mono',monospace;color:var(--signal)}
 
 /* Close: back on the water */
 .ms-close{position:relative;min-height:78vh;display:flex;align-items:flex-end;overflow:hidden}
@@ -257,6 +251,7 @@ body.sbot{--night:#0e161b;--hull:#161f24;--steel:#5d6d75;--mist:#9fb0b8;--line:#
  .ms{--track:calc(var(--gut) + 11px)}
  .ms-hero{min-height:100svh}
  .ms-hero-v.wide{display:none}.ms-hero-v.tall{display:block;left:0;width:100%}
+ .ms-hero-v.tall{transform:translateY(-70%) scale(1.75)}
  .ms-hero h1{font-size:9.4vw}
  .ms-hero:after{background:linear-gradient(180deg,#0e161b66 0%,#0e161b00 30%,#0e161bcc 62%,var(--night))}
  .ms-telem{grid-template-columns:1fr 1fr}.ms-telem div:nth-child(3){padding-left:0;border-left:0}.ms-telem div:nth-child(n+3){border-top:1px solid var(--line)}
@@ -284,9 +279,10 @@ body.sbot{--night:#0e161b;--hull:#161f24;--steel:#5d6d75;--mist:#9fb0b8;--line:#
  .g-spd{left:14px;padding:8px 12px}.g-note{right:14px;bottom:12px}.ms-gcs:before{inset:8px}
  .ms-run{aspect-ratio:4/3;margin-left:calc(-1 * (var(--gut) + 40px));margin-right:calc(-1 * var(--gut))}
  .ms-mod-tabs button{min-height:42px;padding:2px 16px 0;font-size:13px}.ms-mod-tabs button:after{left:12px;right:12px}
- .ms-reel{display:block;height:auto;min-height:0;margin-left:calc(-1 * (var(--gut) + 40px));padding:48px var(--gut) 32px}
- .ms-reel-stage{height:min(74svh,600px);margin:24px auto 16px}
- .ms-reel-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:auto;gap:8px}.ms-reel-list button{padding:10px 10px 12px}.ms-reel-list b{font-size:13px}
+ .ms-reel{height:auto;min-height:0;margin-left:calc(-1 * (var(--gut) + 40px));padding:40px 0 28px}
+ .ms-reel-copy{position:static;display:block;padding:0 var(--gut) 20px;background:none}
+ .ms-reel-row{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:76vw;gap:10px;height:auto;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--gut);scroll-padding:0 var(--gut);scrollbar-width:none}
+ .ms-reel-clip{aspect-ratio:9/16;scroll-snap-align:start}.ms-reel-row:hover .ms-reel-clip video{filter:none}
  #proof .ms-chase{height:92svh;min-height:520px;aspect-ratio:auto}.ms-over{left:var(--gut)}.ms .ms-chase figcaption{top:auto;bottom:16px;right:var(--gut);left:auto}.ms-over{bottom:64px}
  .ms-shop{margin-left:calc(-1 * (var(--gut) + 40px));height:auto;max-height:none}
 }
