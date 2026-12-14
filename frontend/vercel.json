@@ -3,6 +3,12 @@
   "headers": [
     {
       "source": "/(.*)",
+      "missing": [
+        {
+          "type": "host",
+          "value": "www.sparkboats.eu"
+        }
+      ],
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -53,6 +59,15 @@
           "value": "nosniff"
         }
       ]
+    },
+    {
+      "source": "/(CRM|crm-entry)(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -79,6 +94,46 @@
     {
       "source": "/crm-entry",
       "destination": "/crm-entry.html"
+    },
+    {
+      "source": "/st330",
+      "destination": "/st330.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/faq",
+      "destination": "/faq.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/bot",
+      "destination": "/bot.html"
+    },
+    {
+      "source": "/bot-faq",
+      "destination": "/bot-faq.html"
+    },
+    {
+      "source": "/bot-contact",
+      "destination": "/bot-contact.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/boats",
+      "destination": "/st330",
+      "permanent": true
+    },
+    {
+      "source": "/build-my-boat",
+      "destination": "/explore",
+      "permanent": true
     }
   ]
 }
