@@ -34,40 +34,33 @@ body.mp{--ink:#0d1b2a;--electric:#438cf5;margin:0;background:var(--ink);color:#f
 .lp-btn.solid{--line:transparent;background:var(--btn,#1765c9)}
 .mp-light{--btn:#1765c9;background:#fff;color:var(--ink)}
 .mp-light .lp-btn:not(.solid){--fg:var(--ink);--line:#0d1b2a59}.mp-light .lp-btn{--fill:var(--ink);--fill-fg:#fff}
-/* Measured drawing: the dimension lines sit on the edges of the boat in the picture (--l/--r/--t/--b, in % of the picture) */
-.dm{padding:clamp(88px,13vh,150px) 7vw clamp(72px,11vh,130px)}
-.dm-g{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:5vw;align-items:end;margin-top:7vh}
-.dm figure{position:relative;margin:0;padding:56px 0 0}
-.dm-b{position:relative}.dm-b img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
-.dm i{position:absolute;display:block;font:600 clamp(15px,1.35vw,21px)/1 Montserrat,Arial,sans-serif;font-style:normal;letter-spacing:-.02em;color:var(--ink)}
-.dm i:before{content:"";position:absolute;background:#1765c9}
-.dm i b{position:absolute;background:#fff;white-space:nowrap;font-weight:600}
-.dm .w{left:var(--l);right:var(--r);bottom:calc(100% + 14px);height:15px;border:solid #1765c9;border-width:0 2px}
-.dm .w:before{left:0;right:0;top:7px;height:1px}
-.dm .w b{left:50%;top:50%;transform:translate(-50%,-50%);padding:0 12px}
-.dm .h{top:var(--t);bottom:var(--b);left:calc(100% - var(--r) + 1.6%);width:15px;border:solid #1765c9;border-width:2px 0}
-.dm .h:before{top:0;bottom:0;left:7px;width:1px}
-.dm .h b{left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);padding:0 8px}
-.dm figcaption{margin-top:18px;font-size:15px;color:#415a77}
-/* Specification */
-.sp{padding:clamp(88px,13vh,150px) 7vw clamp(72px,11vh,130px)}
-.sp-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7vh 6vw;margin-top:7vh}
-.sp h3{margin:0 0 10px;font:600 clamp(20px,1.7vw,26px)/1.2 Montserrat,Arial,sans-serif;letter-spacing:-.03em}
-.sp dl{margin:0;border-top:1px solid #ffffff59}
-.sp dl div{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:13px 0;border-bottom:1px solid #ffffff24}
-.sp dt{color:#b9c7d8}.sp dd{margin:0;text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
-.sp-note{margin-top:5vh!important;max-width:70ch;font-size:15px;color:#b9c7d8}
+/* Boat specifications: pictures left, four tables right. The rulers sit on the edges of the boat (--l/--r, in % of the picture) */
+.sx{padding:clamp(104px,14vh,140px) 5vw clamp(64px,9vh,100px)}
+.mp .sx h2{font-size:clamp(34px,3.6vw,56px)}
+.sx-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:4.5vw;align-items:start;margin-top:4vh}
+.sx-p{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 6%;align-items:end}
+.sx-p>div{position:relative}.sx-p img{display:block;width:100%;height:auto}
+.sx-a,.sx-s{grid-column:1/-1}.sx-a{padding:0 8%}.sx-s,.sx-f{padding-top:34px}
+.sx i{position:absolute;top:8px;left:var(--l);right:var(--r);height:13px;border:solid #0d1b2a;border-width:0 1px;background:linear-gradient(#0d1b2a,#0d1b2a) 0 50%/100% 1px no-repeat;font-style:normal}
+.sx i b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:0 10px;background:#fff;font:600 14px/1 Montserrat,Arial,sans-serif;white-space:nowrap}
+.sx-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 26px}
+.sx h3{margin:0;padding-bottom:12px;border-bottom:1px solid #cfd6dd;font:700 clamp(18px,1.4vw,22px)/1.25 Montserrat,Arial,sans-serif;letter-spacing:-.025em}
+.sx dl{margin:8px 0 0}.sx dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid #dce1e5;font-size:15px;line-height:1.35}
+.sx dd{margin:0;text-align:right;font-weight:700;white-space:nowrap}
+.mp .sx-t p{margin-top:14px;font-size:15px;line-height:1.5;color:#415a77}.sx-t p b{color:var(--ink)}
+.mp .sx-t .sx-n{grid-column:1/-1;margin:0;font-size:13px}
 /* 3D stage and closing */
 .tv{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;min-height:100svh}
 .tv-s{position:relative;height:min(76svh,720px);margin-left:3vw}.tv-s model-viewer{width:100%;height:100%;--poster-color:transparent}
 .tv-c{display:flex;flex-direction:column;align-items:flex-start;gap:22px;padding:12vh 7vw 12vh 4vw}.tv-c p{max-width:44ch;color:#415a77}
-.en{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:5vw;padding:10vh 7vw}
+.en{position:relative;margin-top:-1px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:5vw;padding:10vh 7vw}
 .en p{margin:20px 0 30px;max-width:44ch;color:#415a77}.en img{display:block;width:100%;height:auto}
 @media (max-width:800px){
  .st-l{padding:0 22px 104px}.st-t>p{font-size:17px}.st-f{gap:16px 26px}.st-f span{font-size:13px}
  .st .wide{display:none}.st .tall{display:block}
- .dm,.sp{padding:72px 22px}.dm-g,.sp-g,.tv,.en{grid-template-columns:minmax(0,1fr)}.dm-g{gap:64px}.dm figure+figure{max-width:340px}
- .dm figure:first-child{padding-right:22px}
+ .sx{padding:72px 22px}.sx-g,.tv,.en{grid-template-columns:minmax(0,1fr)}.sx-g{gap:44px}
  .tv-s{height:56svh;margin:0}.tv-c{padding:32px 22px 72px}.en{padding:72px 22px}.en img{order:-1}
 }
+@media (min-width:801px) and (max-width:1180px){.sx-g{grid-template-columns:minmax(0,1fr)}.sx-p{max-width:680px}}
+@media (max-width:620px){.sx-t{grid-template-columns:minmax(0,1fr);gap:36px}.sx-f i b{font-size:12px;padding:0 5px}}
 @media (prefers-reduced-motion:reduce){.lp-btn,.lp-btn:before{transition:none}}

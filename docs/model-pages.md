@@ -6,10 +6,9 @@
 
 1. Copy `frontend/st330.html` (full page) or `frontend/st270.html` (a model not yet on sale).
 2. In `<head>`, change the title (`data-en`, `data-lv`), description, canonical address, social tags and the structured data.
-3. Change the four parts of `<main>`, each marked with a comment:
+3. Change the three parts of `<main>`, each marked with a comment:
    - **Photo story** (`.st`): one `.st-l` per screen, any number of screens. Use photos at least 1400 px wide. Move the crop with `--pos`.
-   - **Measured drawing** (`.dm`): a side and a bow picture on white. `--l`, `--r`, `--t`, `--b` are the distances in % from the picture edge to the boat, so the lines sit on the hull.
-   - **Specification** (`.sp`): groups of label and number.
+   - **Boat specifications** (`.sx`): same layout as page 2 of the PDF offer. Four pictures (angle, side, front, back) and four tables. `--l` and `--r` are the distances in % from the picture edge to the boat, so the rulers match the hull.
    - **Close** (`.en`) or **3D stage** (`.tv`, with `data-model="models/….glb"`).
 4. Add the page to the Boats menu and footer of every page, to the link list and `mark` map in `site.js`, and to `vercel.json`, `sitemap.xml` and `sw.js` (also raise `VERSION`).
 
