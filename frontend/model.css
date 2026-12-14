@@ -37,9 +37,9 @@ body.mp{--ink:#0d1b2a;--electric:#438cf5;margin:0;background:var(--ink);color:#f
 .lp-btn:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--fill);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.7,0,.2,1)}
 .lp-btn:hover,.lp-btn:focus-visible{color:var(--fill-fg)}.lp-btn:hover:before,.lp-btn:focus-visible:before{transform:none}
 .lp-btn:focus-visible{outline:2px solid var(--electric);outline-offset:-5px}
-.lp-btn.solid{--line:transparent;background:var(--btn,#1765c9)}
+
 .mp-light{--btn:#1765c9;background:#fff;color:var(--ink)}
-.mp-light .lp-btn:not(.solid){--fg:var(--ink);--line:#0d1b2a59}.mp-light .lp-btn{--fill:var(--ink);--fill-fg:#fff}
+.mp-light .lp-btn{--fg:var(--ink);--line:#0d1b2a59}.mp-light .lp-btn{--fill:var(--ink);--fill-fg:#fff}
 /* Boat specifications: pictures left, four tables right. The rulers sit on the edges of the boat (--l/--r, in % of the picture) */
 .sx{padding:clamp(104px,14vh,140px) 5vw clamp(64px,9vh,100px)}
 .mp .sx h2{font-size:clamp(34px,3.6vw,56px)}
@@ -85,3 +85,6 @@ body.mp{--ink:#0d1b2a;--electric:#438cf5;margin:0;background:var(--ink);color:#f
 @media (min-width:801px) and (max-width:1180px){.sx-g{grid-template-columns:minmax(0,1fr)}.sx-p{max-width:680px}}
 @media (max-width:620px){.sx-t{grid-template-columns:minmax(0,1fr);gap:36px}.sx-f i b{font-size:12px;padding:0 5px}}
 @media (prefers-reduced-motion:reduce){.lp-btn,.lp-btn:before{transition:none}}
+
+/* Same button as the landing page: notched outline with a diamond */
+.lp-btn{gap:14px;padding:0 20px 0 22px}.lp-btn:after{content:"";flex:none;width:5px;height:5px;background:currentColor;transform:rotate(45deg);transition:transform .45s cubic-bezier(.7,0,.2,1)}.lp-btn:hover:after,.lp-btn:focus-visible:after{transform:translateX(3px) rotate(225deg)}
