@@ -177,3 +177,5 @@ html:not([lang=lv]) [data-l=lv],html[lang=lv] [data-l=en]{display:none}
 .ck div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.ck button{min-height:46px;border:1px solid #0d1b2a;background:#0d1b2a;color:#fff;font:500 15px Roboto,Arial,sans-serif;cursor:pointer}.ck button[data-c=save]{grid-column:1/-1;background:none;color:#0d1b2a}
 .ck button:focus-visible,.ck input:focus-visible,.ck-open:focus-visible{outline:2px solid #438cf5;outline-offset:2px}
 @media print{.ck{display:none}}
+
+.tb:not(:has([data-tb=bot])){grid-template-columns:repeat(4,1fr)}
