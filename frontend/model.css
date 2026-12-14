@@ -55,6 +55,11 @@ body.mp{--ink:#0d1b2a;--electric:#438cf5;margin:0;background:var(--ink);color:#f
 .sx dd{margin:0;text-align:right;font-weight:700;white-space:nowrap}
 .mp .sx-t p{margin-top:14px;font-size:15px;line-height:1.5;color:#415a77}.sx-t p b{color:var(--ink)}
 .mp .sx-t .sx-n{grid-column:1/-1;margin:0;font-size:13px}
+.stk-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2vw;align-items:end}
+.stk{display:flex;flex-direction:column;gap:2px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}.stk img{display:block;width:100%;height:auto;margin-bottom:6px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}.stk:hover img{transform:translateY(-5px)}
+.stk small{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6b7c8f}.stk b{font:700 17px Montserrat,Arial,sans-serif;letter-spacing:-.02em}.stk s{font-weight:400;color:#8a97a6;font-size:13px;margin-left:4px}
+.stk:not(.main){opacity:.82}.stk.main{opacity:1}.stk.main b{font-size:19px}
+@media (max-width:800px){.stk-row{grid-template-columns:repeat(3,72%);overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:6px}.stk{scroll-snap-align:center}}
 /* 3D stage and closing */
 .tv{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;min-height:100svh}
 .tv-s{position:relative;height:min(76svh,720px);margin-left:3vw}.tv-s model-viewer{width:100%;height:100%;--poster-color:transparent}
