@@ -8,7 +8,8 @@ Search engines are blocked on every address except `www.sparkboats.eu` (see `ver
 
 Before the domain moves:
 
-- [ ] Legal text is replaced. Both pages are copied word for word from the current site: the Privacy Policy holds the Terms text and says nothing about personal data, and the Terms mention Shopify hosting and stop at section 3.
+- [ ] A lawyer has approved the rewritten Privacy Policy and Terms (both languages).
+- [ ] Consumer prices: decide how to show the price with VAT (Cabinet Regulation No. 178). The site shows prices excl. VAT only.
 - [ ] Latvian texts are approved, including the new `st330.html`.
 
 Handled already: `/about`, `/contact` and `/faq` keep their old addresses. `/boats` redirects to `/st330`, `/build-my-boat` to `/explore`.
