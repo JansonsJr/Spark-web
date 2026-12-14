@@ -30,3 +30,9 @@ const frame=now=>{if(!on)return;const t=vid.currentTime||0,el=(now-t0)/1000;
  if(!still)requestAnimationFrame(frame)};
 new IntersectionObserver(([e])=>{on=e.isIntersecting;if(on)requestAnimationFrame(frame)}).observe(g);
 })();
+/* Hull modules: pick one to show it on the multi-mission hull; pick again to go back */
+(()=>{const img=document.getElementById('hullA');if(!img)return;const def={src:img.getAttribute('src'),alt:img.alt},bs=[...document.querySelectorAll('.mb')];
+bs.forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';bs.forEach(x=>x.setAttribute('aria-pressed','false'));
+ const src=on?b.dataset.src:def.src,alt=on?b.querySelector('h4').textContent:def.alt;
+ if(on)b.setAttribute('aria-pressed','true');
+ const n=new Image();n.onload=()=>{img.src=src;img.alt=alt;img.classList.toggle("m",on);img.classList.remove('sw');void img.offsetWidth;img.classList.add('sw')};n.src=src}))})();
