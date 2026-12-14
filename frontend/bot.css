@@ -436,3 +436,4 @@ body.sbot{--night:#0e161b;--hull:#161f24;--steel:#5d6d75;--mist:#9fb0b8;--line:#
 .one .dp-t{align-items:flex-end}.one .dp-t>div{max-width:34em}
 .rg>img{-webkit-mask-image:linear-gradient(#0000 0,#000 34%);mask-image:linear-gradient(#0000 0,#000 34%)}.nws+.rg{margin-top:0}
 .hl-s{margin-top:0;padding-top:64px}
+#configure.hl{padding-top:0;padding-bottom:0}.tm{padding-top:24px}
