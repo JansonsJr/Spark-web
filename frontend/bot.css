@@ -482,3 +482,4 @@ body.sbot{--night:#0e161b;--hull:#161f24;--steel:#5d6d75;--mist:#9fb0b8;--line:#
 #configure .hl-c article.b{right:0;--tw:min(29vw,max(22vw,calc((100svh - 540px)*1.32)))}#configure .hl-c article.b figure img{width:var(--tw)}#configure .hl-c article.b h3,#configure .hl-c article.b p{margin-left:calc(100% - var(--tw))}
 .cl-v figure:nth-child(2){height:clamp(300px,50svh,480px)}
 }
+@media(min-width:801px){.ms-hero-v.wide{left:0;width:100%}.ms-hero:after{background:linear-gradient(180deg,#0e161b00 45%,#0e161bb3 82%,var(--night)),linear-gradient(90deg,#0e161bcc 0,#0e161b66 28%,#0e161b00 52%)}}
