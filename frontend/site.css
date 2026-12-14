@@ -117,6 +117,7 @@ body.pg{margin:0;background:#fff;color:#0d1b2a;font:16px/1.6 Roboto,Arial,sans-s
  .tb-i[aria-current],.tb-menu[aria-expanded=true]{color:#fff}
  .tb-i:before{content:"";position:absolute;top:-1px;left:30%;right:30%;height:2px;background:var(--ac);transform:scaleX(0);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
  .tb-i[aria-current]:before,.tb-menu[aria-expanded=true]:before{transform:scaleX(1)}
+ .sh.mob .tb-i[aria-current]{color:#91a9c5}.sh.mob .tb-i[aria-current]:before{transform:none;opacity:0}
  .tb-menu path{transition:transform .3s,opacity .2s;transform-origin:12px 12px}
  .tb-menu[aria-expanded=true] .tb-m1{transform:translateY(5px) rotate(45deg)}.tb-menu[aria-expanded=true] .tb-m2{opacity:0}.tb-menu[aria-expanded=true] .tb-m3{transform:translateY(-5px) rotate(-45deg)}
  .sh-mob{top:0;bottom:var(--tb);padding-top:60px;z-index:-1}

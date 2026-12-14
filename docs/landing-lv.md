@@ -5,7 +5,7 @@ Every visible string on the landing page, English → Latvian, in page order. Ed
 ## Proposed headings (with alternatives)
 | Section | EN | LV (used) | LV alternative (informal "tu") |
 |---|---|---|---|
-| Hero | [SPARK logo] ST330 (subline: The luxury of silence.) | [SPARK logo] ST330 (subline: Kvalitāte bez trokšņa.) | — |
+| Hero | [SPARK logo] ST330 (subline: The luxury of silence.) | [SPARK logo] ST330 (subline: Klusuma greznība.) | — |
 | Store | Available now. | Pieejamas tagad. | Gatavas braucienam. |
 | Drive 1 | Hear the water. Not the engine. | Dzirdiet ūdeni, nevis motoru. | Dzirdi ūdeni. Ne motoru. |
 | Drive 2 | This one’s got the SPARK. | Šajā laivā ir dzirksts. | Šai laivai ir DZIRKSTS. |
@@ -20,7 +20,7 @@ Open choice: the page mixes formal "Jūs" (older copy) and informal "tu" ("Padar
 | EN | LV |
 |---|---|
 | The SPARK of silence. | Klusuma dzirksts. |
-| Quality without the noise. | Kvalitāte bez trokšņa. |
+| Quality without the noise. | Klusuma greznība. |
 | top speed | maks. ātrums |
 | people | pasažieri |
 | electric | elektriska |

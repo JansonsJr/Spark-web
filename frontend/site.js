@@ -19,8 +19,12 @@ if(sh){
  function setMob(on){sh.classList.toggle('mob',on);burger?.setAttribute('aria-expanded',String(on));tbm?.setAttribute('aria-expanded',String(on));mob?.setAttribute('aria-hidden',String(!on));document.body.classList.toggle('menu-lock',on);sync()}
  burger?.addEventListener('click',()=>setMob(!sh.classList.contains('mob')));
  tbm?.addEventListener('click',()=>setMob(!sh.classList.contains('mob')));
- /* Active tab on the configurator page follows the hash */
- const tabs=sh.querySelectorAll('.tb-i[data-tb]');const hashTab=()=>{if(!/explore\.html$|\/explore$|\/offers$/.test(location.pathname))return;const h=location.hash;const k=h.startsWith('#inventory')?'boats':(!h||h.startsWith('#configurator'))?'build':'';tabs.forEach(t=>t.toggleAttribute('aria-current',t.dataset.tb===k))};addEventListener('hashchange',hashTab);hashTab();
+ /* Active tab in the mobile bar: by page, by hash on the configurator page, by section on the BOT page */
+ const tabs=sh.querySelectorAll('.tb-i[data-tb]'),page=location.pathname.split('/').pop().replace('.html','');
+ const mark=k=>tabs.forEach(t=>t.dataset.tb===k?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
+ let inCfg=false;const hashTab=()=>mark(page==='explore'||page==='offers'?(/^#(inventory|offer)/.test(location.hash)?'boats':'build'):page==='bot'?(inCfg?'boats':'bot'):{'':'exp',index:'exp',experience:'exp','bot-faq':'faq','bot-contact':'mail'}[page]);
+ const cfg=page==='bot'&&document.getElementById('configure');if(cfg)new IntersectionObserver(([e])=>{inCfg=e.isIntersecting;hashTab()},{rootMargin:'-50% 0px -50% 0px'}).observe(cfg);
+ tabs.forEach(t=>t.addEventListener('click',()=>mark(t.dataset.tb)));addEventListener('hashchange',hashTab);addEventListener('pageshow',hashTab);hashTab();
  sh.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{setMob(false);closeAll();sync()}));
  {const f=()=>{sh.classList.toggle('solid',scrollY>40);sh.classList.toggle('scrolled',scrollY>40)};addEventListener('scroll',f,{passive:true});f()}
  /* Phone: language and sound move into the menu */
