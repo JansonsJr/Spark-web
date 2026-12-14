@@ -510,3 +510,4 @@ body.sbot{--night:#0e161b;--hull:#161f24;--steel:#5d6d75;--mist:#9fb0b8;--line:#
 #configure .hl-c article p{max-width:100%;margin:4px 0 0;min-height:calc(3*1.35em)}
 }
 @media(min-width:1081px){#configure .hl-c article.b h3,#configure .hl-c article.b p,#configure .hl-c article.a h3,#configure .hl-c article.a p{margin-left:0;max-width:100%}#configure .hl-c article h3{white-space:nowrap}}
+@media(min-width:1081px){#configure .hl-c article.b{width:calc(var(--bh)*1.32*.8)}#configure .hl-c article.b figure img{width:calc(var(--bh)*1.32*.8);height:calc(var(--bh)*.8)}}
