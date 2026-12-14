@@ -19,8 +19,11 @@ body.mp{--ink:#0d1b2a;--electric:#438cf5;margin:0;background:var(--ink);color:#f
 .st.pin .st-l{position:absolute;inset:0;min-height:0;clip-path:inset(calc((1 - var(--r,1))*100%) 0 0 0)}
 .st.pin .st-m{transform:translate3d(0,calc(var(--y,0)*1%),0) scale(calc(1.08 + var(--z,0)*.06));will-change:transform}
 .st.pin .st-t{opacity:var(--o,1);transform:translate3d(0,calc(var(--ty,0)*1px),0)}
-.mp h1{font-size:clamp(52px,9.4vw,150px);letter-spacing:-.055em;line-height:.95}
-.mp h1 small{display:block;margin-top:.5em;font:600 clamp(18px,1.8vw,27px)/1.3 Montserrat,Arial,sans-serif;letter-spacing:-.02em}
+/* Same mark as the landing page hero: wordmark with the model as a small superscript */
+.mp h1{font-size:clamp(34px,7.4vw,120px);line-height:1}
+.mp-mark{display:flex;align-items:flex-start;white-space:nowrap}.mp-mark img{display:block;width:auto;height:.62em}
+.mp-mark sup{margin:.02em 0 0 .32em;font-size:.3em;font-weight:500;letter-spacing:.24em;line-height:1;vertical-align:top;text-shadow:0 1px 12px #0d1b2a}
+.mp h1 small{display:block;margin-top:24px;font:600 clamp(18px,1.8vw,27px)/1.3 Montserrat,Arial,sans-serif;letter-spacing:-.02em}
 .st-f{display:flex;flex-wrap:wrap;gap:20px clamp(26px,4vw,64px);margin:30px 0 0;padding:20px 0 0;border-top:1px solid #ffffff70;list-style:none}
 .st-f b{display:block;font:600 clamp(26px,3vw,46px)/1.1 Montserrat,Arial,sans-serif;letter-spacing:-.045em;white-space:nowrap}
 .st-f span{display:block;margin-top:6px;font-size:14px;color:#dbe3ec}
@@ -56,7 +59,7 @@ body.mp{--ink:#0d1b2a;--electric:#438cf5;margin:0;background:var(--ink);color:#f
 .en{position:relative;margin-top:-1px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:5vw;padding:10vh 7vw}
 .en p{margin:20px 0 30px;max-width:44ch;color:#415a77}.en img{display:block;width:100%;height:auto}
 @media (max-width:800px){
- .st-l{padding:0 22px 104px}.st-t>p{font-size:17px}.st-f{gap:16px 26px}.st-f span{font-size:13px}
+ .mp h1{font-size:9.4vw}.st-l{padding:0 22px 104px}.st-t>p{font-size:17px}.st-f{gap:16px 26px}.st-f span{font-size:13px}
  .st .wide{display:none}.st .tall{display:block}
  .sx{padding:72px 22px}.sx-g,.tv,.en{grid-template-columns:minmax(0,1fr)}.sx-g{gap:44px}
  .tv-s{height:56svh;margin:0}.tv-c{padding:32px 22px 72px}.en{padding:72px 22px}.en img{order:-1}
