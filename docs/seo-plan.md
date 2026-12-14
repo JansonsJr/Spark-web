@@ -29,7 +29,7 @@ Confirmed by the owner (14 Dec 2026): the Boats page figures are correct (20 kn,
 Still open:
 
 - "World's first electric composite jet tender": left out of the new site until there is proof.
-- "ST330 Classic" is also a SUR Marine inflatable. Ask a trademark adviser before building ads on the name.
+- The model name is "ST330", without "Classic" (decided 2026-12-14). "ST330 Classic" is also a SUR Marine inflatable. Ask a trademark adviser before building ads on "ST330".
 
 ## 3. Paid keywords (Google Search)
 
@@ -70,7 +70,7 @@ Start with a few yachting markets, not the whole world: choose countries you can
 Headlines:
 
 - Electric Jet Tender
-- SPARK ST330 Classic
+- SPARK ST330
 - Carbon Fibre Yacht Tender
 - 3.35 m, Up to 6 People
 - 170–190 kg Empty Weight
