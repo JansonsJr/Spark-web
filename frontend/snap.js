@@ -5,7 +5,7 @@ const targets=()=>{let o=[];[...m.children].forEach(e=>{if(e.offsetHeight<=0)ret
 const points=()=>{const t=targets(),M=max(),P=[];t.forEach((e,i)=>{const r=e.getBoundingClientRect(),top=r.top+scrollY,hh=r.height,last=i===t.length-1;if(hh<vh()*.85)P.push(top+hh/2-vh()/2);else{P.push(top);if(!last&&hh>vh()+4)P.push(top+hh-vh())}});return[...new Set(P.map(p=>Math.round(Math.min(Math.max(p,0),M))))].sort((a,b)=>a-b)};
 let anchor=null,timer=0,touching=false;
 const near=(P,y)=>P.reduce((a,p)=>Math.abs(p-y)<Math.abs(a-y)?p:a,P[0]);
-const settle=()=>{if(touching)return;const P=points();if(!P.length)return;const y=scrollY;if(anchor===null){anchor=near(P,y);return}
+const settle=()=>{if(touching||innerWidth<=900)return;const P=points();if(!P.length)return;const y=scrollY;if(anchor===null){anchor=near(P,y);return}
 const T=Math.min(vh()*.18,160),d=y-anchor;if(Math.abs(d)<T)return;
 const f=P.filter(p=>d>0?p>anchor+2:p<anchor-2);if(!f.length)return;const to=near(f,y);anchor=to;if(Math.abs(to-y)>1)scrollTo({top:to,behavior:'smooth'})};
 const kick=()=>{clearTimeout(timer);timer=setTimeout(settle,140)};
