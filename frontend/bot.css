@@ -435,3 +435,4 @@ body.sbot{--night:#0e161b;--hull:#161f24;--steel:#5d6d75;--mist:#9fb0b8;--line:#
 .dp-c{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0}.dp-c li{padding:6px 10px;border:1px solid var(--line);font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mist)}.dp-c li:before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;background:var(--signal);transform:rotate(45deg)}
 .one .dp-t{align-items:flex-end}.one .dp-t>div{max-width:34em}
 .rg>img{-webkit-mask-image:linear-gradient(#0000 0,#000 34%);mask-image:linear-gradient(#0000 0,#000 34%)}.nws+.rg{margin-top:0}
+.hl-s{margin-top:0;padding-top:64px}
