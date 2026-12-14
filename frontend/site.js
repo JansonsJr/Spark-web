@@ -22,7 +22,7 @@ if(sh){
  /* Active tab in the mobile bar: by page, by hash on the configurator page, by section on the BOT page */
  const tabs=sh.querySelectorAll('.tb-i[data-tb]'),page=location.pathname.split('/').pop().replace('.html','');
  const mark=k=>tabs.forEach(t=>t.dataset.tb===k?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
- let inCfg=false;const hashTab=()=>mark(page==='explore'||page==='offers'?(/^#(inventory|offer)/.test(location.hash)?'boats':'build'):page==='bot'?(inCfg?'boats':'bot'):{'':'exp',index:'exp',experience:'exp','bot-faq':'faq','bot-contact':'mail'}[page]);
+ let inCfg=false;const hashTab=()=>mark(page==='explore'||page==='offers'?(/^#(inventory|offer)/.test(location.hash)?'boats':'build'):page==='bot'?(inCfg?'boats':'bot'):{'':'exp',index:'exp',experience:'exp',st330:'boats',st270:'boats','bot-faq':'faq','bot-contact':'mail'}[page]);
  const cfg=page==='bot'&&document.getElementById('configure');if(cfg)new IntersectionObserver(([e])=>{inCfg=e.isIntersecting;hashTab()},{rootMargin:'-50% 0px -50% 0px'}).observe(cfg);
  tabs.forEach(t=>t.addEventListener('click',()=>mark(t.dataset.tb)));addEventListener('hashchange',hashTab);addEventListener('pageshow',hashTab);hashTab();
  sh.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{setMob(false);closeAll();sync()}));
@@ -40,9 +40,32 @@ if(own){let l=new URLSearchParams(location.search).get('lang');if(!l)try{l=local
  own.addEventListener('change',()=>{html.lang=own.value;history.replaceState(null,'','?lang='+own.value+location.hash)})}
 new MutationObserver(label).observe(html,{attributes:true,attributeFilter:['lang']});label();
 document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.target==='_blank')return;const h=a.getAttribute('href');
- if(!/^(index|experience|explore|st330|terms-and-conditions|privacy-policy|about|faq|contact|bot|bot-faq|bot-contact)\.html/.test(h))return;const l=current();
+ if(!/^(index|experience|explore|st330|st270|terms-and-conditions|privacy-policy|about|faq|contact|bot|bot-faq|bot-contact)\.html/.test(h))return;const l=current();
  if(h.startsWith('explore.html')){if(/[?&]lang=/.test(h))return;const [b,hash='configurator']=h.split('#');a.href=b+'#'+hash+(hash.includes('?')?'&':'?')+'lang='+l}
  else{const [b,hash]=h.split('#');const u=new URL(b,location.href);u.searchParams.set('lang',l);a.href=u.pathname.split('/').pop()+u.search+(hash?'#'+hash:'')}},true);
+/* Footer link "Cookies": scroll to the cookie section in the language shown */
+{const go=()=>location.hash==='#cookies'&&document.querySelector(`[data-l=${current()}] .ck-h`)?.scrollIntoView();addEventListener('hashchange',go);go()}
+/* Cookie choice. Fill in the IDs to switch tracking on: the banner then appears, and nothing loads from Google before the visitor agrees. */
+const TAGS={ga:'',ads:''}; // ga:'G-XXXXXXX' (Analytics), ads:'AW-XXXXXXX' (Google Ads)
+if(TAGS.ga||TAGS.ads){
+ const KEY='sparkConsent',YEAR=31536e6;let c=null,box=null;
+ try{c=JSON.parse(localStorage.getItem(KEY));if(c&&Date.now()-c.t>YEAR)c=null}catch(e){}
+ const run=()=>{const ids=[c.stats&&TAGS.ga,c.ads&&TAGS.ads].filter(Boolean);if(!ids.length)return;
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+  const s=c.stats?'granted':'denied',a=c.ads?'granted':'denied';gtag('consent','default',{analytics_storage:s,ad_storage:a,ad_user_data:a,ad_personalization:a});
+  gtag('js',new Date());ids.forEach(i=>gtag('config',i));const n=document.createElement('script');n.async=true;n.src='https://www.googletagmanager.com/gtag/js?id='+ids[0];document.head.append(n)};
+ const save=(stats,ads)=>{const had=c;c={stats,ads,t:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}box.remove();box=null;
+  if(had&&(had.stats||had.ads)){const h=location.hostname.split('.').slice(-2).join('.');document.cookie.split(';').map(x=>x.split('=')[0].trim()).filter(x=>/^_(ga|gid|gcl|gac)/.test(x)).forEach(x=>['',';domain=.'+h].forEach(d=>document.cookie=x+'=;path=/;max-age=0'+d));location.reload()}else run()};
+ const ask=()=>{if(box)return;const w=(en,lv)=>current()==='lv'?lv:en,t=(en,lv)=>`<span data-en="${en}" data-lv="${lv}">${w(en,lv)}</span>`,b=(k,en,lv)=>`<button type="button" data-c="${k}" data-en="${en}" data-lv="${lv}">${w(en,lv)}</button>`;
+  box=document.createElement('section');box.className='ck';box.setAttribute('aria-label',w('Cookies','Sīkdatnes'));
+  box.innerHTML='<p>'+t('May we use cookies to count visits and measure our ads? The site works the same without them.','Vai drīkstam izmantot sīkdatnes, lai skaitītu apmeklējumus un mērītu reklāmu? Vietne darbojas tāpat arī bez tām.')+' <a href="privacy-policy.html#cookies">'+t('Read more','Uzzināt vairāk')+'</a></p>'
+   +(TAGS.ga?`<label><input type="checkbox" name="stats"${c&&c.stats?' checked':''}>${t('Statistics','Statistika')}</label>`:'')+(TAGS.ads?`<label><input type="checkbox" name="ads"${c&&c.ads?' checked':''}>${t('Advertising','Reklāma')}</label>`:'')
+   +'<div>'+b('no','Reject all','Noraidīt visas')+b('yes','Accept all','Piekrist visām')+b('save','Save my choice','Saglabāt izvēli')+'</div>';
+  box.addEventListener('click',e=>{const k=e.target.dataset.c;if(!k)return;const on=n=>!!box.querySelector(`[name=${n}]`)?.checked;k==='yes'?save(!!TAGS.ga,!!TAGS.ads):k==='no'?save(false,false):save(on('stats'),on('ads'))});document.body.append(box)};
+ document.querySelectorAll('.ck-open').forEach(x=>{x.hidden=false;x.addEventListener('click',ask)});
+ document.querySelectorAll('.ck-link').forEach(x=>x.addEventListener('click',e=>{e.preventDefault();ask()}));
+ if(!html.classList.contains('sp-in-frame'))c?run():ask();
+}
 /* Autoplay muted clips only while visible */
 const vids=document.querySelectorAll('video[data-autoplay]');if(vids.length&&'IntersectionObserver'in window){const vo=new IntersectionObserver(es=>es.forEach(x=>{const v=x.target;if(x.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{threshold:.25});vids.forEach(v=>vo.observe(v))}
 /* Footage: tap a clip to play or pause it */
