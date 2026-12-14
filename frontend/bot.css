@@ -470,3 +470,4 @@ body.sbot{--night:#0e161b;--hull:#161f24;--steel:#5d6d75;--mist:#9fb0b8;--line:#
 .hl-z .sz i{height:9px}
 }
 @media(max-width:800px){#configure .hl-c article figure,#configure .hl-c article.b figure{position:relative;inset:auto;left:auto;right:auto;top:auto;bottom:auto;width:100%;height:auto;margin:0;display:block;transform:none}#configure .hl-c article figure img{height:auto}}
+@media(max-width:800px){body{position:relative}.bm-end .bm{position:absolute;top:auto;bottom:0}}

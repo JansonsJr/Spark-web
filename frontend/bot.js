@@ -49,3 +49,18 @@ function set(i){btn.forEach(function(x,k){x.classList.toggle('on',k===i)});s.cla
 btn.forEach(function(x){x.addEventListener('click',function(){c.scrollTo({left:+x.dataset.i*c.clientWidth,behavior:'smooth'})})});
 c.addEventListener('scroll',function(){set(Math.round(c.scrollLeft/c.clientWidth))},{passive:true});
 })();
+
+/* Section snap: only after a fast scroll, never in the last section or the footer; bottom bar rests at the page end there */
+(function(){
+var secs=['#top','#news','#proof','#configure','#tech','.ms-close'].map(function(s){return document.querySelector(s)}).filter(Boolean);
+if(secs.length<2||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+var last=secs[secs.length-1],FAST=1.5,lastY=scrollY,lastT=performance.now(),peak=0,timer=null,busy=false;
+function top(e){return e.getBoundingClientRect().top+scrollY}
+function settle(){var p=peak;peak=0;lastY=scrollY;if(p<FAST)return;var y=scrollY,lt=top(last);if(y>=lt-2)return;
+ var best=null,bd=1e9;secs.forEach(function(s){var t=top(s),d=Math.abs(t-y);if(d<bd){bd=d;best=t}});
+ if(best!==null&&bd>2&&bd<innerHeight*.4){busy=true;scrollTo({top:best,behavior:'smooth'});setTimeout(function(){busy=false;lastY=scrollY},800)}}
+addEventListener('scroll',function(){
+ document.body.classList.toggle('bm-end',scrollY>top(last)-innerHeight*.5);
+ if(busy)return;var n=performance.now(),d=Math.abs(scrollY-lastY),v=d/Math.min(Math.max(n-lastT,16),120);
+ if(v>peak)peak=v;lastY=scrollY;lastT=n;clearTimeout(timer);timer=setTimeout(settle,140)},{passive:true});
+})();
