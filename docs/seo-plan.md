@@ -8,8 +8,7 @@ Search engines are blocked on every address except `www.sparkboats.eu` (see `ver
 
 Before the domain moves:
 
-- [ ] Privacy Policy and Terms pages exist on the new site. Footers link to `www.sparkboats.eu/privacy-policy` and `/terms-and-conditions`; both will return 404 after the move.
-- [ ] Facts below are confirmed.
+- [ ] Legal text is replaced. Both pages are copied word for word from the current site: the Privacy Policy holds the Terms text and says nothing about personal data, and the Terms mention Shopify hosting and stop at section 3.
 - [ ] Latvian texts are approved, including the new `st330.html`.
 
 Handled already: `/about`, `/contact` and `/faq` keep their old addresses. `/boats` redirects to `/st330`, `/build-my-boat` to `/explore`.
@@ -22,17 +21,12 @@ On the day:
 
 The €38,000 price is also written in `st330.html` and in the descriptions of `index.html` and `st330.html`. Change them together with `base` in `explore.html`.
 
-## 2. Facts to confirm
+## 2. Facts
 
-| Fact | Current site, Boats page | Current site, FAQ |
-|---|---|---|
-| Top speed | 20 kn | 22 kn |
-| Range | 10 nm | up to 15 nm |
-| Full charge | 2 h 30 min | about 3 h |
+Confirmed by the owner (14 Dec 2026): the Boats page figures are correct (20 kn, 10 nm, full charge 2 h 30 min), and 170–190 kg includes the battery. The FAQ on the current site still says 22 kn, 15 nm and 3 h; it disappears with the old site.
 
-The new site uses the Boats page figures. Also confirm:
+Still open:
 
-- Does 170–190 kg include the battery and charger? It decides whether the weight comparison is fair.
 - "World's first electric composite jet tender": left out of the new site until there is proof.
 - "ST330 Classic" is also a SUR Marine inflatable. Ask a trademark adviser before building ads on the name.
 
@@ -101,7 +95,7 @@ Suggested stop rule: pause a keyword after 100 clicks without an enquiry.
 
 1. **Form saves straight to the CRM.** Every enquiry is kept, with the page and the ad it came from. The biggest gain for both SEO and ads.
 2. **Own page for each boat in stock**, generated from the CRM: photo, price, status. Google can list each boat; now they are all hidden behind one address.
-3. **Davit check.** The visitor enters the davit limit and the load left on board, and sees whether the ST330 fits. Useful on its own and likely to earn links. Needs the confirmed weight.
+3. **Davit check.** The visitor enters the davit limit and the load left on board, and sees whether the ST330 fits. Useful on its own and likely to earn links.
 4. **ST330 vs Highfield EJET330.** Closest rival: same length class, also ZeroJet. Only confirmed figures, with the date checked.
 5. **Latvian addresses (`/lv/...`)**. Google cannot index the language switch. Generate the pages from the texts already in the code.
 6. **One independent boat test.** Rivals are found through magazines, not their own sites.
