@@ -35,7 +35,7 @@ if(sh){
 function current(){return html.lang==='lv'?'lv':'en'}
 function label(){const l=current();document.querySelectorAll('[data-en][data-lv]').forEach(n=>{const v=n.dataset[l];if(n.textContent!==v)n.textContent=v});try{localStorage.setItem('sparkLang',l)}catch(e){}}
 const own=document.getElementById('siteLang');
-if(own){let l=new URLSearchParams(location.search).get('lang');if(!l)try{l=localStorage.getItem('sparkLang')}catch(e){}
+if(own){let l=new URLSearchParams(location.search).get('lang');if(!l)l=html.dataset.lang;if(!l)try{l=localStorage.getItem('sparkLang')}catch(e){}
  html.lang=l==='lv'?'lv':'en';own.value=html.lang;
  own.addEventListener('change',()=>{html.lang=own.value;history.replaceState(null,'','?lang='+own.value+location.hash)})}
 new MutationObserver(label).observe(html,{attributes:true,attributeFilter:['lang']});label();

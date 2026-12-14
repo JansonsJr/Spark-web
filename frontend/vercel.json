@@ -121,6 +121,10 @@
       "destination": "/bot.html"
     },
     {
+      "source": "/bot-lv",
+      "destination": "/bot-lv.html"
+    },
+    {
       "source": "/bot-faq",
       "destination": "/bot-faq.html"
     },
