@@ -36,3 +36,5 @@ bs.forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pres
  const src=on?b.dataset.src:def.src,alt=on?b.querySelector('h4').textContent:def.alt;
  if(on)b.setAttribute('aria-pressed','true');
  const n=new Image();n.onload=()=>{img.src=src;img.alt=alt;img.classList.toggle("m",on);img.classList.remove('sw');void img.offsetWidth;img.classList.add('sw')};n.src=src}))})();
+
+(function(){var t=document.querySelector('.bm-t');if(t)t.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})})})();
