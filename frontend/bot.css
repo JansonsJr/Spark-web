@@ -445,3 +445,4 @@ body.sbot{--night:#0e161b;--hull:#161f24;--steel:#5d6d75;--mist:#9fb0b8;--line:#
 .ms-close .cl-t h2{font-size:clamp(40px,5.4vw,92px)}
 @media(max-width:900px){.cl-v{scroll-padding-left:var(--gut)}.ms-close .cl-t h2{font-size:clamp(40px,11vw,64px)}}
 .ms-close-in{box-sizing:border-box}
+@media(max-width:1080px){#configure .hl-c article.b figure img,#configure .hl-c article.a figure img,#configure .hl-c article.a figure img.m{position:static;display:block;width:100%;max-width:100%;left:auto;right:auto;transform:none;margin:0}#configure .hl-c figure{overflow:hidden}}
