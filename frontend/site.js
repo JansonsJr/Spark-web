@@ -40,9 +40,9 @@ if(own){let l=new URLSearchParams(location.search).get('lang');if(!l)try{l=local
  own.addEventListener('change',()=>{html.lang=own.value;history.replaceState(null,'','?lang='+own.value+location.hash)})}
 new MutationObserver(label).observe(html,{attributes:true,attributeFilter:['lang']});label();
 document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.target==='_blank')return;const h=a.getAttribute('href');
- if(!/^(index|experience|explore|st330|st270|terms-and-conditions|privacy-policy|about|faq|contact|bot|bot-faq|bot-contact)\.html/.test(h))return;const l=current();
- if(h.startsWith('explore.html')){if(/[?&]lang=/.test(h))return;const [b,hash='configurator']=h.split('#');a.href=b+'#'+hash+(hash.includes('?')?'&':'?')+'lang='+l}
- else{const [b,hash]=h.split('#');const u=new URL(b,location.href);u.searchParams.set('lang',l);a.href=u.pathname.split('/').pop()+u.search+(hash?'#'+hash:'')}},true);
+ const m=h.match(/^\/(index|experience|explore|st330|st270|terms-and-conditions|privacy-policy|about|faq|contact|bot|bot-faq|bot-contact)?([?#].*)?$/);if(!m)return;const l=current();
+ if(m[1]==='explore'){if(/[?&]lang=/.test(h))return;const [b,hash='configurator']=h.split('#');a.href=b+'#'+hash+(hash.includes('?')?'&':'?')+'lang='+l}
+ else{const [b,hash]=h.split('#');const u=new URL(b,location.href);u.searchParams.set('lang',l);a.href=u.pathname+u.search+(hash?'#'+hash:'')}},true);
 /* Footer link "Cookies": scroll to the cookie section in the language shown */
 {const go=()=>location.hash==='#cookies'&&document.querySelector(`[data-l=${current()}] .ck-h`)?.scrollIntoView();addEventListener('hashchange',go);go()}
 /* Cookie choice. Fill in the IDs to switch tracking on: the banner then appears, and nothing loads from Google before the visitor agrees. */
@@ -58,7 +58,7 @@ if(TAGS.ga||TAGS.ads){
   if(had&&(had.stats||had.ads)){const h=location.hostname.split('.').slice(-2).join('.');document.cookie.split(';').map(x=>x.split('=')[0].trim()).filter(x=>/^_(ga|gid|gcl|gac)/.test(x)).forEach(x=>['',';domain=.'+h].forEach(d=>document.cookie=x+'=;path=/;max-age=0'+d));location.reload()}else run()};
  const ask=()=>{if(box)return;const w=(en,lv)=>current()==='lv'?lv:en,t=(en,lv)=>`<span data-en="${en}" data-lv="${lv}">${w(en,lv)}</span>`,b=(k,en,lv)=>`<button type="button" data-c="${k}" data-en="${en}" data-lv="${lv}">${w(en,lv)}</button>`;
   box=document.createElement('section');box.className='ck';box.setAttribute('aria-label',w('Cookies','Sīkdatnes'));
-  box.innerHTML='<p>'+t('May we use cookies to count visits and measure our ads? The site works the same without them.','Vai drīkstam izmantot sīkdatnes, lai skaitītu apmeklējumus un mērītu reklāmu? Vietne darbojas tāpat arī bez tām.')+' <a href="privacy-policy.html#cookies">'+t('Read more','Uzzināt vairāk')+'</a></p>'
+  box.innerHTML='<p>'+t('May we use cookies to count visits and measure our ads? The site works the same without them.','Vai drīkstam izmantot sīkdatnes, lai skaitītu apmeklējumus un mērītu reklāmu? Vietne darbojas tāpat arī bez tām.')+' <a href="/privacy-policy#cookies">'+t('Read more','Uzzināt vairāk')+'</a></p>'
    +(TAGS.ga?`<label><input type="checkbox" name="stats"${c&&c.stats?' checked':''}>${t('Statistics','Statistika')}</label>`:'')+(TAGS.ads?`<label><input type="checkbox" name="ads"${c&&c.ads?' checked':''}>${t('Advertising','Reklāma')}</label>`:'')
    +'<div>'+b('no','Reject all','Noraidīt visas')+b('yes','Accept all','Piekrist visām')+b('save','Save my choice','Saglabāt izvēli')+'</div>';
   box.addEventListener('click',e=>{const k=e.target.dataset.c;if(!k)return;const on=n=>!!box.querySelector(`[name=${n}]`)?.checked;k==='yes'?save(!!TAGS.ga,!!TAGS.ads):k==='no'?save(false,false):save(on('stats'),on('ads'))});document.body.append(box)};

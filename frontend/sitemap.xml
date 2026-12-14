@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.sparkboats.eu/</loc></url>
-  <url><loc>https://www.sparkboats.eu/st330</loc></url>
-  <url><loc>https://www.sparkboats.eu/st270</loc></url>
-  <url><loc>https://www.sparkboats.eu/explore</loc></url>
-  <url><loc>https://www.sparkboats.eu/about</loc></url>
-  <url><loc>https://www.sparkboats.eu/faq</loc></url>
-  <url><loc>https://www.sparkboats.eu/contact</loc></url>
-  <url><loc>https://www.sparkboats.eu/bot</loc></url>
-  <url><loc>https://www.sparkboats.eu/bot-faq</loc></url>
-  <url><loc>https://www.sparkboats.eu/bot-contact</loc></url>
+  <url><loc>https://www.sparkboats.eu/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://www.sparkboats.eu/st330</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://www.sparkboats.eu/st270</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://www.sparkboats.eu/explore</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://www.sparkboats.eu/about</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://www.sparkboats.eu/faq</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://www.sparkboats.eu/contact</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://www.sparkboats.eu/bot</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://www.sparkboats.eu/bot-faq</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://www.sparkboats.eu/bot-contact</loc><lastmod>2026-12-14</lastmod></url>
 </urlset>
