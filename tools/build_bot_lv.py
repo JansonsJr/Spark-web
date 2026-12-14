@@ -5,7 +5,7 @@ import re, pathlib
 f = pathlib.Path(__file__).resolve().parent.parent / 'frontend'
 s = (f / 'bot.html').read_text(encoding='utf-8')
 EN = 'https://www.sparkboats.eu/bot'
-DESC = ('SPARK BOT ir pilnībā elektrisks, modulārs bezpilota virsūdens kuģis (USV) ar ūdensstrūklas piedziņu '
+DESC = ('SPARK BOT ir pilnībā elektrisks, modulārs bezpilota virsūdens kuģis (USV) ar ūdensstrūklu '
         'patrulēšanai, loģistikai un augsta riska misijām. Būvēts Rīgā.')
 # visible text: <x data-en="A" data-lv="B">A</x>  ->  ...>B</x>
 s, n = re.subn(r'(data-en="([^"]*)" data-lv="([^"]*)"[^>]*>)\2<', lambda m: m.group(1) + m.group(3) + '<', s)
