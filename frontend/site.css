@@ -190,3 +190,11 @@ body:not(.tpg) .pg-btn:hover,body:not(.tpg) .pg-btn:focus-visible{color:#fff}
 body:not(.tpg) .pg-btn:hover:before,body:not(.tpg) .pg-btn:focus-visible:before{transform:none}
 body:not(.tpg) .pg-btn:hover:after,body:not(.tpg) .pg-btn:focus-visible:after{transform:translateX(3px) rotate(225deg)}
 .pg-hero{padding-left:max(5vw,calc((100vw - 1060px)/2));padding-right:max(5vw,calc((100vw - 1060px)/2))}
+
+/* Header pass: panel lines up with the bar, one language style, readable tab labels, BOT links */
+.mm-in{max-width:none;grid-template-columns:max-content 1fr}
+.mm-tag{white-space:nowrap}
+.tb-i{font-size:12px}
+.sh.tac .bt>a:not(.ms-btn){color:#fff;text-decoration:none;font:600 14px Archivo,Arial,sans-serif;padding:14px 0;opacity:.82;transition:opacity .2s}
+.sh.tac .bt>a:not(.ms-btn):hover,.sh.tac .bt>a:not(.ms-btn):focus-visible{opacity:1}
+@media(max-width:1080px){.sh.tac .bt>a.bn-l{display:none}.sh.tac{padding:calc(12px + env(safe-area-inset-top)) 5vw 0!important}}
