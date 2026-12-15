@@ -24,7 +24,7 @@ META = {
  '': dict(en_t=None, lv_t='SPARK Boats | Elektriskās tenderlaivas, ražotas Latvijā',
           lv_d='Īpaši vieglas elektriskās tenderlaivas ar oglekļa šķiedras korpusu, ražotas Latvijā, ES. Klusas, 20 mezgli, līdz 6 cilvēkiem. ST330 no 38 000 € bez PVN.'),
  'st-series': dict(lv_t='SPARK ST330 elektriskā tenderlaiva: specifikācija un cena',
-          lv_d='SPARK ST330: 3,35 m elektriska tenderlaiva ar ūdensstrūklu, 15 kW, 20 mezgli, 10 jūdzes. Ražota Latvijā, ES. No 38 000 € bez PVN.'),
+          lv_d='SPARK ST330: 3,35 m elektriska tenderlaiva ar ūdensstrūklu, 15 kW, 20 mezgli, 10 jūras jūdzes. Ražota Latvijā, ES. No 38 000 € bez PVN.'),
  'st270': dict(en_t='SPARK ST270 Electric Yacht Tender: Coming Soon',
           en_d='SPARK ST270: a smaller electric jet tender, made in Latvia, EU. Coming soon. Turn the 3D design study and join the waitlist.',
           lv_t='SPARK ST270 elektriskā tenderlaiva: drīzumā',
