@@ -98,11 +98,11 @@
     },
     {
       "source": "/st330",
-      "destination": "/st330.html"
+      "destination": "/st-series.html"
     },
     {
       "source": "/st270",
-      "destination": "/st270.html"
+      "destination": "/st-series.html"
     },
     {
       "source": "/about",
@@ -139,12 +139,16 @@
     {
       "source": "/privacy-policy",
       "destination": "/privacy-policy.html"
+    },
+    {
+      "source": "/st-series",
+      "destination": "/st-series.html"
     }
   ],
   "redirects": [
     {
       "source": "/boats",
-      "destination": "/st330",
+      "destination": "/st-series",
       "permanent": true
     },
     {
