@@ -211,3 +211,12 @@ body:not(.tpg) .pg-btn:hover:after,body:not(.tpg) .pg-btn:focus-visible:after{tr
  .bq-i{transition:color .2s,background .2s}.bq-i:active{color:#fff;background:#ffffff14}.bq-go:active{color:#0e161b;background:#d9ab1f}
  .tpg .bf,.ms~.bf,body:has(.bq) .bf{padding-bottom:84px}
 }
+
+/* Boats dropdown: compact, grouped by series */
+.mm-boats .mm-in{display:flex;gap:0;padding:20px 5vw 24px}
+.mm-boats .mm-grp{display:grid;gap:12px;align-content:start}
+.mm-boats .mm-grp+.mm-grp{margin-left:44px;padding-left:44px;border-left:1px solid var(--ln)}
+.mm-boats .mm-items{border-left:0;grid-auto-columns:max-content;gap:0 40px}
+.mm-boats .mm-item{grid-template-columns:1fr;row-gap:3px;padding:0;border-right:0}
+.mm-boats .mm-item b{font-size:17px}
+.mm-boats .mm-item small{font-size:12.5px}
