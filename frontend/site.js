@@ -88,3 +88,5 @@ const secs=['configure','tech'].map(i=>document.getElementById(i)).filter(Boolea
 let lock=0;tabs[1].addEventListener('click',()=>{lock=Date.now()+900});tabs[0].addEventListener('click',()=>{lock=Date.now()+900});
 const f=()=>{if(Date.now()<lock)return;const m=innerHeight/2;mark(secs.some(s=>{const r=s.getBoundingClientRect();return r.top<=m&&r.bottom>m})?tabs[1]:tabs[0])};
 addEventListener('scroll',f,{passive:true});addEventListener('pageshow',f);f()})();
+/* Divider lines get the cut-corner tick at their right end (see .tk-l in site.css). */
+(()=>{const S='.ed-f,.pk-name,.lp-faq-list,.st-p,.st-f,.ab-pts li,.rg-in>dl,.hl-z dl,.hl-s>ul,.tech-facts,.ht-stats li';const run=()=>document.querySelectorAll(S).forEach(e=>{if(e.classList.contains('tk-l'))return;const c=getComputedStyle(e);if(!parseFloat(c.borderTopWidth)||c.backgroundImage!=='none')return;e.style.setProperty('--lc',c.borderTopColor);e.classList.add('tk-l')});document.readyState==='loading'?document.addEventListener('DOMContentLoaded',run):run()})();
