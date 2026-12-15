@@ -56,7 +56,7 @@ var secs=['#top','#news','#proof','#configure','#tech','.ms-close'].map(function
 if(secs.length<2||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 var last=secs[secs.length-1],FAST=1.5,lastY=scrollY,lastT=performance.now(),peak=0,timer=null,busy=false;
 function top(e){return e.getBoundingClientRect().top+scrollY}
-function settle(){var p=peak;peak=0;lastY=scrollY;if(p<FAST||matchMedia('(max-width:800px)').matches)return;var y=scrollY,lt=top(last);if(y>=lt-2)return;
+function settle(){var p=peak;peak=0;lastY=scrollY;if(p<FAST||innerWidth>=1000||matchMedia('(max-width:800px)').matches)return;var y=scrollY,lt=top(last);if(y>=lt-2)return;
  var best=null,bd=1e9;secs.forEach(function(s){var t=top(s),d=Math.abs(t-y);if(d<bd){bd=d;best=t}});
  if(best!==null&&bd>2&&bd<innerHeight*.4){busy=true;scrollTo({top:best,behavior:'smooth'});setTimeout(function(){busy=false;lastY=scrollY},800)}}
 addEventListener('scroll',function(){
