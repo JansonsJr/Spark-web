@@ -365,3 +365,6 @@ form select{background-image:linear-gradient(to bottom left,transparent 50%,var(
 .sh-mob .mm-item.mm-sub+.mm-item.mm-sub{padding-left:22px!important}
 .sh-mob .mm-item.mm-sub+.mm-item:not(.mm-sub){border-top:1px solid var(--ln)}
 .sh-mob .mm-item.mm-sub:has(+.mm-item:not(.mm-sub)){border-bottom:0!important}
+
+/* Phone: the logo mark keeps its own backing, so text never runs into it */
+@media (max-width:1080px){.sh.scrolled:not(.mob):not(.tac) .sh-logo{position:relative}.sh.scrolled:not(.mob):not(.tac) .sh-logo:before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#fff;box-shadow:0 1px 6px #0d1b2a2e}}

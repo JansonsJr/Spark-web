@@ -23,7 +23,7 @@ if(sh){
  /* Active tab in the mobile bar: by page, by hash on the configurator page, by section on the BOT page */
  const tabs=sh.querySelectorAll('.tb-i[data-tb]'),page=location.pathname.split('/').pop().replace('.html','');
  const mark=k=>tabs.forEach(t=>t.dataset.tb===k?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
- let inCfg=false;const hashTab=()=>mark(page==='explore'||page==='offers'?(/^#(inventory|offer)/.test(location.hash)?'boats':'build'):page==='bot'?(inCfg?'boats':'bot'):{'':'exp',index:'exp',experience:'exp',st330:'boats',st270:'boats','bot-faq':'faq','bot-contact':'mail'}[page]);
+ let inCfg=false;const hashTab=()=>mark(page==='explore'||page==='offers'?(/^#(inventory|offer(?!.*config=))/.test(location.hash)?'boats':'build'):page==='bot'?(inCfg?'boats':'bot'):{'':'exp',index:'exp',experience:'exp',st330:'boats',st270:'boats','bot-faq':'faq','bot-contact':'mail'}[page]);
  const cfg=page==='bot'&&document.getElementById('configure');if(cfg)new IntersectionObserver(([e])=>{inCfg=e.isIntersecting;hashTab()},{rootMargin:'-50% 0px -50% 0px'}).observe(cfg);
  tabs.forEach(t=>t.addEventListener('click',()=>mark(t.dataset.tb)));addEventListener('hashchange',hashTab);addEventListener('pageshow',hashTab);hashTab();
  sh.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{if(a.matches('.mm-btn')&&a.parentNode.querySelector('.mm-tog')&&!matchMedia('(hover:hover)').matches)return;setMob(false);closeAll();sync()}));
