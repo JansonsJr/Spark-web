@@ -98,23 +98,15 @@
     },
     {
       "source": "/st330",
-      "destination": "/st330.html"
+      "destination": "/st-series"
     },
     {
       "source": "/st270",
-      "destination": "/st270.html"
+      "destination": "/st-series"
     },
     {
       "source": "/about",
       "destination": "/about.html"
-    },
-    {
-      "source": "/faq",
-      "destination": "/faq.html"
-    },
-    {
-      "source": "/contact",
-      "destination": "/contact.html"
     },
     {
       "source": "/bot",
@@ -144,13 +136,23 @@
   "redirects": [
     {
       "source": "/boats",
-      "destination": "/st330",
+      "destination": "/st-series",
       "permanent": true
     },
     {
       "source": "/build-my-boat",
       "destination": "/explore",
       "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/about#contact",
+      "permanent": false
+    },
+    {
+      "source": "/faq",
+      "destination": "/about#faq",
+      "permanent": false
     }
   ]
 }
