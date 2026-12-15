@@ -311,3 +311,4 @@ body .ab-form .pg-btn:before{background:#fff}body .ab-form .pg-btn:hover,body .a
 
 /* Language switch hidden for now (all pages) */
 select[aria-label="Language"]{display:none!important}
+.ab-hero h1 .ab-l{display:block}
