@@ -315,3 +315,24 @@ select[aria-label="Language"]{display:none!important}
 
 /* Brandbook typography: DM Sans, lighter headings with natural spacing */
 h1,h2,.hx-t{font-weight:400!important;letter-spacing:-.01em!important}h3{letter-spacing:0!important}
+
+/* One cut-corner language across the site: a 45° notch at the top-right (bottom-right where the box hangs from the header).
+   --c = notch size, --cl = colour of the 1px diagonal (drawn just inside the cut so it matches a 1px border). */
+.btn.primary,.btn.secondary,.sb-go,.stock-card,.stock-future,.model-current,.model-future,.pg-card,
+.lp-form input,.lp-form select,.lp-form textarea,.ab-ask input,.ab-ask select,.ab-ask textarea,form input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),form select,form textarea,
+.plx .ab-story-l,.plx .ab-story-r,.ab-cards img,.rm,#configure .hl-c article,#configure .hl-z{
+ --c:12px;--cl:color-mix(in srgb,currentColor 38%,transparent);
+ clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%);
+ background-image:linear-gradient(to bottom left,transparent 50%,var(--cl) 50%,var(--cl) calc(50% + 1px),transparent calc(50% + 1px));
+ background-size:var(--c) var(--c);background-position:top right;background-repeat:no-repeat;background-origin:border-box;border-radius:0}
+form input,form select,form textarea{--c:10px}
+.btn.primary{--cl:transparent}
+.btn.secondary{--cl:#0d1b2a}
+.sb-go{--cl:#ffffff59}
+.stock-card,.stock-future,.model-current,.model-future,.pg-card{--c:18px;--cl:#dce1e5}
+.plx .ab-story-l,.plx .ab-story-r{--c:20px;--cl:#ffffff26}
+.ab-cards img{--c:16px;background-image:none}
+#configure .hl-c article,#configure .hl-z{--c:18px;--cl:#ffffff2e}
+form select{background-image:linear-gradient(to bottom left,transparent 50%,var(--cl) 50%,var(--cl) calc(50% + 1px),transparent calc(50% + 1px))}
+.sb{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)!important}
+.mm-panel{clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
