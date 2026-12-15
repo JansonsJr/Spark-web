@@ -208,5 +208,6 @@ body:not(.tpg) .pg-btn:hover:after,body:not(.tpg) .pg-btn:focus-visible:after{tr
  .bq-i[aria-current]{color:#fff}
  .bq-i[aria-current]:before{content:"";position:absolute;top:-1px;left:30%;right:30%;height:2px;background:#f2c230}
  .bq-go{background:#f2c230;color:#0e161b;font-weight:700}
+ .bq-i{transition:color .2s,background .2s}.bq-i:active{color:#fff;background:#ffffff14}.bq-go:active{color:#0e161b;background:#d9ab1f}
  .tpg .bf,.ms~.bf,body:has(.bq) .bf{padding-bottom:84px}
 }

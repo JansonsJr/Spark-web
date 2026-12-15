@@ -79,3 +79,11 @@ function count(el){const to=parseFloat(el.dataset.count),dec=(el.dataset.count.s
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;const el=x.target;io.unobserve(el);el.classList.add('in');if(el.dataset.count&&!reduce)count(el)}),{threshold:.2,rootMargin:'0px 0px -8% 0px'});
 els.forEach(el=>io.observe(el));
 })();
+/* BOT phone bar: the active tab follows the section on screen and the tab just pressed */
+(()=>{const bq=document.querySelector('.bq');if(!bq)return;
+const tabs=[...bq.querySelectorAll('.bq-i:not(.bq-go)')],mark=t=>tabs.forEach(x=>x===t?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+tabs.forEach(t=>t.addEventListener('click',()=>mark(t)));
+const secs=['configure','tech'].map(i=>document.getElementById(i)).filter(Boolean);if(!secs.length)return;
+let lock=0;tabs[1].addEventListener('click',()=>{lock=Date.now()+900});tabs[0].addEventListener('click',()=>{lock=Date.now()+900});
+const f=()=>{if(Date.now()<lock)return;const m=innerHeight/2;mark(secs.some(s=>{const r=s.getBoundingClientRect();return r.top<=m&&r.bottom>m})?tabs[1]:tabs[0])};
+addEventListener('scroll',f,{passive:true});addEventListener('pageshow',f);f()})();
