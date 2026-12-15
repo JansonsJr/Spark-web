@@ -80,6 +80,9 @@ def make_st270(src):
     s = s[:mm.start(2)] + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + s[mm.end(2):]
     # ST270 tab selected in the static HTML too
     s = s.replace('aria-selected="true" data-m="st330"', 'aria-selected="false" data-m="st330"').replace('aria-selected="false" data-m="st270"', 'aria-selected="true" data-m="st270"')
+    s = s.replace('<div class="ad-slide on" data-m="st330" role="tabpanel">', '<div class="ad-slide" data-m="st330" role="tabpanel" hidden>', 1)
+    s = s.replace('<div class="ad-slide" data-m="st270" role="tabpanel" hidden>', '<div class="ad-slide on" data-m="st270" role="tabpanel">', 1)
+    s = s.replace('<section data-for="st270" hidden id="model270"', '<section data-for="st270" id="model270"', 1)
     # the visible slide's heading is the page h1
     i = s.find('<h1 class="ad-h1">'); j = s.find('</h1>', i)
     s = s[:i] + '<div class="ad-h1">' + s[i + len('<h1 class="ad-h1">'):j] + '</div>' + s[j + 5:]
