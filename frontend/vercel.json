@@ -18,11 +18,29 @@
       ]
     },
     {
-      "source": "/sw.js",
+      "source": "/(fonts|vendor)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "no-cache"
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/models/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/icons/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
         }
       ]
     },
@@ -73,64 +91,12 @@
   ],
   "rewrites": [
     {
-      "source": "/explore",
-      "destination": "/explore.html"
-    },
-    {
-      "source": "/offers",
-      "destination": "/explore.html"
-    },
-    {
       "source": "/CRM",
       "destination": "/crm-entry.html"
     },
     {
       "source": "/CRM/",
       "destination": "/crm-entry.html"
-    },
-    {
-      "source": "/experience",
-      "destination": "/experience.html"
-    },
-    {
-      "source": "/crm-entry",
-      "destination": "/crm-entry.html"
-    },
-    {
-      "source": "/st330",
-      "destination": "/st-series"
-    },
-    {
-      "source": "/st270",
-      "destination": "/st-series"
-    },
-    {
-      "source": "/about",
-      "destination": "/about.html"
-    },
-    {
-      "source": "/bot",
-      "destination": "/bot.html"
-    },
-    {
-      "source": "/bot-lv",
-      "destination": "/bot-lv.html"
-    },
-    {
-      "source": "/bot-faq",
-      "destination": "/bot-faq.html"
-    },
-    {
-      "source": "/bot-contact",
-      "destination": "/bot-contact.html"
-    },
-    {
-      "source": "/terms-and-conditions",
-      "destination": "/terms-and-conditions.html"
-    },
-    {
-      "source": "/privacy-policy",
-      "destination": "/privacy-policy.html"
     }
   ],
   "redirects": [
@@ -147,12 +113,32 @@
     {
       "source": "/contact",
       "destination": "/about#contact",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/faq",
       "destination": "/about#faq",
-      "permanent": false
+      "permanent": true
+    },
+    {
+      "source": "/st330",
+      "destination": "/st-series#st330",
+      "permanent": true
+    },
+    {
+      "source": "/st270",
+      "destination": "/st-series#st270",
+      "permanent": true
+    },
+    {
+      "source": "/offers",
+      "destination": "/explore",
+      "permanent": true
+    },
+    {
+      "source": "/experience",
+      "destination": "/",
+      "permanent": true
     }
   ]
 }
