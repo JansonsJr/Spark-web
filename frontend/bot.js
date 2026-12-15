@@ -4,11 +4,10 @@ const wideScreen=!matchMedia('(max-width:980px)').matches;
 const tall=document.querySelector('.ms-hero-v.tall'),wide=document.querySelector('.ms-hero-v.wide');
 const v=wideScreen?wide:tall;if(v){v.src=v.dataset.src;v.preload='auto';v.play().catch(()=>{})}
 
-/* Text reveals replay each time it comes back into view, entering from the side it was left on; pictures reveal once */
+/* Reveals play once, like the other pages */
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(!still){const ro=new IntersectionObserver(es=>es.forEach(x=>{const el=x.target;
-  if(x.isIntersecting&&x.intersectionRatio>=.15){el.classList.add('in');el.removeAttribute('data-from');if(el.dataset.rv||el.querySelector('img,video'))ro.unobserve(el)}
-  else if(!x.isIntersecting){el.classList.remove('in');el.dataset.from=x.boundingClientRect.top<0?'top':'bottom'}}),{threshold:[0,.15]});
+  if(x.isIntersecting&&x.intersectionRatio>=.15){el.classList.add('in');el.removeAttribute('data-from');ro.unobserve(el)}}),{threshold:[0,.15]});
  document.querySelectorAll('.ms [data-rv]').forEach(el=>ro.observe(el))}
 
 /* Control screen: illustrative values that move with the footage */
