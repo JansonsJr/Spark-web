@@ -308,3 +308,6 @@ body .ab-form .pg-btn:before{background:#fff}body .ab-form .pg-btn:hover,body .a
 @media(max-width:760px){.ab-story{grid-template-columns:1fr;padding:0}.ab-story-l{padding:48px 5vw}.ab-story-r{padding:48px 5vw}}
 
 @media(max-width:560px){.ab-form{grid-template-columns:1fr}.ab-duo{grid-template-columns:1fr}}
+
+/* Language switch hidden for now (all pages) */
+select[aria-label="Language"]{display:none!important}
