@@ -33,6 +33,8 @@ if(sh){
  const place=()=>{if(!tools||!mt)return;const items=[...(mq.matches?tools:mt).querySelectorAll(':scope > select,:scope > #sound-toggle')];(mq.matches?items:items.reverse()).forEach(n=>mq.matches?mt.append(n):tools.prepend(n))};
  mq.addEventListener?.('change',place);place();
 }
+/* Phone header: dark marks over light sections, white over photos */
+if(document.querySelector('.hd-fade')){const fd=document.querySelector('.hd-fade'),f=()=>{const e=[...document.querySelectorAll('.mp-light:not([hidden]),main .light,main .lp-faq')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.top<=36&&r.bottom>36});document.body.classList.toggle('hd-light',!!e);if(e){const c=getComputedStyle(e).backgroundColor;fd.style.setProperty('--hf',/, 0\)$|transparent/.test(c)?'#fff':c)}};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()}
 function current(){return html.lang==='lv'?'lv':'en'}
 function label(){const l=current();document.querySelectorAll('[data-en][data-lv]').forEach(n=>{const v=n.dataset[l];if(n.textContent!==v)n.textContent=v});try{localStorage.setItem('sparkLang',l)}catch(e){}}
 const own=document.getElementById('siteLang');

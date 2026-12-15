@@ -366,3 +366,21 @@ form select{background-image:linear-gradient(to bottom left,transparent 50%,var(
 .sh-mob .mm-item.mm-sub+.mm-item:not(.mm-sub){border-top:1px solid var(--ln)}
 .sh-mob .mm-item.mm-sub:has(+.mm-item:not(.mm-sub)){border-bottom:0!important}
 
+/* Phone: soft fade under the floating logo, dark over photos and white over light sections (body.hd-light, set in site.js) */
+.hd-fade{display:none}
+@media(max-width:700px){.hd-fade{display:block}.hd-fade{position:fixed;z-index:9400;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 66px);pointer-events:none;background:linear-gradient(#0d1b2ab3,#0d1b2a00)}.hd-fade:before{content:"";position:absolute;inset:0;background:linear-gradient(var(--hf,#fff) 62%,transparent);opacity:0;transition:opacity .25s}.hd-light .hd-fade{background:none}.hd-light .hd-fade:before{opacity:1}}
+/* Landing on phones: no bottom menu bar. Menu sits behind the burger, the floating buttons take its place */
+@media(max-width:1080px){
+ body.home{--tb:0px}
+ .home .sh .tb,.home .sh .sh-cta{display:none}
+ .home .sh .sh-tools{display:flex;margin-left:auto;pointer-events:auto}
+ .home .sh .sh-burger{display:block!important;width:44px;height:44px;margin:-6px -10px 0 0;border:0}
+ .home .sh-burger span,.home .sh-burger span:before,.home .sh-burger span:after{width:24px;height:2px}
+ .home .sh-burger span:before{top:-7px}.home .sh-burger span:after{top:7px}
+ .home .sh.menu-open .sh-burger span:before{transform:translateY(7px) rotate(45deg)}.home .sh.menu-open .sh-burger span:after{transform:translateY(-7px) rotate(-45deg)}
+ .home.hd-light .sh:not(.menu-open) .sh-burger span,.home.hd-light .sh:not(.menu-open) .sh-burger span:before,.home.hd-light .sh:not(.menu-open) .sh-burger span:after{background:#0d1b2a}
+ .home .lp-bar{display:flex!important;bottom:calc(env(safe-area-inset-bottom) + 14px)!important;gap:7px}
+ .home .lp-bar a{flex:none;min-height:44px}
+ .home.menu-lock .lp-bar{visibility:hidden}
+}
+@media(max-width:480px){.home .lp-bar a{padding:0 11px;font-size:12.5px;letter-spacing:-.01em}.home .lp-bar .go{gap:7px;padding:0 11px}}
