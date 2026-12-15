@@ -345,13 +345,17 @@ form select{background-image:linear-gradient(to bottom left,transparent 50%,var(
 .lp-bar .go:hover{background:linear-gradient(to bottom left,transparent 50%,#0d1b2a 50% calc(50% + 1px),transparent calc(50% + 1px)) top right/var(--cut) var(--cut) no-repeat,#dbe7ff!important}
 /* Divider lines end in a short 45° tick, the same angle as the cut corners. site.js marks them with .tk-l and their own line colour (--lc). */
 .tk-l{border-top-color:transparent!important;background-image:linear-gradient(var(--lc),var(--lc)),linear-gradient(to bottom left,transparent calc(50% - .6px),var(--lc) calc(50% - .6px) calc(50% + .6px),transparent calc(50% + .6px))!important;background-size:calc(100% - 9px) 1px,9px 9px!important;background-position:left top,right top!important;background-repeat:no-repeat!important;background-origin:border-box!important}
-/* ST series as heading, models nested */
-.sh-nav .mm-items:has(.mm-sub){display:grid!important;grid-auto-flow:row!important;grid-template-columns:repeat(2,max-content);column-gap:24px;row-gap:12px}
-.sh-nav .mm-items:has(.mm-sub)>.mm-item:first-child{grid-column:1/-1}
-.mm-sub{padding-left:14px!important;border-left:1px solid #ffffff2e!important;margin-left:2px}
-.mm-sub b{font-size:14px!important}
-.mm-sub small{font-size:12px!important}
-.sh-mob .mm-item.mm-sub{margin-left:30px;padding:8px 0 8px 14px!important;border-bottom:0!important}
-.sh-mob .mm-item.mm-sub .mm-n{display:none}.sh-mob .mm-item.mm-sub{grid-template-columns:1fr!important}
-.sh-mob .mm-item.mm-sub b{font-size:19px!important}
-.sh-mob .mm-item.mm-sub+.mm-item:not(.mm-sub){border-top:1px solid var(--ln)}
+/* ST series as heading, models listed under it */
+.sh-nav .mm-grp:has(.mm-sub)>.mm-tag{display:none}
+.sh-nav .mm-items:has(.mm-sub){display:flex!important;flex-direction:column;gap:6px;border:0!important}
+.mm-items:has(.mm-sub)>.mm-item:first-child small,.mm-sub small{display:none!important}
+.mm-sub{border:0!important;padding-top:0!important;padding-bottom:0!important}
+.mm-sub b{font-size:15px!important;font-weight:500!important;color:#c3ced3}
+.mm-sub:hover b,.mm-sub[aria-current] b{color:#fff}
+.sh-mob .mm-items:has(.mm-sub),.sh-mob-in{--x:0}
+.sh-mob .mm-item.mm-sub{grid-template-columns:1fr!important;padding:4px 0 4px 26px!important;border-bottom:0!important}
+.sh-mob .mm-item.mm-sub .mm-n{display:none}
+.sh-mob .mm-item.mm-sub b{font-size:20px!important}
+.sh-mob .mm-item:has(+.mm-sub){border-bottom:0!important;padding-bottom:6px}
+.sh-mob .mm-item.mm-sub:has(+.mm-item:not(.mm-sub)){padding-bottom:14px!important;border-bottom:1px solid var(--ln)!important}
+.sh-mob .mm-item:has(+.mm-sub) small{display:none!important}
