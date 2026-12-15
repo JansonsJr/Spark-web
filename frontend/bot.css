@@ -513,3 +513,41 @@ body.sbot{--night:#0e161b;--hull:#161f24;--steel:#5d6d75;--mist:#9fb0b8;--line:#
 @media(min-width:1081px){#configure .hl-c article.b{width:calc(var(--bh)*1.32*.8)}#configure .hl-c article.b figure img{width:calc(var(--bh)*1.32*.8);height:calc(var(--bh)*.8)}}
 
 @media(max-width:800px){.rg{display:block;padding-top:0;min-height:0}.rg:after{display:none}.rg>img{position:relative;inset:auto;display:block;height:34svh;object-position:42% 40%;-webkit-mask-image:linear-gradient(#000 70%,#0000);mask-image:linear-gradient(#000 70%,#0000)}.rg-in{width:auto;margin-top:-28px;padding-bottom:34px}.rg h2{font-size:30px}.rg-in>p{margin-top:10px;font-size:15px}.rg dl{grid-template-columns:1fr;gap:0;margin-top:20px;padding-top:0;border-top:0}.rg dl>div{display:grid;grid-template-columns:118px 1fr;gap:14px;padding:13px 0;border-top:1px solid #ffffff2e}.rg dl>div:nth-child(4){display:none}.rg dt{font-size:15px}.rg dd{margin:0;font-size:13.5px}.rg dl>div:last-child{grid-template-columns:1fr;gap:5px}.rg dl>div:last-child dt{color:#f2c230}}
+
+/* Hulls section, desktop: one compact screen. Hulls side by side with their text, size chart beside them, modules under the multi-mission hull. */
+@media(min-width:1081px){
+#configure .hl-s{height:100svh!important;min-height:0!important;box-sizing:border-box;padding:80px 0 22px!important;margin:0!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(300px,.8fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"h h h" "a b z" "m m z" "u u z";gap:0 20px;position:relative}
+#configure .hl-s>header{grid-area:h;margin:0 0 14px!important}
+#configure .hl-c{display:contents!important}
+#configure .hl-tabs{display:none!important}
+#configure .hl-c article{grid-area:a;position:relative!important;inset:auto!important;width:auto!important;min-height:0!important;margin:0!important;padding:14px 20px 16px!important;display:flex!important;flex-direction:column;justify-content:flex-end;align-items:stretch!important;background:radial-gradient(80% 60% at 50% 40%,#2a3a42,#141d22 75%)!important;border:1px solid var(--line);clip-path:none!important;overflow:hidden;z-index:1!important}
+#configure .hl-c article.b{grid-area:b}
+#configure .hl-c article figure{position:static!important;flex:1 1 0;min-height:0;display:flex!important;align-items:center;justify-content:center;width:auto!important;height:auto!important;inset:auto!important;margin:0 0 10px!important;padding:0!important;overflow:visible}
+#configure .hl-c article figure img{position:static!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;transform:none!important;object-fit:contain!important;left:auto!important;right:auto!important;margin:0!important;filter:drop-shadow(0 18px 28px #000a)}
+#configure .hl-c article h3{margin:0!important;white-space:normal!important;min-height:0!important;font-size:clamp(20px,1.7vw,28px)!important}
+#configure .hl-c article p{margin:4px 0 0!important;min-height:0!important;max-width:none!important;font-size:13.5px!important;line-height:1.4!important}
+#configure .hl-z{grid-area:z;position:relative!important;inset:auto!important;width:auto!important;align-self:stretch!important;display:flex!important;flex-direction:column;justify-content:center;gap:10px!important;padding:18px 22px!important;background:#0e161bee!important;z-index:1!important}
+#configure .hl-z>*{grid-column:auto!important;margin:0!important}
+#configure .hl-z h2{font-size:22px!important}
+#configure .hl-z .lg{font-size:12px!important;gap:4px 18px}
+#configure .hl-z .sz h4{margin:0 0 4px!important;font-size:12px!important}
+#configure .hl-z .sz div{margin-bottom:3px!important}
+#configure .hl-z h3{display:block!important;font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;color:var(--mist);margin-top:4px!important}
+#configure .hl-z dl{display:grid!important;grid-template-columns:1fr 1fr;gap:8px 18px!important;border-top:1px solid var(--line);padding-top:10px!important}
+#configure .hl-z dl div{display:block!important;padding:0!important;border:0!important}
+#configure .hl-z dd{font-size:16px!important;margin:2px 0 0!important;text-align:left!important}
+#configure .hl-z .fn{display:block!important;font-size:10.5px!important;line-height:1.35}
+#configure .hl-s>.hl-m{grid-area:m;position:static!important;width:auto!important;margin:12px 0 6px!important;white-space:normal!important}
+#configure .hl-s>ul{grid-area:u;position:static!important;width:auto!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px!important;margin:0!important;border-top:1px solid var(--line)}
+#configure .hl-s>ul li{padding:0!important;border:0!important}
+#configure .hl-s>ul .mb{display:grid!important;grid-template-columns:60px 1fr!important;gap:12px!important;padding:8px 0 0!important;align-items:start!important;text-align:left}
+#configure .hl-s>ul .mb img{width:60px!important}
+#configure .hl-s>ul .mb h4{font-size:14px!important}
+#configure .hl-s>ul .mb p{display:block!important;font-size:12px!important;line-height:1.35!important;margin-top:2px!important}
+}
+@media(min-width:1081px) and (max-height:800px){#configure .hl-s>ul .mb p{display:none!important}#configure .hl-z .fn{display:none!important}#configure .hl-z{gap:7px!important;padding:14px 18px!important}#configure .hl-c article p{font-size:12.5px!important}}
+/* Telemetry + technology: one screen on desktop */
+@media(min-width:1081px){.tk{height:100svh;box-sizing:border-box;overflow:hidden}.tk .tm-b{padding-top:22px;align-items:start}.tk .tm-d .ms-dt{width:min(100%,calc((100svh - 392px)*1.098));margin:0 auto}.tk .tm-d h2,.tk .tm-t h3{margin-bottom:12px}.tk .tm-t dl div{padding:7px 0}}
+@media(min-width:1081px) and (max-height:800px){.tk .tm-t dl div{padding:5px 0;font-size:14px}.tk .tm-t .fn{display:none}}
+.tk .tm-t h3{font-weight:400}
+@media(min-width:1081px) and (max-height:820px){.nws{padding-top:76px}.nws .nh{margin-bottom:18px}}
