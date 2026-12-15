@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Generate derived pages from the English sources in frontend/.
+
+Run after editing index, st-series, explore or about:
+    python3 tools/build_pages.py
+It writes:
+  frontend/st270.html            ST270 page (copy of st-series.html with ST270 meta and default tab)
+  frontend/lv/*.html             Latvian pages (text from data-lv, LV meta, absolute asset paths)
+and keeps FAQ structured data and hreflang links in the English pages up to date.
+Do not edit generated files by hand.
+"""
+import html, json, os, re
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'frontend')
+SITE = 'https://www.sparkboats.eu'
+
+def rd(n): return open(os.path.join(ROOT, n), encoding='utf-8').read()
+def wr(n, s):
+    p = os.path.join(ROOT, n); os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'w', encoding='utf-8').write(s)
+
+# path (no .html) -> EN/LV title and description
+META = {
+ '': dict(en_t=None, lv_t='SPARK Boats | Elektriskās tenderlaivas, ražotas Latvijā',
+          lv_d='Īpaši vieglas elektriskās tenderlaivas ar oglekļa šķiedras korpusu, ražotas Latvijā, ES. Klusas, 20 mezgli, līdz 6 cilvēkiem. ST330 no 38 000 € bez PVN.'),
+ 'st-series': dict(lv_t='SPARK ST330 elektriskā tenderlaiva: specifikācija un cena',
+          lv_d='SPARK ST330: 3,35 m elektriska tenderlaiva ar ūdensstrūklu, 15 kW, 20 mezgli, 10 jūdzes. Ražota Latvijā, ES. No 38 000 € bez PVN.'),
+ 'st270': dict(en_t='SPARK ST270 Electric Yacht Tender: Coming Soon',
+          en_d='SPARK ST270: a smaller electric jet tender, made in Latvia, EU. Coming soon. Turn the 3D design study and join the waitlist.',
+          lv_t='SPARK ST270 elektriskā tenderlaiva: drīzumā',
+          lv_d='SPARK ST270: mazāka elektriskā tenderlaiva ar ūdensstrūklu, ražota Latvijā, ES. Drīzumā. Apskatiet 3D dizaina modeli un piesakieties gaidīšanas sarakstam.'),
+ 'explore': dict(lv_t='Konfigurējiet savu SPARK ST330: krāsas, aprīkojums un cena',
+          lv_d='Izvēlieties korpusa un klāja krāsas un aprīkojumu 3D skatā un uzreiz redziet cenu. Vai izvēlieties SPARK laivu, kas gatava piegādei.'),
+ 'about': dict(lv_t='Par SPARK Boats | Elektrisko laivu būvētājs Rīgā',
+          lv_d='Mēs projektējam un būvējam īpaši vieglas elektriskās tenderlaivas no oglekļa šķiedras Rīgas ostā, Latvijā.'),
+}
+PAGES = {'': 'index.html', 'st-series': 'st-series.html', 'st270': 'st270.html', 'explore': 'explore.html', 'about': 'about.html'}
+
+def url(path, lv=False): return SITE + ('/lv' if lv else '') + '/' + path
+
+def set_meta(s, title, desc, path, lv):
+    s = re.sub(r'(<title[^>]*>)[^<]*(</title>)', lambda m: m.group(1) + title + m.group(2), s, count=1)
+    s = re.sub(r'(<meta property="og:title" content=")[^"]*"', lambda m: m.group(1) + title + '"', s)
+    s = re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*"', lambda m: m.group(1) + desc + '"', s)
+    s = re.sub(r'(<link rel="canonical" href=")[^"]*"', lambda m: m.group(1) + url(path, lv) + '"', s)
+    s = re.sub(r'(<meta property="og:url" content=")[^"]*"', lambda m: m.group(1) + url(path, lv) + '"', s)
+    return s
+
+def hreflang(s, path):
+    s = re.sub(r'<link rel="alternate" hreflang="[^"]*" href="[^"]*">\n?', '', s)
+    tags = (f'<link rel="alternate" hreflang="en" href="{url(path)}">'
+            f'<link rel="alternate" hreflang="lv" href="{url(path, True)}">'
+            f'<link rel="alternate" hreflang="x-default" href="{url(path)}">')
+    return re.sub(r'(<link rel="canonical" href="[^"]*">)', lambda m: m.group(1) + tags, s, count=1)
+
+def faq_ld(s, lang):
+    s = re.sub(r'<script type="application/ld\+json" id="faq-ld">.*?</script>', '', s, flags=re.S)
+    i = s.find('id="faq"')
+    if i < 0: return s
+    part = s[i:s.find('</section>', i)]
+    qa = re.findall(r'<summary data-en="([^"]*)" data-lv="([^"]*)">.*?</summary><p data-en="([^"]*)" data-lv="([^"]*)">', part, re.S)
+    k = 1 if lang == 'lv' else 0
+    data = {'@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': lang, 'mainEntity': [
+        {'@type': 'Question', 'name': html.unescape(q[k]), 'acceptedAnswer': {'@type': 'Answer', 'text': html.unescape(q[2 + k])}} for q in qa]}
+    tag = '<script type="application/ld+json" id="faq-ld">' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>'
+    return s.replace('</head>', tag + '</head>', 1)
+
+def make_st270(src):
+    m = META['st270']
+    s = set_meta(src, m['en_t'], m['en_d'], 'st270', False)
+    s = re.sub(r'(<title) data-en="[^"]*" data-lv="[^"]*"', lambda x: f'{x.group(1)} data-en="{m["en_t"]}" data-lv="{m["lv_t"]}"', s, count=1)
+    s = s.replace(f'{SITE}/media/og-st330.jpg', f'{SITE}/media/og-st270.jpg')
+    # drop the ST330 Product from this page's structured data; keep organisation and breadcrumb
+    mm = re.search(r'(<script type="application/ld\+json">)(.*?)(</script>)', s, re.S)
+    d = json.loads(mm.group(2))
+    d['@graph'] = [n for n in d['@graph'] if n.get('@type') != 'Product']
+    for n in d['@graph']:
+        if n.get('@type') == 'BreadcrumbList':
+            n['itemListElement'] = n['itemListElement'][:1] + [{'@type': 'ListItem', 'position': 2, 'name': 'ST270', 'item': url('st270')}]
+    s = s[:mm.start(2)] + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + s[mm.end(2):]
+    # ST270 tab selected in the static HTML too
+    s = s.replace('aria-selected="true" data-m="st330"', 'aria-selected="false" data-m="st330"').replace('aria-selected="false" data-m="st270"', 'aria-selected="true" data-m="st270"')
+    # the visible slide's heading is the page h1
+    i = s.find('<h1 class="ad-h1">'); j = s.find('</h1>', i)
+    s = s[:i] + '<div class="ad-h1">' + s[i + len('<h1 class="ad-h1">'):j] + '</div>' + s[j + 5:]
+    old = '<div class="ad-h1"><img class="ad-wm" src="media/spark-wordmark.svg" alt="SPARK" width="333" height="43"><sup class="ad-model">ST270</sup></div>'
+    new = ('<h1 class="ad-h1"><img class="ad-wm" src="media/spark-wordmark.svg" alt="SPARK" width="333" height="43"><sup class="ad-model">ST270</sup>'
+           '<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap" data-en=" electric yacht tender, coming soon" data-lv=" elektriskā tenderlaiva, drīzumā"> electric yacht tender, coming soon</span></h1>')
+    assert old in s, 'ST270 heading markup changed'
+    s = s.replace(old, new)
+    return '<!-- generated by tools/build_pages.py from st-series.html: do not edit -->\n' + s
+
+ASSET = re.compile(r'''(["'(,`\s=])(media|fonts|icons|vendor|models)/''')
+REL = re.compile(r'''\b(src|href)="(?!/|https?:|#|mailto:|tel:|data:|\?|javascript:|\$|\{)([^"]+)"''')
+
+def make_lv(s, path):
+    m = META[path]
+    s = re.sub(r'<html lang="en"', '<html lang="lv" data-lang="lv"', s, count=1)
+    # visible text from data-lv where the element's text is its data-en
+    s = re.sub(r'(<(\w+)\b[^>]*?\sdata-en="([^"]*)"[^>]*?\sdata-lv="([^"]*)"[^>]*>)([^<]*)(</\2>)',
+               lambda x: x.group(1) + (x.group(4) if x.group(5) == x.group(3) else x.group(5)) + x.group(6), s)
+    s = set_meta(s, m['lv_t'], m['lv_d'], path, True)
+    s = s.replace('<meta property="og:type"', '<meta property="og:locale" content="lv_LV"><meta property="og:type"', 1)
+    s = ASSET.sub(lambda x: x.group(1) + '/' + x.group(2) + '/', s)
+    s = REL.sub(lambda x: f'{x.group(1)}="/{x.group(2)}"', s)
+    # links to translated pages stay in Latvian
+    s = re.sub(r'href="/(st-series|st270|explore|about)(?=[#?"])', r'href="/lv/\1', s)
+    s = re.sub(r'href="/(?=[#?"])', 'href="/lv/', s)
+    s = re.sub(r'href="/bot(?=[#?"])', 'href="/bot-lv', s)
+    s = faq_ld(s, 'lv')
+    return f'<!-- generated by tools/build_pages.py from {PAGES[path]}: do not edit -->\n' + s
+
+def main():
+    src = {p: rd(f) for p, f in PAGES.items() if p != 'st270'}
+    src['about'] = faq_ld(src['about'], 'en')
+    src['st270'] = make_st270(src['st-series'])
+    for p, s in src.items():
+        s = hreflang(s, p)
+        wr(PAGES[p], s)
+        wr('lv/' + PAGES[p], make_lv(s.split('\n', 1)[1] if s.startswith('<!-- generated') else s, p))
+    print('ok:', ', '.join(PAGES.values()), '+ lv/')
+
+if __name__ == '__main__':
+    main()

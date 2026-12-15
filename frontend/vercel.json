@@ -126,11 +126,6 @@
       "permanent": true
     },
     {
-      "source": "/st270",
-      "destination": "/st-series#st270",
-      "permanent": true
-    },
-    {
       "source": "/offers",
       "destination": "/explore",
       "permanent": true
