@@ -88,3 +88,4 @@ body.mp{--ink:#0d1b2a;--electric:#438cf5;margin:0;background:var(--ink);color:#f
 
 /* Same button as the landing page: notched outline with a diamond */
 .lp-btn{gap:14px;padding:0 20px 0 22px}.lp-btn:after{content:"";flex:none;width:5px;height:5px;background:currentColor;transform:rotate(45deg);transition:transform .45s cubic-bezier(.7,0,.2,1)}.lp-btn:hover:after,.lp-btn:focus-visible:after{transform:translateX(3px) rotate(225deg)}
+@media (min-width:801px) and (max-width:1366px) and (pointer:coarse){.stk-row{grid-template-columns:repeat(3,44%);overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:6px;scrollbar-width:none}.stk{scroll-snap-align:center}}
