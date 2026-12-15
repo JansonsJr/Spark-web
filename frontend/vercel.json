@@ -109,14 +109,6 @@
       "destination": "/about.html"
     },
     {
-      "source": "/faq",
-      "destination": "/faq.html"
-    },
-    {
-      "source": "/contact",
-      "destination": "/contact.html"
-    },
-    {
       "source": "/bot",
       "destination": "/bot.html"
     },
@@ -151,6 +143,16 @@
       "source": "/build-my-boat",
       "destination": "/explore",
       "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/about#contact",
+      "permanent": false
+    },
+    {
+      "source": "/faq",
+      "destination": "/about#faq",
+      "permanent": false
     }
   ]
 }
