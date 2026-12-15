@@ -11,6 +11,7 @@ if(sh){
   const open=()=>{clearTimeout(t);closeAll(g);g.classList.add('open');b.setAttribute('aria-expanded','true');sync()};
   const close=()=>{t=setTimeout(()=>{g.classList.remove('open');b.setAttribute('aria-expanded','false');sync()},140)};
   b.addEventListener('click',()=>g.classList.contains('open')?(g.classList.remove('open'),b.setAttribute('aria-expanded','false'),sync()):open());
+  const l=g.querySelector('a.mm-btn');if(l&&l!==b&&!matchMedia('(hover:hover)').matches)l.addEventListener('click',e=>{e.preventDefault();b.click()});
   if(matchMedia('(hover:hover)').matches){g.addEventListener('mouseenter',open);g.addEventListener('mouseleave',close)}
   g.addEventListener('focusout',e=>{if(!g.contains(e.relatedTarget))close()})});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAll();setMob(false);sync()}});
@@ -25,7 +26,7 @@ if(sh){
  let inCfg=false;const hashTab=()=>mark(page==='explore'||page==='offers'?(/^#(inventory|offer)/.test(location.hash)?'boats':'build'):page==='bot'?(inCfg?'boats':'bot'):{'':'exp',index:'exp',experience:'exp',st330:'boats',st270:'boats','bot-faq':'faq','bot-contact':'mail'}[page]);
  const cfg=page==='bot'&&document.getElementById('configure');if(cfg)new IntersectionObserver(([e])=>{inCfg=e.isIntersecting;hashTab()},{rootMargin:'-50% 0px -50% 0px'}).observe(cfg);
  tabs.forEach(t=>t.addEventListener('click',()=>mark(t.dataset.tb)));addEventListener('hashchange',hashTab);addEventListener('pageshow',hashTab);hashTab();
- sh.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{setMob(false);closeAll();sync()}));
+ sh.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{if(a.matches('.mm-btn')&&a.parentNode.querySelector('.mm-tog')&&!matchMedia('(hover:hover)').matches)return;setMob(false);closeAll();sync()}));
  {const f=()=>{sh.classList.toggle('solid',scrollY>40);sh.classList.toggle('scrolled',scrollY>40)};addEventListener('scroll',f,{passive:true});f()}
  /* Phone: language and sound move into the menu */
  const tools=sh.querySelector('.sh-tools'),mt=sh.querySelector('.sh-mob-tools'),mq=matchMedia('(max-width:1080px)');
