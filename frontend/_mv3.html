@@ -1,0 +1,5 @@
+<!doctype html><script type="module" src="vendor/model-viewer-4.4.0.min.js"></script>
+<style>body{margin:0;display:grid;grid-template-columns:repeat(3,520px)}model-viewer{width:520px;height:380px;background:#f3f4f5}</style><body></body><script>
+const orb=['215deg 55deg 4.2m','90deg 88deg 4.2m','180deg 20deg 4.2m'];
+for(const f of ['models/st330.glb','models/_t270s.glb'])for(const o of orb){const m=document.createElement('model-viewer');m.src=f;m.setAttribute('camera-orbit',o);m.setAttribute('field-of-view','30deg');m.setAttribute('environment-image','neutral');m.addEventListener('load',()=>{for(const [n,c] of [['Hull','#cfd6da'],['Deck','#cfd6da'],['Trim','#4a4f53'],['Floor','#4a4f53'],['Hardware','#c0392b']]){const x=m.model.materials.find(y=>y.name===n);if(x)x.pbrMetallicRoughness.setBaseColorFactor(c)}});document.body.append(m)}
+</script>
