@@ -256,3 +256,4 @@ body:not(.tpg) .pg-btn:hover:after,body:not(.tpg) .pg-btn:focus-visible:after{tr
 .ab-tl-i:hover{color:#0d1b2a}
 .ab-tl-i:focus-visible{outline:2px solid #1765c9;outline-offset:-2px}
 @media(max-width:760px){.ab-split{grid-template-columns:1fr}.ab-pic{order:-1}.ab-film{aspect-ratio:16/9}.ab-tl-nav{display:none}.ab-tl-head{min-height:15em}}
+.pg-main .pg-facts{margin-top:26px}
