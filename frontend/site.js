@@ -23,7 +23,7 @@ if(sh){
  /* Active tab in the mobile bar: by page, by hash on the configurator page, by section on the BOT page */
  const tabs=sh.querySelectorAll('.tb-i[data-tb]'),page=location.pathname.split('/').pop().replace('.html','');
  const mark=k=>tabs.forEach(t=>t.dataset.tb===k?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
- let inCfg=false;const hashTab=()=>mark(page==='explore'||page==='offers'?(/^#(inventory|offer)/.test(location.hash)?'boats':'build'):page==='bot'?(inCfg?'boats':'bot'):{'':'exp',index:'exp',experience:'exp',st330:'boats',st270:'boats','bot-faq':'faq','bot-contact':'mail'}[page]);
+ let inCfg=false;const hashTab=()=>mark(page==='explore'||page==='offers'?(/^#(inventory|offer(?!.*config=))/.test(location.hash)?'boats':'build'):page==='bot'?(inCfg?'boats':'bot'):{'':'exp',index:'exp',experience:'exp',st330:'boats',st270:'boats','bot-faq':'faq','bot-contact':'mail'}[page]);
  const cfg=page==='bot'&&document.getElementById('configure');if(cfg)new IntersectionObserver(([e])=>{inCfg=e.isIntersecting;hashTab()},{rootMargin:'-50% 0px -50% 0px'}).observe(cfg);
  tabs.forEach(t=>t.addEventListener('click',()=>mark(t.dataset.tb)));addEventListener('hashchange',hashTab);addEventListener('pageshow',hashTab);hashTab();
  sh.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{if(a.matches('.mm-btn')&&a.parentNode.querySelector('.mm-tog')&&!matchMedia('(hover:hover)').matches)return;setMob(false);closeAll();sync()}));
@@ -33,6 +33,10 @@ if(sh){
  const place=()=>{if(!tools||!mt)return;const items=[...(mq.matches?tools:mt).querySelectorAll(':scope > select,:scope > #sound-toggle')];(mq.matches?items:items.reverse()).forEach(n=>mq.matches?mt.append(n):tools.prepend(n))};
  mq.addEventListener?.('change',place);place();
 }
+/* Phone header: dark marks over light sections, white over photos */
+if(document.querySelector('.hd-fade')){const fd=document.querySelector('.hd-fade'),f=()=>{const e=[...document.querySelectorAll('.mp-light:not([hidden]),main .light,main .lp-faq,main .ab-faq')].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.top<=36&&r.bottom>36});document.body.classList.toggle('hd-light',!!e);if(e){const c=getComputedStyle(e).backgroundColor;fd.style.setProperty('--hf',/, 0\)$|transparent/.test(c)?'#fff':c)}};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()}
+/* Floating buttons on content pages: after the first screen, out of the way of forms and the footer */
+{const b=document.querySelector('.pg .lp-bar');if(b){const f=()=>{const o=[...document.querySelectorAll('main form,.sf')].some(e=>{const r=e.getBoundingClientRect();return r.top<innerHeight-60&&r.bottom>0});b.classList.toggle('on',scrollY>innerHeight*.6&&!o)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()}}
 function current(){return html.lang==='lv'?'lv':'en'}
 function label(){const l=current();document.querySelectorAll('[data-en][data-lv]').forEach(n=>{const v=n.dataset[l];if(n.textContent!==v)n.textContent=v});try{localStorage.setItem('sparkLang',l)}catch(e){}}
 const own=document.getElementById('siteLang');

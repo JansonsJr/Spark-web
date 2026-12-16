@@ -365,3 +365,30 @@ form select{background-image:linear-gradient(to bottom left,transparent 50%,var(
 .sh-mob .mm-item.mm-sub+.mm-item.mm-sub{padding-left:22px!important}
 .sh-mob .mm-item.mm-sub+.mm-item:not(.mm-sub){border-top:1px solid var(--ln)}
 .sh-mob .mm-item.mm-sub:has(+.mm-item:not(.mm-sub)){border-bottom:0!important}
+
+/* Phone: soft fade under the floating logo, dark over photos and white over light sections (body.hd-light, set in site.js) */
+.hd-fade{display:none}
+@media(max-width:700px){.hd-fade{display:block}.hd-fade{position:fixed;z-index:9400;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 66px);pointer-events:none;background:linear-gradient(#0d1b2ab3,#0d1b2a00)}.hd-fade:before{content:"";position:absolute;inset:0;background:linear-gradient(var(--hf,#fff) 62%,transparent);opacity:0;transition:opacity .25s}.hd-light .hd-fade{background:none}.hd-light .hd-fade:before{opacity:1}}
+/* Phones and tablets, every page except BOT: no bottom menu bar, the menu sits behind the burger */
+@media(max-width:1080px){
+ body:not(.sbot):not(.tpg){--tb:0px}
+ .sh:not(.tac) .tb,.sh:not(.tac) .sh-cta{display:none}
+ .sh:not(.tac) .sh-tools{display:flex;margin-left:auto;pointer-events:auto}
+ .sh:not(.tac) .sh-burger{display:block!important;width:44px;height:44px;margin:-6px -10px 0 0;border:0}
+ .sh:not(.tac) .sh-burger span,.sh:not(.tac) .sh-burger span:before,.sh:not(.tac) .sh-burger span:after{width:24px;height:2px}
+ .sh:not(.tac) .sh-burger span:before{top:-7px}.sh:not(.tac) .sh-burger span:after{top:7px}
+ .sh:not(.tac).menu-open .sh-burger span:before{transform:translateY(7px) rotate(45deg)}.sh:not(.tac).menu-open .sh-burger span:after{transform:translateY(-7px) rotate(-45deg)}
+ .hd-light .sh:not(.menu-open) .sh-burger span,.hd-light .sh:not(.menu-open) .sh-burger span:before,.hd-light .sh:not(.menu-open) .sh-burger span:after,.sh.light:not(.menu-open) .sh-burger span,.sh.light:not(.menu-open) .sh-burger span:before,.sh.light:not(.menu-open) .sh-burger span:after{background:#0d1b2a}
+ .home .lp-bar,.pg .lp-bar{display:flex!important;bottom:calc(env(safe-area-inset-bottom) + 14px)!important;gap:7px}
+ .home .lp-bar a,.pg .lp-bar a{flex:none;min-height:44px}
+ .menu-lock .lp-bar,.menu-lock .buybar,.menu-lock .offer-dock{visibility:hidden}
+ .mp .sh:not(.mob) .sh-logo{width:23px}.menu-lock .ad-tabs{visibility:hidden}
+ /* the configurator keeps its own close button */
+ .config-page .sh:not(.mob) .sh-tools{display:none}
+}
+@media(max-width:700px){.mp .ms-hero .ad-tabs,.mp .ms-hero.stuck .ad-tabs{right:62px!important}.buybar{padding-bottom:calc(9px + env(safe-area-inset-bottom))!important}}
+@media(max-width:480px){.home .lp-bar a,.pg .lp-bar a{padding:0 11px;font-size:12.5px;letter-spacing:-.01em}.home .lp-bar .go,.pg .lp-bar .go{gap:7px;padding:0 11px}}
+/* Floating buttons on content pages (the landing has its own copy) */
+.pg .lp-bar{position:fixed;z-index:40;bottom:22px;display:flex;gap:8px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.pg .lp-bar a{--cut:9px;display:flex;align-items:center;min-height:40px;padding:0 16px;font:600 13px/1 'DM Sans',Arial,sans-serif;color:#fff;text-decoration:none;white-space:nowrap;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%)}
+.pg .lp-bar .go{gap:10px;color:#0d1b2a}.pg .lp-bar .go:after{content:"";width:5px;height:5px;background:currentColor;transform:rotate(45deg)}
