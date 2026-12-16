@@ -212,7 +212,7 @@ window.SPARK = {
  ].map(([id,en,lv,price,category])=>({id,en,lv,price,category,images:[],description:{en:'',lv:''}})),
  demo:['softNonskidStandard','meshBagsSet','railblazaBeachWheel','telescopicPaddle','boatCover','usbCharger','ambientLedLighting'],
 colours:[
- {id:'jurmala-white',en:'Jūrmala White',lv:'Jūrmalas baltā',hex:'#e8ebe9',story:{en:'The white sand of Jūrmala, 33 km of Baltic beach.',lv:'Jūrmalas baltās smiltis – 33 km Baltijas pludmales.'}},
+ {id:'jurmala-white',en:'Jūrmala White',lv:'Jūrmalas baltā',hex:'#f1f0ea',story:{en:'The white sand of Jūrmala, 33 km of Baltic beach.',lv:'Jūrmalas baltās smiltis – 33 km Baltijas pludmales.'}},
  {id:'kolka-black',en:'Kolka Black',lv:'Kolkas melnā',hex:'#202428',story:{en:'Cape Kolka, where the Gulf of Riga meets the open Baltic.',lv:'Kolkasrags, kur Rīgas jūras līcis satiekas ar atklāto Baltiju.'}},
  {id:'liepaja-grey',en:'Liepāja Grey',lv:'Liepājas pelēkā',hex:'#7b8489',story:{en:'Liepāja, the city where the wind is born.',lv:'Liepāja – pilsēta, kurā piedzimst vējš.'}},
  {id:'daugava-blue',en:'Daugava Blue',lv:'Daugavas zilā',hex:'#24465f',story:{en:'The Daugava, the river that carries Riga to the sea.',lv:'Daugava – upe, kas aiznes Rīgu līdz jūrai.'}}
@@ -274,7 +274,7 @@ function loadModelViewer(){return mvLoad||(mvLoad=new Promise((ok,err)=>{if(cust
 // Gallery snapshots: the configured 3D model rendered from the photo angles (Configuration, Perspective, Side, Front, Rear).
 // Current view is rendered first and shown at once; finished sets are kept for the session. Until the first set exists a loader
 // replaces the photos; if 3D cannot run (no WebGL, load error, 15 s timeout) the photos are shown instead.
-const SNAP=['215deg 55deg auto','35deg 55deg auto','90deg 84deg auto','0deg 80deg auto','180deg 76deg auto'],SNAPV='s3:';let snaps={},snapDone={},lastSnaps=null,snapFail=false,snapBusy=false,snapAgain=false,snapTimer=0,snapWatch=0;
+const SNAP=['215deg 55deg auto','35deg 55deg auto','90deg 84deg auto','0deg 80deg auto','180deg 76deg auto'],SNAPV='s4:';let snaps={},snapDone={},lastSnaps=null,snapFail=false,snapBusy=false,snapAgain=false,snapTimer=0,snapWatch=0;
 const VIZ_OPT={Wheels:'railblazaBeachWheel'};
 function snapKey(){return Object.values(VIZ_OPT).map(id=>ids.includes(id)?1:0).join('')+(colourObj()?colourObj().hex:ids.includes('hullCustomColour')?customHex:d.colours[0].hex)+(deckObj()||d.deckColours[0]).hex}
 function getSnaps(k=snapKey()){if(!snaps[k]){try{const s=sessionStorage.getItem(SNAPV+k);if(s){snaps[k]=JSON.parse(s);snapDone[k]=1;lastSnaps=snaps[k]}}catch{}}return snaps[k]}
