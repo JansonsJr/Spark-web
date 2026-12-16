@@ -297,7 +297,7 @@ function loadModelViewer(){return mvLoad||(mvLoad=new Promise((ok,err)=>{if(cust
 const SNAP=['215deg 55deg auto','35deg 55deg auto','90deg 84deg auto','0deg 80deg auto','180deg 76deg auto'],SNAPV='s11:';let snaps={},snapDone={},lastSnaps=null,snapFail=false,snapBusy=false,snapAgain=false,snapTimer=0,snapWatch=0;
 // Ready pictures of every hull + deck combination (/media/boats, made from the 3D models). Mesh bags and beach wheels are see-through layers on top.
 const PV=['config','angle','side','front','back'],GLB={st330:'/models/st330-v14.glb',st270:'/models/st270-v12.glb'},ownDesign=()=>ids.includes('softNonskidCustom'),vizDeck=()=>ownDesign()?{id:'own',hex:'#b0783f'}:deckObj()||d.deckColours[0];
-const BOATV='?v=5';
+const BOATV='?v=6';
 const boatPic=(i,m=model,deck=vizDeck().id)=>`/media/boats/${m}-${colour||d.colours[0].id}-${deck}-${PV[i]}.webp${BOATV}`;
 const LAYERS={st330:{net:[0,1],wheels:[0,4]},st270:{wheels:[0,1,4],net:[0,1]}};
 const useSnaps=()=>!demo&&ids.includes('hullCustomColour');
