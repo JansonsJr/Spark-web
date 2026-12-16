@@ -220,7 +220,7 @@ document.querySelectorAll('.pk-sw').forEach(b=>b.addEventListener('click',()=>{d
  for(const [id,k] of [['pkName','N'],['pkStory','S']]){const e=document.getElementById(id);e.dataset.en=b.dataset['en'+k];e.dataset.lv=b.dataset['lv'+k];e.textContent=e.dataset[lv()?'lv':'en']}
  paint()}));
 const load=()=>{if(!customElements.get('model-viewer')&&!document.querySelector('script[src*=model-viewer]')){const s=document.createElement('script');s.type='module';s.src='/vendor/model-viewer-4.4.0.min.js';document.head.append(s)}
- customElements.whenDefined('model-viewer').then(()=>{mv=document.createElement('model-viewer');mv.src='/models/st330-v12.glb';mv.alt='SPARK ST330 3D model';
+ customElements.whenDefined('model-viewer').then(()=>{mv=document.createElement('model-viewer');mv.src='/models/st330-v13.glb';mv.alt='SPARK ST330 3D model';
  for(const [k,v] of Object.entries({'camera-controls':'','disable-zoom':'','interaction-prompt':'none','camera-orbit':'-38deg 76deg 72%','min-camera-orbit':'auto auto 72%','shadow-intensity':'1','exposure':'1.05','environment-image':'neutral'}))mv.setAttribute(k,v);
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){mv.setAttribute('auto-rotate','');mv.setAttribute('rotation-per-second','12deg')}
  mv.addEventListener('load',()=>{paint();st.classList.add('ready')});box.append(mv)})};
