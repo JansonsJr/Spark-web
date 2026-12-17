@@ -76,4 +76,4 @@ b,strong,th,h1,h2,h3,h4,h5,h6,summary,legend,dt{font-weight:500}
 .sx-mine{margin:8px 0 0;font:400 13px/1.4 'DM Sans',sans-serif;color:#55657a}
 .sx-mine button{border:0;background:none;padding:0;color:#1f6fe5;font:inherit;text-decoration:underline;cursor:pointer}
 .sx-pic{position:relative}.sx-layer{position:absolute;left:0;top:0;width:100%;height:auto;pointer-events:none}
-#zoom{cursor:zoom-out}#zoom #zoomImage{cursor:default}@media(hover:none){#zoom #zoomImage{cursor:zoom-out}}
+#zoom,#zoom *{cursor:zoom-out}#zoom{outline:none;padding:12px}#zoom img{display:block;width:auto;height:auto;max-width:calc(90vw - 24px);max-height:84vh}
