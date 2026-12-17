@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /CRM
-Disallow: /crm-entry
 
 Sitemap: https://www.sparkboats.eu/sitemap.xml
