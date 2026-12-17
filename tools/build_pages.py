@@ -22,18 +22,18 @@ def wr(n, s):
 
 # path (no .html) -> EN/LV title and description
 META = {
- '': dict(en_t=None, lv_t='SPARK Boats | Elektriskās laivas, ražotas Latvijā',
-          lv_d='Īpaši vieglas elektriskās laivas ar oglekļa šķiedras korpusu, ražotas Latvijā, ES. Klusas, 20 mezgli, līdz 6 cilvēkiem. ST330 no 38 000 € bez PVN.'),
- 'st-series': dict(lv_t='SPARK ST330 elektriskā laiva: specifikācija un cena',
-          lv_d='SPARK ST330: 3,35 m elektriska ūdensstrūklas laiva, 15 kW, 20 mezgli, 10 jūras jūdzes. Ražota Latvijā, ES. No 38 000 € bez PVN.'),
- 'st270': dict(en_t='SPARK ST270 Electric Yacht Tender: Coming Soon',
-          en_d='SPARK ST270: a smaller electric jet tender, made in Latvia, EU. Coming soon. Turn the 3D design study and join the waitlist.',
-          lv_t='SPARK ST270 elektriskā laiva: drīzumā',
-          lv_d='SPARK ST270: mazāka elektriskā ūdensstrūklas laiva, ražota Latvijā, ES. Drīzumā. Apskatiet 3D dizaina modeli un piesakieties gaidīšanas sarakstam.'),
- 'explore': dict(lv_t='Konfigurējiet savu SPARK ST330: krāsas, aprīkojums un cena',
-          lv_d='Izvēlieties korpusa un klāja krāsas un aprīkojumu 3D skatā un uzreiz redziet cenu. Vai izvēlieties SPARK laivu, kas gatava piegādei.'),
- 'about': dict(lv_t='Par SPARK Boats | Elektrisko laivu būvētājs Rīgā',
-          lv_d='Mēs projektējam un būvējam īpaši vieglas elektriskās laivas no oglekļa šķiedras Rīgas ostā, Latvijā.'),
+ '': dict(en_t=None, lv_t='Laivas ar elektromotoru, ražotas Latvijā | SPARK Boats',
+          lv_d='Vieglas laivas ar elektromotoru un ūdensstrūklu, oglekļa un stikla šķiedras korpuss. Ražotas Rīgā. 20 mezgli, līdz 6 cilvēkiem. ST330 no 38 000 € bez PVN.'),
+ 'st-series': dict(lv_t='SPARK ST330 laiva ar elektromotoru: cena un specifikācija',
+          lv_d='ST330: 3,35 m motorlaiva ar 15 kW elektrisko laivas motoru un ūdensstrūklu. Oglekļa un stikla šķiedras korpuss, 20 mezgli. Ražota Latvijā. No 38 000 € bez PVN.'),
+ 'st270': dict(en_t='SPARK ST270 Small Electric Jet Boat and Tender: Coming Soon',
+          en_d='SPARK ST270: a smaller electric jet boat and tender, made in Latvia, EU. Coming soon. Turn the 3D design study and join the waitlist.',
+          lv_t='SPARK ST270 laiva ar elektromotoru: drīzumā',
+          lv_d='SPARK ST270: mazāka laiva ar elektromotoru un ūdensstrūklu, ražota Latvijā. Drīzumā. Apskatiet 3D modeli un piesakieties gaidīšanas sarakstam.'),
+ 'explore': dict(lv_t='Pirkt elektrisko laivu: SPARK ST330 konfigurators un cena',
+          lv_d='Izvēlieties laivas korpusa un klāja krāsas un aprīkojumu un uzreiz redziet cenu. Vai izvēlieties SPARK laivu, kas gatava piegādei.'),
+ 'about': dict(lv_t='Par SPARK Boats | Laivu ražotājs Rīgā',
+          lv_d='Mēs projektējam un būvējam vieglas elektriskās laivas no oglekļa un stikla šķiedras Rīgas ostā. Kontakti un biežāk uzdotie jautājumi.'),
 }
 PAGES = {'': 'index.html', 'st-series': 'st-series.html', 'st270': 'st270.html', 'explore': 'explore.html', 'about': 'about.html'}
 
