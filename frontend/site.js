@@ -44,6 +44,20 @@ if(own){let l=new URLSearchParams(location.search).get('lang');if(!l)l=html.data
  html.lang=l==='lv'?'lv':'en';own.value=html.lang;
  own.addEventListener('change',()=>{html.lang=own.value;history.replaceState(null,'','?lang='+own.value+location.hash)})}
 new MutationObserver(label).observe(html,{attributes:true,attributeFilter:['lang']});label();
+/* Saved configurator build (explore.html writes spark-build-<model>): buttons say Continue, ST technical pictures show the build */
+{const get=m=>{try{return JSON.parse(localStorage.getItem('spark-build-'+m)||'null')}catch(e){return null}},last=()=>{try{return localStorage.getItem('spark-build-last')||'st330'}catch(e){return 'st330'}};
+ const ctas=[...document.querySelectorAll('a[href*="explore#configurator"]')].filter(a=>!/config=|colour=/.test(a.getAttribute('href'))&&!a.children.length&&a.dataset.en);
+ ctas.forEach(a=>{a.dataset.en0=a.dataset.en;a.dataset.lv0=a.dataset.lv});
+ const cta=()=>ctas.forEach(a=>{const m=/model=st270/.test(a.getAttribute('href'))?'st270':last(),M=m.toUpperCase(),hd=a.classList.contains('sh-cta'),short=hd||a.closest('.lp-bar,.sb-bar,.sx-bar')||a.dataset.en0.length<=9,on=!!get(m);
+  a.dataset.en=!on?a.dataset.en0:hd?'Continue build':short?'Continue':'Continue your '+M;a.dataset.lv=!on?a.dataset.lv0:hd?'Turpināt konfigurēt':short?'Turpināt':'Turpināt savu '+M;a.textContent=a.dataset[current()]});
+ const spec=()=>document.querySelectorAll('.sx[data-for]').forEach(sec=>{const m=sec.dataset.for,s=get(m);sec.querySelectorAll('.sx-layer,.sx-mine').forEach(e=>e.remove());
+  sec.querySelectorAll('img[data-src0]').forEach(i=>{i.src=i.dataset.src0;i.removeAttribute('data-src0')});if(!s||!s.pics)return;let n=0;
+  sec.querySelectorAll('img').forEach(i=>{const v=(i.getAttribute('src')||'').match(/-spec-(angle|side|front|back)\.webp/);if(!v||!s.pics[v[1]])return;const [base,...lay]=s.pics[v[1]];i.dataset.src0=i.getAttribute('src');i.src=base;i.parentNode.classList.add('sx-pic');lay.forEach(u=>{const l=document.createElement('img');l.className='sx-layer';l.src=u;l.alt='';l.setAttribute('aria-hidden','true');i.after(l)});n++});
+  const a=sec.querySelector('.sx-a');if(!n||!a)return;const p=document.createElement('p');p.className='sx-mine';const t=document.createElement('span');t.dataset.en='Shown as you configured it'+(s.en?' · '+s.en:'')+' · ';t.dataset.lv='Attēlota jūsu konfigurācija'+(s.lv?' · '+s.lv:'')+' · ';t.textContent=t.dataset[current()];const b=document.createElement('button');b.type='button';b.dataset.en='Start over';b.dataset.lv='Sākt no jauna';b.textContent=b.dataset[current()];
+  b.onclick=()=>{try{localStorage.removeItem('spark-build-'+m);if(last()===m)localStorage.removeItem('spark-build-last')}catch(e){}spec();cta()};p.append(t,b);a.after(p)});
+ cta();spec();addEventListener('storage',e=>{if(e.key&&e.key.startsWith('spark-build-')){cta();spec()}});
+ addEventListener('pageshow',e=>{if(e.persisted){cta();spec()}})}
+
 document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.target==='_blank')return;const h=a.getAttribute('href');
  const m=h.match(/^\/(index|experience|explore|st330|st270|terms-and-conditions|privacy-policy|about|faq|contact|bot|bot-faq|bot-contact)?([?#].*)?$/);if(!m)return;const l=current();
  if(m[1]==='explore'){if(/[?&]lang=/.test(h))return;const [b,hash='configurator']=h.split('#');a.href=b+'#'+hash+(hash.includes('?')?'&':'?')+'lang='+l}
