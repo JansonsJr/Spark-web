@@ -211,10 +211,10 @@ img.snap-wait{opacity:0}
 window.SPARK = {
  base:33800, demoBase:39500, demoPrice:27800, demoId:'demo-2025',
  options:[
- ['softNonskidStandard','Nonskid decking and rub rail with standard design and custom colours','Pretslīdes klājs un aizsargmala standarta dizainā, individuālās krāsās',1650,'hull'],
+ ['softNonskidStandard','Nonskid decking and rub rail with standard design and custom colours','Pretslīdes klājs un aizsargmala standarta dizainā, individuālās krāsās',790,'hull'],
  ['rubberKeelGuard','Rubber keel guard','Gumijas ķīļa aizsargs',290,'hull'],
  ['hullCustomColour','Hull custom colour','Individuāla korpusa krāsa',890,'hull'],
- ['softNonskidCustom','Nonskid decking and rub rail with custom design and colours','Pretslīdes klājs un aizsargmala individuālā dizainā un krāsās',null,'hull'],
+ ['softNonskidCustom','Nonskid decking and rub rail with custom design and colours','Pretslīdes klājs un aizsargmala individuālā dizainā un krāsās',1650,'hull'],
  ['meshBagsSet','3 mesh bags set','3 tīkliņsomu komplekts',550,'accessories'],
  ['railblazaBeachWheel','Railblaza beach wheel set','Railblaza transportēšanas riteņu komplekts',290,'accessories'],
  ['mantusAnchorSet','MANTUS anchor set','MANTUS enkura komplekts',290,'accessories'],
@@ -246,7 +246,8 @@ colours:[
 };
 
 // Reserved asset contract. No model or AR launch is exposed until assets are verified.
-window.SPARK.options.find(o=>o.id==='hullCustomColour').from=true; // from 890 € (RAL colour, 2026 price list); other colours quoted individually
+window.SPARK.options.find(o=>o.id==='hullCustomColour').from=true;window.SPARK.options.find(o=>o.id==='softNonskidCustom').from=true; // from 1650 € (Jansons 2026-12-18); standard-design deck 790 €
+ // from 890 € (RAL colour, 2026 price list); other colours quoted individually
 window.SPARK.visualisation={modelUrl:null,iosUsdzUrl:null,scaleMeters:true,optionBindings:{},enabled:false};
 
 'use strict';
@@ -321,7 +322,7 @@ function applyViz(){if(!mv||!mv.model)return;const hex=colourObj()?colourObj().h
 const deckObj=()=>ids.includes('softNonskidStandard')?d.deckColours.find(c=>c.id===deckColour):null;
 function deckRow(){if(ids.includes('softNonskidCustom'))return '';const c=deckObj();return c?row(tr('Nonskid and rub rail colour','Pretslīdes klāja un aizsargmalas krāsa'),`${c[lang]}`):row(tr('Nonskid decking and rub rail','Pretslīdes klājs un aizsargmala'),`${tr('Light grey, standard','Gaiši pelēks, standarta')} · ${t('included')}`)}
 function deckLine(){if(ids.includes('softNonskidCustom'))return [];const c=deckObj();return [c?tr('Nonskid colour','Pretslīdes klāja krāsa')+': '+c[lang]:tr('Nonskid decking and rub rail: light grey, standard','Pretslīdes klājs un aizsargmala: gaiši pelēks, standarta')]}
-function deckPicker(){const std=ids.includes('softNonskidStandard'),cus=ids.includes('softNonskidCustom'),def=!std&&!cus,o=id=>d.options.find(x=>x.id===id),price=id=>o(id).price===null?t('custom'):plus(money(o(id).price));
+function deckPicker(){const std=ids.includes('softNonskidStandard'),cus=ids.includes('softNonskidCustom'),def=!std&&!cus,o=id=>d.options.find(x=>x.id===id),price=id=>o(id).price===null?t('custom'):o(id).from?tr('from ','no ')+money(o(id).price):plus(money(o(id).price));
 const card=(key,on,name,meta,extra='')=>`<label class="deck-choice ${on?'chosen':''}"><input type="radio" name="deck" data-deck="${key}" ${on?'checked':''}>${key==='softNonskidCustom'?`<img class="deck-th" src="${boatPic(0,model,'own')}" alt="${name}" loading="lazy">`:''}<span class="deck-main"><span>${name}</span><strong>${meta}</strong></span>${extra}</label>`;
 return `<h3 class="sub-h">${tr('Nonskid decking and rub rail','Pretslīdes klājs un aizsargmala')}</h3><div class="deck-list" role="radiogroup">${card('default',def,tr('Standard light grey','Standarta gaiši pelēks'),t('included'),`<span class="chip sm" style="background:${d.deckColours[0].hex}"></span>`)}${card('softNonskidStandard',std,label(o('softNonskidStandard')),price('softNonskidStandard'),`<span class="deck-colours">${d.deckColours.map(c=>`<button type="button" class="chip sm ${std&&deckColour===c.id?'on':''}" data-deckcolour="${c.id}" style="background:${c.hex}" title="${c[lang]}" aria-label="${c[lang]}" aria-pressed="${std&&deckColour===c.id}"></button>`).join('')}</span>`)}${card('softNonskidCustom',cus,label(o('softNonskidCustom')),price('softNonskidCustom'))}</div><p class="caption colour-story">${std?`${(deckObj()||d.deckColours[0])[lang]} · ${tr('nonskid, rub rail and floor mat in one plain colour, without lines or logo.','pretslīdes klājs, aizsargmala un grīdas paklājs vienā krāsā, bez līnijām un logotipa.')}`:cus?tr('Your own lines, two colours and logo, designed with SPARK. Shown as an example in caramel: the logo could be yours.','Jūsu līnijas, divas krāsas un logotips, izstrādāti kopā ar SPARK. Piemērs karameļu krāsā: logotips var būt jūsu.'):tr('Light grey nonskid, rub rail and floor mat are standard on every boat.','Gaiši pelēks pretslīdes klājs, aizsargmala un grīdas paklājs ir standarta katrai laivai.')}</p>`}
 function setDeck(key){ids=ids.filter(x=>x!=='softNonskidStandard'&&x!=='softNonskidCustom');if(key!=='default')ids=[...ids,key];safeReplace(url('configurator.html'));render();applyViz()}
