@@ -50,7 +50,7 @@
 .pk-name b{font:500 clamp(28px,2.6vw,40px)/1.05 'DM Sans',sans-serif;letter-spacing:-.04em}.pk-name span{color:#5b6b7d;font-size:15px;min-height:2.6em}
 .pk-sws{display:flex;gap:14px}.pk-sw{width:52px;height:52px;padding:0;border:0;cursor:pointer;background:var(--c);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);box-shadow:inset 0 0 0 1px #0d1b2a26;transition:transform .25s}
 .pk-sw:hover{transform:translateY(-3px)}.pk-sw[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--electric),inset 0 0 0 6px #fff}.pk-sw:focus-visible{outline:0;box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 6px #fff}
-.pk-copy .lp-btn{align-self:flex-start}.pk-acts{display:flex;flex-wrap:wrap;gap:12px}
+.pk-copy .lp-btn{align-self:flex-start}.pk-acts{display:flex;flex-wrap:wrap;gap:12px}.pk-acc{display:grid;gap:8px;margin:0 0 22px}.pk-acc button{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 16px;border:1px solid #0d1b2a33;background:#fff;color:#0d1b2a;font:400 15px 'DM Sans',sans-serif;text-align:left;cursor:pointer;transition:border-color .2s,background .2s}.pk-acc button:hover{border-color:#0d1b2a}.pk-acc button small{font-size:13px;color:#5b6b7d;white-space:nowrap}.pk-acc button[aria-pressed=true]{background:#0d1b2a;color:#fff;border-color:#0d1b2a}.pk-acc button[aria-pressed=true] small{color:#ffffffb3}.pk-acc button[aria-pressed=true] small:before{content:'✓ '}.pk-acc button:focus-visible{outline:2px solid #438cf5;outline-offset:2px}
 @media (max-width:700px){.lp-peek{grid-template-columns:1fr}.pk-stage{height:56svh;margin:0}.pk-copy{padding:48px 22px 72px}.pk-note{left:22px;right:22px}}
 @media (max-width:700px){.lp-ask,.lp-form{grid-template-columns:1fr}.lp-ask{padding:72px 22px}
  .lp-bar{left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateY(180%)}.lp-bar.on{transform:none}.lp-bar a{flex:1;text-align:center;padding:12px 6px;font-size:13px}}
@@ -230,16 +230,23 @@ if(phone);else if('IntersectionObserver'in window){const io=new IntersectionObse
 if(b&&b.h){const q=new URLSearchParams(b.h.split('?')[1]||''),cfg=(q.get('config')||'').split(',').filter(Boolean),ACC=['meshBagsSet','railblazaBeachWheel','mantusAnchorSet','mooringPackage','telescopicPaddle','boatCover'],miss=ACC.filter(a=>!cfg.includes(a)).length;
  const sw=[...document.querySelectorAll('.pk-sw')].find(x=>x.dataset.id===q.get('colour'));if(sw)sw.click();
  const dd=cfg.includes('softNonskidCustom')?'own':cfg.includes('softNonskidStandard')?(q.get('deck')||'light-grey'):'light-grey',db=document.querySelector('[data-dk="'+dd+'"]');if(db)db.click();
+ if(!sw&&cfg.includes('hullCustomColour')&&/^[0-9a-f]{6}$/i.test(q.get('custom')||'')){hex='#'+q.get('custom');if(b.pics&&b.pics.angle)img.src=b.pics.angle[0];paint()}
  const tx=(e,en,l)=>{e.dataset.en=en;e.dataset.lv=l;e.textContent=lv()?l:en},cp=document.querySelector('.pk-copy');
  tx(cp.querySelector('h2'),'Your boat.','Jūsu laiva.');tx(cp.querySelector('p'),'Saved in this browser. Pick up where you left off.','Saglabāta šajā pārlūkā. Turpiniet, kur palikāt.');
  tx(document.getElementById('pkName'),'ST330'+(b.en?' · '+b.en:''),'ST330'+(b.lv?' · '+b.lv:''));
- tx(document.getElementById('pkStory'),miss?miss+(miss===1?' accessory':' accessories')+' not added yet.':'All accessories added.',miss?'Vēl nav pievienoti '+miss+' piederumi.':'Visi piederumi pievienoti.');
- if(miss===1)document.getElementById('pkStory').dataset.lv='Vēl nav pievienots 1 piederums.',document.getElementById('pkStory').textContent=lv()?'Vēl nav pievienots 1 piederums.':'1 accessory not added yet.';
+ const story=()=>{const n=ACC.filter(a=>!cfg.includes(a)).length;tx(document.getElementById('pkStory'),n?(n===1?'1 accessory not added yet.':n+' accessories not added yet.'):'All accessories added.',n?(n===1?'Vēl nav pievienots 1 piederums.':'Vēl nav pievienoti '+n+' piederumi.'):'Visi piederumi pievienoti.')};story();
  cp.querySelectorAll('.pk-sws,.pk-dk').forEach(e=>e.style.display='none');
- const offer='/explore'+b.h.replace('#configurator','#offer'),row=document.createElement('div');row.className='pk-acts';
- const btn=(cls,href,en,l,fn)=>{const a=document.createElement('a');a.className='lp-btn'+cls;a.href=href;tx(a,en,l);if(fn)a.addEventListener('click',fn);row.append(a)};
- if(miss){btn(' solid','/explore#configurator','Add accessories','Pievienot piederumus',()=>{try{b.tab=3;localStorage.setItem('spark-build-st330',JSON.stringify(b));localStorage.setItem('spark-build-last','st330')}catch(e){}});btn('','/explore#configurator','Continue','Turpināt')}
- else{btn(' solid',offer+(offer.includes('?')?'&':'?')+'ask=1','Request a quote','Pieprasīt piedāvājumu');btn('','/explore#configurator','Continue','Turpināt');btn('',offer,'View offer','Skatīt piedāvājumu')}
+ const save=()=>{q.set('config',cfg.join(','));b.h='#configurator?'+q.toString().replace(/%2C/g,',');if(b.pics&&!cfg.includes('hullCustomColour'))for(const [n,id,vs] of [['net','meshBagsSet',['angle']],['wheels','railblazaBeachWheel',['back']]])vs.forEach(v=>{const u='/media/boats/st330-'+n+'-'+v+'.webp?v=9',a=b.pics[v];if(!a)return;const k=a.indexOf(u);if(cfg.includes(id)&&k<0)a.push(u);if(!cfg.includes(id)&&k>=0)a.splice(k,1)});try{localStorage.setItem('spark-build-st330',JSON.stringify(b));localStorage.setItem('spark-build-last','st330')}catch(e){}story();links()};
+ const AN={meshBagsSet:['Mesh bags set','Tīkliņsomu komplekts',550],railblazaBeachWheel:['Beach wheels','Transportēšanas riteņi',290],mantusAnchorSet:['MANTUS anchor set','MANTUS enkura komplekts',290],mooringPackage:['Mooring package','Pietauvošanās komplekts',59],telescopicPaddle:['Telescopic paddle','Teleskopiskais airis',49],boatCover:['Boat cover with bag','Laivas pārsegs ar somu',690]};
+ const pick=ACC.filter(a=>!cfg.includes(a)).slice(0,3);
+ if(pick.length){const ul=document.createElement('div');ul.className='pk-acc';ul.setAttribute('role','group');ul.setAttribute('aria-label',lv()?'Piederumi':'Accessories');
+  pick.forEach(id=>{const [en,l,pr]=AN[id],bt=document.createElement('button');bt.type='button';bt.setAttribute('aria-pressed','false');const nm=document.createElement('span'),pp=document.createElement('small');tx(nm,en,l);pp.textContent='+ '+pr+' €';bt.append(nm,pp);
+   bt.addEventListener('click',()=>{const on=bt.getAttribute('aria-pressed')!=='true';bt.setAttribute('aria-pressed',on);if(on){if(!cfg.includes(id))cfg.push(id)}else cfg.splice(cfg.indexOf(id),1);save()});ul.append(bt)});
+  document.querySelector('.pk-name').after(ul)}
+ const row=document.createElement('div');row.className='pk-acts';
+ const btn=(cls,en,l)=>{const a=document.createElement('a');a.className='lp-btn'+cls;tx(a,en,l);row.append(a);return a};
+ const enq=btn(' solid','Enquire about this boat','Jautāt par šo laivu'),cont=btn('','Continue','Turpināt'),view=btn('','View offer','Skatīt piedāvājumu');
+ const links=()=>{const offer='/explore'+b.h.replace('#configurator','#offer');enq.href=offer+(offer.includes('?')?'&':'?')+'ask=1';view.href=offer;cont.href='/explore#configurator';view.style.display=ACC.some(x=>!cfg.includes(x))?'none':''};links();
  go.replaceWith(row)}}
 })();</script><script>(()=>{const v=document.querySelector('.hx-bg');if(!v||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const go=()=>v.play().catch(()=>{});new IntersectionObserver(e=>{e[0].isIntersecting?go():v.pause()}).observe(v)})();</script><script id="lp2-js">(()=>{const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ad=document.querySelector('.ad')||document.createElement('div'),tabs=[...ad.querySelectorAll('.ad-tabs button')];
