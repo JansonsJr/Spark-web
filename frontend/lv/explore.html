@@ -214,8 +214,8 @@ window.SPARK = {
  options:[
  ['softNonskidStandard','Nonskid decking and rub rail with standard design and custom colours','Pretslīdes klājs un aizsargmala standarta dizainā, individuālās krāsās',1650,'hull'],
  ['rubberKeelGuard','Rubber keel guard','Gumijas ķīļa aizsargs',290,'hull'],
- ['hullCustomColour','Hull custom colour','Individuāla korpusa krāsa',2000,'hull'],
- ['softNonskidCustom','Nonskid decking and rub rail with custom design and colours','Pretslīdes klājs un aizsargmala individuālā dizainā un krāsās',2250,'hull'],
+ ['hullCustomColour','Hull custom colour','Individuāla korpusa krāsa',890,'hull'],
+ ['softNonskidCustom','Nonskid decking and rub rail with custom design and colours','Pretslīdes klājs un aizsargmala individuālā dizainā un krāsās',null,'hull'],
  ['meshBagsSet','3 mesh bags set','3 tīkliņsomu komplekts',550,'accessories'],
  ['railblazaBeachWheel','Railblaza beach wheel set','Railblaza transportēšanas riteņu komplekts',290,'accessories'],
  ['mantusAnchorSet','MANTUS anchor set','MANTUS enkura komplekts',290,'accessories'],
@@ -247,7 +247,7 @@ colours:[
 };
 
 // Reserved asset contract. No model or AR launch is exposed until assets are verified.
-window.SPARK.options.find(o=>o.id==='hullCustomColour').from=true; // starting price, confirmed by Jānis 2026-12-10
+window.SPARK.options.find(o=>o.id==='hullCustomColour').from=true; // from 890 € (RAL colour, 2026 price list); other colours quoted individually
 window.SPARK.visualisation={modelUrl:null,iosUsdzUrl:null,scaleMeters:true,optionBindings:{},enabled:false};
 
 'use strict';
