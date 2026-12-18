@@ -29,7 +29,13 @@ Known traps:
 - Block private/app pages with `<meta name="robots" content="noindex">`. Do not also Disallow them in
   robots.txt (the crawler then cannot see the noindex).
 - `x-robots-tag: noindex` on *.vercel.app deployment URLs is normal; check the real domain separately.
-- Pick one host (www vs non-www) with a redirect.
+- Pick one host (www vs non-www) with a redirect (Vercel: redirect with `has: host` so it is harmless
+  before the domain is attached).
+- If the site will move to another domain later, keep canonical, og:url, sitemap and llms.txt on the
+  FINAL domain from the start, and keep the temporary host noindex. Nothing ranks until the move.
+- Generated pages (per-language copies, sitemap): change the generator and the source page, never the
+  output. Make the sitemap a generator output so it cannot go stale.
+- Never `open(path,'w')` on a file you are still reading in the same expression (it truncates first).
 
 ## 2. Fixes (small, in this order)
 1. robots.txt (Allow all, Sitemap line), sitemap.xml, llms.txt (plain facts, contact, page list).
@@ -50,12 +56,33 @@ Multilingual: separate URLs per language (`/en/...`, `/ru/...`), `hreflang` for 
 `x-default`, language buttons that link to the matching page, sitemap with `xhtml:link` alternates.
 Translations are drafts: tell the owner to have them read by a native speaker.
 
+## 3b. Keywords from real data (Google Keyword Planner)
+1. Ask the owner for a Keyword Planner export per language AND per target country. Check the location
+   setting: the CSV does not say it. Very large volumes for generic words usually mean US/global.
+2. Pick honest phrases only: what the product really is. Reject brand/competitor names, other
+   products that share the words (e.g. "electric boat" = also a submarine maker, "electric jet boat"
+   = also toys), and things not sold (motors, inflatables). Note volume, YoY change, seasonality.
+3. Small-language markets: the "obvious" phrase may have no volume (LV: "elektriskā laiva" = 0;
+   real ones were "laivas", "elektromotors", "laivas motors"). Use the real words, naturally.
+4. Put phrases in: title (<=60 chars), meta description (<=155 chars, check truncation), h1/first
+   paragraph, and FAQ answers. FAQ is the natural place for comparison phrases (vs outboard, vs
+   inflatable/RIB) that should not be in titles. FAQPage JSON-LD must match the visible text.
+5. Show the owner before/after for every title and description, plus a mock Google result picture
+   (render a SERP-style HTML and screenshot it). Apply only after their OK.
+6. Tell the owner honestly: FAQ rich results are shown almost only for government/health sites since
+   2023; sitelinks under the main result are chosen by Google (help: clear menu, sitemap, internal
+   links, unique titles); both need the real domain indexed first.
+
 ## 4. Design and consistency
 Reuse the site's own CSS/JS (copy the homepage styles into a shared file; keep effects and animations).
 Same logo, same menu items, same footer on every page. Test desktop and a 390px phone viewport with
 screenshots, and click-test menus. Menus must not overflow the screen on phones.
 
 ## 5. Deploy and verify
+- Production must contain the current live commit: base the SEO branch on it and merge any other
+  approved branches before deploying; re-run the page generator after merging.
+- After deploy, test real user flows on the live site in a browser (not only SEO files), because a
+  merge can break features another branch added.
 - Find the Vercel project and its production branch (Vercel MCP: list_projects, get_project).
 - Commit, push, wait for the deployment state READY, then fetch the live URLs and check status 200,
   hreflang, sitemap count, images 200, no unexpected noindex. If the domain is blocked in the sandbox,
@@ -66,6 +93,8 @@ screenshots, and click-test menus. Menus must not overflow the screen on phones.
 2. Sitemaps: submit `sitemap.xml` (resubmit after adding pages).
 3. URL Inspection: request indexing for the homepage and each new page (daily limit).
 4. After a few days: Performance > Queries screenshot. Then pick phrases from real data.
+5. After the domain move: ask partners, suppliers and directories for links to the real domain
+   (legitimate links only, see section 0).
 Google Analytics is not needed for indexing. It is optional visitor counting; in the EU it may need
 consent. Check the site actually has it before assuming.
 
