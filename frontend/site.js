@@ -108,3 +108,9 @@ const f=()=>{if(Date.now()<lock)return;const m=innerHeight/2;mark(secs.some(s=>{
 addEventListener('scroll',f,{passive:true});addEventListener('pageshow',f);f()})();
 /* Divider lines get the cut-corner tick at their right end (see .tk-l in site.css). */
 (()=>{const S='.ed-f,.pk-name,.lp-faq-list,.st-p,.st-f,.ab-pts li,.rg-in>dl,.hl-z dl,.hl-s>ul,.tech-facts,.ht-stats li';const run=()=>document.querySelectorAll(S).forEach(e=>{if(e.classList.contains('tk-l'))return;const c=getComputedStyle(e);if(!parseFloat(c.borderTopWidth)||c.backgroundImage!=='none')return;e.style.setProperty('--lc',c.borderTopColor);e.classList.add('tk-l')});document.readyState==='loading'?document.addEventListener('DOMContentLoaded',run):run()})();
+/* In-page links (logo -> #top etc.): CSS scroll snap with scroll-snap-stop:always makes iPad Safari stop at the next section, so switch snap off until the jump ends. */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);const el=id?document.getElementById(id):null;if(!el)return;
+ const h=document.documentElement;if(getComputedStyle(h).scrollSnapType.indexOf('mandatory')<0)return;e.preventDefault();
+ const top=id==='top'?0:Math.max(0,el.getBoundingClientRect().top+scrollY);h.style.scrollSnapType='none';scrollTo({top,behavior:'smooth'});
+ let last=-1,n=0;const done=()=>{h.style.scrollSnapType='';if(history.replaceState)history.replaceState(null,'','#'+id)};
+ const tick=()=>{const y=scrollY;if(Math.abs(y-top)<2||n>90||(y===last&&n>10)){done();return}last=y;n++;requestAnimationFrame(tick)};requestAnimationFrame(tick)});
