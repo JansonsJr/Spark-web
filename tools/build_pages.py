@@ -23,9 +23,9 @@ def wr(n, s):
 # path (no .html) -> EN/LV title and description
 META = {
  '': dict(en_t=None, lv_t='Laivas ar elektromotoru, ražotas Latvijā | SPARK Boats',
-          lv_d='Vieglas laivas ar elektromotoru un ūdensstrūklu, oglekļa un stikla šķiedras korpuss. Ražotas Rīgā. 20 mezgli, līdz 6 cilvēkiem. ST330 no 38 000 € bez PVN.'),
+          lv_d='Vieglas laivas ar elektromotoru un ūdensstrūklu, oglekļa un stikla šķiedras korpuss. Ražotas Rīgā. 20 mezgli, līdz 6 cilvēkiem. ST330 no 33 800 € bez PVN.'),
  'st-series': dict(lv_t='SPARK ST330 laiva ar elektromotoru: cena un specifikācija',
-          lv_d='ST330: 3,35 m motorlaiva ar 15 kW laivas elektromotoru un ūdensstrūklu. Oglekļa un stikla šķiedras korpuss, 20 mezgli. Ražota Latvijā. No 38 000 € bez PVN.'),
+          lv_d='ST330: 3,35 m motorlaiva ar 15 kW laivas elektromotoru un ūdensstrūklu. Oglekļa un stikla šķiedras korpuss, 20 mezgli. Ražota Latvijā. No 33 800 € bez PVN.'),
  'st270': dict(en_t='SPARK ST270 Small Electric Jet Boat and Tender: Coming Soon',
           en_d='SPARK ST270: a small motorised boat and electric dinghy with a jet drive, made in Latvia, EU. Coming soon. See the 3D design and join the waitlist.',
           lv_t='SPARK ST270 laiva ar elektromotoru: drīzumā',
