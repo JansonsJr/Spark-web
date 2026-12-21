@@ -92,8 +92,8 @@ Līgums starp abām pusēm ir `INTEGRATION.md` (šeit) un `docs/SHOWROOM-INTEGRA
 - **Saglabāšana**: `api/content.js`, `api/media.js` raksta vienu commit melnraksta zarā (`CMS_BRANCH`, noklusēti `cms-draft`, izveido no `CMS_BASE`, noklusēti `main`) caur GitHub API. Katrā saglabāšanā LV lapas, st270.html un sitemap ģenerējas no jauna (`api/_lib/build-pages.js`, tas pats kods kā `tools/build_pages.mjs`). Ja kāds saglabāja pa vidu, atbilde ir 409, un /admin lūdz ielādēt no jauna.
 - **Vercel env**: `GITHUB_TOKEN` (fine-grained, tikai repo Spark-web, Contents: Read and write), pēc vajadzības `CMS_BRANCH`, `CMS_BASE`, `GITHUB_REPO`.
 - **Drošība**: lasīt var ikviens ienācis lietotājs, saglabāt tikai admin un editor. POST pieņem tikai no tās pašas vietnes ar galveni `X-Spark-Admin: 1`.
-- **Publicēšana**: nākamais solis (melnraksts -> produkcijas zars).
-- Testi: `node tools/admin-content.test.mjs` (37 pārbaudes, GitHub aizstāts ar lokāliem failiem).
+- **Publicēšana** (Jansons 2026-12-21: `main` ir vienīgais produkcijas avots): poga "Publicēt" (tikai admin) sapludina `cms-draft` zarā `main` (`api/publish.js`), Vercel Git integrācija no `main` izveido produkciju. Pēc publicēšanas melnraksts nākamajā saglabāšanā sāk no jauna no `main`. Citi darbi pirms publicēšanas arī jāsapludina `main`. Priekšskatījuma saite: env `CMS_PREVIEW_URL` (cms-draft zara Vercel adrese).
+- Testi: `node tools/admin-content.test.mjs` (43 pārbaudes, GitHub aizstāts ar lokāliem failiem).
 
 ## Faili
 

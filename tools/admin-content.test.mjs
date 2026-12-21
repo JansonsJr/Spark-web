@@ -83,4 +83,32 @@ ok(r.code === 200 && mc.files[nn] && !mc.files['index.html'].includes(pic) && mc
   r = mkres(); await content(await req('POST', { body: { head: 'h2', page: 'shared', edits: [{ n: it.n, old: { en: it.en, lv: it.lv }, en: 'a', lv: 'b' }] } }), r, { gh });
   ok(r.code === 400, 'page item not accepted as shared');
 }
+// 6. GitHub client: draft branch life cycle against a fake GitHub API
+{
+  const G = await import(new URL('api/_lib/github.js', F));
+  const refs = { main: 'm1' }; const calls = []; let ahead = 0;
+  const fetchImpl = async (url, opt = {}) => {
+    const u = new URL(url), p = u.pathname, m = opt.method || 'GET', b = opt.body ? JSON.parse(opt.body) : null; calls.push(m + ' ' + p);
+    const J = (s, j) => ({ ok: s < 300, status: s, json: async () => j, text: async () => JSON.stringify(j) });
+    let x;
+    if ((x = p.match(/git\/ref\/heads\/(.+)$/)) && m === 'GET') return refs[x[1]] ? J(200, { object: { sha: refs[x[1]] } }) : J(404, {});
+    if (p.endsWith('/git/refs') && m === 'POST') { refs[b.ref.replace('refs/heads/', '')] = b.sha; return J(201, {}); }
+    if ((x = p.match(/git\/refs\/heads\/(.+)$/)) && m === 'PATCH') { if (!b.force && refs[x[1]] !== 'parentOK' && b.sha === 'stale') return J(422, {}); refs[x[1]] = b.sha; return J(200, {}); }
+    if (p.includes('/compare/')) return J(200, { ahead_by: ahead, behind_by: refs.main !== refs['cms-draft'] ? 1 : 0, files: ahead ? [{ filename: 'frontend/index.html' }, { filename: 'frontend/lv/index.html' }] : [] });
+    if (p.includes('/merges')) { refs.main = 'merged'; ahead = 0; return J(201, { sha: 'merged' }); }
+    if (p.includes('/git/commits/')) return J(200, { tree: { sha: 't0' } });
+    if (p.endsWith('/git/blobs')) return J(201, { sha: 'b' });
+    if (p.endsWith('/git/trees')) return J(201, { sha: 't1' });
+    if (p.endsWith('/git/commits')) return J(201, { sha: 'c1' });
+    return J(500, {});
+  };
+  const gh = G.client({ token: 't', repo: 'o/r', branch: 'cms-draft', base: 'main' }, fetchImpl);
+  ok(await gh.head() === 'm1' && refs['cms-draft'] === 'm1', 'draft created from main');
+  ok(await gh.commit({ 'index.html': 'x' }, 'msg', { email: 'a@b' }, 'm1') === 'c1' && refs['cms-draft'] === 'c1', 'commit moves draft');
+  ahead = 1; ok((await gh.pending()).files.length === 2, 'pending lists files');
+  ok(await gh.publish('pub') === 'merged', 'publish merges');
+  ok(await gh.head() === 'merged' && refs['cms-draft'] === 'merged', 'after publish draft restarts from main');
+  const pub = (await import(new URL('api/publish.js', F))).default;
+  let r = mkres(); await pub(await req('POST', { url: '/api/publish', email: 'sales@sparkboats.eu' }), r, { gh }); ok(r.code === 403, 'viewer cannot publish');
+}
 console.log('passed', n);

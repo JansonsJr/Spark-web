@@ -21,19 +21,41 @@ export function client(c = cfg(), fetchImpl = fetch) {
   };
   const R = `/repos/${c.repo}`;
 
-  // Branch head; creates the draft branch from the base branch the first time.
+  // Draft head. Creates the draft branch from the base branch the first time, and moves it to the base
+  // again once everything on it is published (so new edits start from what is live).
   async function head() {
-    try { return (await gh(`${R}/git/ref/heads/${c.branch}`)).object.sha; }
+    const baseSha = async () => (await gh(`${R}/git/ref/heads/${c.base}`)).object.sha;
+    let sha;
+    try { sha = (await gh(`${R}/git/ref/heads/${c.branch}`)).object.sha; }
     catch (e) {
       if (e.status !== 404) throw e;
-      const sha = (await gh(`${R}/git/ref/heads/${c.base}`)).object.sha;
+      sha = await baseSha();
       await gh(`${R}/git/refs`, { method: 'POST', body: JSON.stringify({ ref: `refs/heads/${c.branch}`, sha }) });
       return sha;
     }
+    const cmp = await compare();
+    if (cmp.ahead_by === 0 && cmp.behind_by > 0) {
+      const b = await baseSha();
+      await gh(`${R}/git/refs/heads/${c.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: b, force: true }) });
+      return b;
+    }
+    return sha;
   }
+  // What the draft has that the base (live) branch does not.
+  const compare = () => gh(`${R}/compare/${encodeURIComponent(c.base)}...${encodeURIComponent(c.branch)}`);
 
   return {
     cfg: c, head,
+    // { ahead, files } of unpublished changes on the draft.
+    async pending() {
+      try { const d = await compare(); return { ahead: d.ahead_by, files: (d.files || []).map(f => f.filename.startsWith(DIR) ? f.filename.slice(DIR.length) : f.filename) }; }
+      catch (e) { if (e.status === 404) return { ahead: 0, files: [] }; throw e; }
+    },
+    // Publish: merge the draft into the base branch (a merge commit; 409 if they conflict).
+    async publish(message) {
+      const r = await gh(`${R}/merges`, { method: 'POST', body: JSON.stringify({ base: c.base, head: c.branch, commit_message: message }) });
+      return r ? r.sha : null; // null: nothing to merge
+    },
     // Text of frontend/<name> on the draft branch.
     async read(name, ref) {
       return gh(`${R}/contents/${DIR}${name}?ref=${encodeURIComponent(ref || c.branch)}`, { raw: true, headers: { Accept: 'application/vnd.github.raw+json' } });

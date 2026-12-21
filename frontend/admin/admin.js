@@ -55,7 +55,29 @@ function render(){
 $('#menuBtn').addEventListener('click',()=>{const o=$('#nav').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',String(o))});
 // Unsaved edits: warn before leaving the section or the page.
 let dirty=false,last=location.hash;
-window.SPARK_ADMIN={dirty:d=>{dirty=d},saved:()=>{dirty=false;$('#draftInfo').textContent='Melnrakstā ir nepublicētas izmaiņas'}};
+window.SPARK_ADMIN={dirty:d=>{dirty=d},saved:()=>{dirty=false;status()}};
+// Draft status and the Publish button (api/publish.js). Publishing merges the draft into the live branch.
+let pend=null;
+async function status(){
+  const info=$('#draftInfo'),pub=$('#pubBtn'),prev=$('#prevBtn');
+  try{const r=await fetch('/api/publish',{credentials:'same-origin'});const j=await r.json();
+    if(!r.ok){pend=null;pub.disabled=true;info.textContent=j.error==='no_token'?'Saglabāšana vēl nav pieslēgta':'Melnraksta statuss nav pieejams';return}
+    pend=j;const n=j.files.length;
+    info.textContent=n?`Nepublicēti faili: ${n}`:'Nav nepublicētu izmaiņu';
+    pub.disabled=!n||!j.canPublish;pub.title=j.canPublish?'':'Publicēt var tikai administrators';
+    prev.hidden=!(n&&j.preview);if(j.preview)prev.href=j.preview;
+  }catch{info.textContent='Melnraksta statuss nav pieejams'}
+}
+$('#pubBtn').addEventListener('click',async()=>{
+  if(!pend||!pend.files.length)return;
+  if(!confirm(`Publicēt vietnē šos failus?\n\n${pend.files.join('\n')}\n\nLV lapas atjaunosies kopā ar tiem.`))return;
+  const pub=$('#pubBtn'),info=$('#draftInfo');pub.disabled=true;info.textContent='Publicē…';
+  try{const r=await fetch('/api/publish',{method:'POST',credentials:'same-origin',headers:{'X-Spark-Admin':'1'}});const j=await r.json();
+    if(!r.ok)throw j.error;info.textContent=j.published?'Publicēts. Vietne atjaunosies pēc ~1 minūtes.':'Nebija ko publicēt';}
+  catch(e){info.textContent=e==='conflict'?'Nevar publicēt: melnraksts konfliktē ar vietnes versiju. Sazinies ar izstrādātāju.':'Nepublicēts: '+e;pub.disabled=false;return}
+  setTimeout(status,4000);
+});
+status();
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 addEventListener('hashchange',()=>{if(dirty&&!confirm('Nesaglabātās izmaiņas pazudīs. Turpināt?')){history.replaceState(null,'',last);return}dirty=false;last=location.hash;render()});render();
 // Signed-in user (the page itself is only served with a valid session, see middleware.js).
