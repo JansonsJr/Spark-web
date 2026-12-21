@@ -1,0 +1,83 @@
+# SPARK /admin: struktūra un plāns
+
+Statuss (2026-12-21): uzlikts tikai karkass (`frontend/admin/`). Neviena sadaļa vēl nelasa un neraksta datus. Klikšķināmais funkcionālais prototips ar izdomātiem datiem ir atsevišķs artefakts "SPARK /admin prototips".
+
+Izvēlētais variants: **savs /admin + Git**. Saturs glabājas repozitorijā JSON failos, katra publicēšana ir viens commit, un Vercel to izvieto. Datubāzes nav. Saites uz SPARK-CRM iet caur Vercel servera funkcijām, un atslēgas glabājas tikai serverī.
+
+## Kas kur dzīvo
+
+| Dati | Īpašnieks | /admin drīkst |
+|---|---|---|
+| Lapu teksti EN/LV, BUJ, sauklis | Vietne | labot |
+| Attēli, video, PDF, 3D | Vietne | augšupielādēt, aizstāt |
+| SEO title un description | Vietne | labot |
+| Opciju un krāsu nosaukumi, apraksti, foto, rādīt/slēpt | Vietne | labot |
+| Laivu sludinājuma foto, teksts, publicēt | Vietne | labot |
+| Modeļi, bāzes cena, opciju cena un pieejamība | CRM | tikai skatīt |
+| Laivas: HIN, statuss, cena | CRM | tikai skatīt |
+| Klienti, darījumi, pieprasījumi | CRM | skatīt, atzīmēt izskatītu, atvērt CRM |
+
+Abas puses sasaista ar CRM kodiem (opcijas id, RAL kods, HIN). /admin nekad neglabā cenu.
+
+## Sadaļas
+
+| Grupa | Sadaļa | Ko dara | Dati | Kas redz | Kārta |
+|---|---|---|---|---|---|
+| | Panelis | CRM statuss, pēdējās izmaiņas, saņemtais, ātrās darbības | Abi | Visi | 1 |
+| Saturs | Lapas dizaineris | Vizuāli maina sadaļas un elementus no gatavu bloku bibliotēkas | Vietne | Admin, Redaktors | 1 |
+| Saturs | Lapas | Teksti EN/LV pa lapām, trūkstošie tulkojumi, BUJ | Vietne | Admin, Redaktors | 1 |
+| Saturs | Mediji | Augšupielāde, aizstāšana visur, kur izmantots, alt teksti | Vietne | Admin, Redaktors | 1 |
+| Saturs | SEO | Title un description EN/LV, Google priekšskatījums | Vietne | Admin, Redaktors | 1 |
+| Katalogs no CRM | Konfigurators | Nosaukumi, apraksti, foto, rādīt/slēpt; cena no CRM | Abi | Admin, Redaktors | 3 |
+| Katalogs no CRM | Pieejamās laivas | CRM laivas ar foto, tekstu un "publicēt" | Abi | Admin, Pārdošana | 3 |
+| Saņemtais | No klientiem | Pieprasījumi no CRM, atzīmēt izskatītu | CRM | Admin, Pārdošana | 2 |
+| Saņemtais | No CRM | Izmaiņas CRM un kas jāizdara vietnē | CRM | Admin, Redaktors, Pārdošana | 3 |
+| Iestatījumi | Vietne | Vispārīgi, valodas, publicēšana, paziņojumi, funkcijas, vēsture | Vietne | Admin | 1 |
+| Iestatījumi | Integrācijas | CRM adrese, plūsmu slēdži, rezerves režīms, drošība | Abi | Admin | 2 |
+| Iestatījumi | Lietotāji un lomas | Uzaicināt, lomas, tiesību matrica, 2FA, sesijas | Vietne | Admin | 1 |
+
+## Lomas
+
+Administrators (viss), Redaktors (saturs, mediji, SEO, konfiguratora teksti; publicē ar apstiprinājumu), Pārdošana (laivas, pieprasījumi ar personas datiem), Skatītājs (tikai panelis). Administratora tiesības nemaina. Pēdējo administratoru nevar izslēgt.
+
+## Brandbook standarti (Spark_Brand_04, 03.2024)
+
+- Fonts tikai DM Sans, svars 300, 400 un 500 (pašu mitināts `/fonts/`).
+- Krāsas tikai no brandbook: `#231F20`, `#474747`, `#1770FF`, `#498EFF`, `#8DB8FF`, `#E9F1FF`. Zaļš, oranžs un sarkans tikai stāvokļiem.
+- Pogas ar tādu pašu formu kā vietnē (`ds.css`): nogriezts augšējais labais stūris un rombs.
+- Izvēlne kā brandbook: tumšas rindas ar plānām līnijām, aktīvā rinda zila.
+- Logo no `media/spark-logo.png`, neko nezīmē no jauna.
+- Visi stili ir `frontend/admin/brand.css`. Sadaļā "Brandbook standarti" (`/admin#stils`) ir paraugi.
+- Lapas dizainerī tikai gatavi SPARK bloki. Brīva izkārtojuma nav, lai saglabātu zīmolu un noteikumu "viens ritenis = viens ekrāns".
+
+## Kārtas
+
+1. **Bez CRM:** pieteikšanās un lomas, saturs JSON failos, Lapas, Mediji, SEO, Lapas dizaineris, Vietnes iestatījumi, publicēšana caur Git commit.
+2. **Pieprasījumi:** `/api/lead` pārsūta formu uz CRM `POST /api/public/v1/leads`, Integrācijas, Panelis ar statusu. Vajag CRM publisku adresi.
+3. **Katalogs un laivas:** CRM `GET /catalog`, `GET /boats`, notikumi "No CRM". Vajag jaunus CRM laukus un galapunktus.
+
+## CRM pieslēgšana soli pa solim
+
+1. CRM hostings un publiska HTTPS adrese (CRM puse). Bloķē visu tālāko.
+2. `CRM_URL` un `CRM_KEY` Vercel vidē (vietne). Pārlūks tos neredz.
+3. Pieprasījumi → CRM: `/api/lead` → `POST /api/public/v1/leads` (CRM puse jau uzbūvēta). Pārbaude: testa pieprasījums parādās CRM "Jauns".
+4. Pieprasījumu saraksts /admin: vajag CRM `GET /leads` ar atslēgu (tikai lasīšana).
+5. Katalogs: CRM lauks "publicēts" opcijām un piedāvājumiem, `GET /api/public/v1/catalog`. Vietne kešo 5 min. Ja CRM nav pieejama, vietne rāda "Cena pēc pieprasījuma". Pēc tam cenas izņem no vietnes koda.
+6. Laivas: CRM `boats` cena un "publicēt", `GET /boats`. /admin pievieno foto un tekstu pēc HIN.
+7. Notikumi "No CRM": /admin salīdzina ar iepriekšējo sinhronizāciju. CRM izmaiņas nav vajadzīgas.
+
+Līgums starp abām pusēm ir `INTEGRATION.md` (šeit) un `docs/SHOWROOM-INTEGRATION.md` (SPARK-CRM). Lauka nosaukumu maina tikai ar jaunu API versiju.
+
+## Riski un atvērtie jautājumi
+
+- Bez CRM hostinga 2. un 3. kārta stāv.
+- Lapas tagad veido `tools/build_pages.py` ar roku. Publicēšanai no /admin šis skripts jāpalaiž Vercel būvē (jāpārbauda Python Vercel būvē).
+- Pieteikšanās veids vēl jāizvēlas (e-pasta saite vai Google). Līdz tam /admin nedrīkst saturēt datus.
+- Pieprasījumu personas dati /admin netiek glabāti, tikai rādīti no CRM.
+
+## Faili
+
+- `frontend/admin/index.html`: karkass (izvēlne, galvene, sadaļas).
+- `frontend/admin/admin.js`: sadaļu saraksts un maršruti (`#panelis`, `#dizaineris`, …).
+- `frontend/admin/brand.css`: brandbook stili.
+- `frontend/vercel.json`: `/admin` saņem `noindex`, `no-store`, `X-Frame-Options: DENY`.
