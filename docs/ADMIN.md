@@ -52,7 +52,7 @@ Administrators (viss), Redaktors (saturs, mediji, SEO, konfiguratora teksti; pub
 
 ## Kārtas
 
-1. **Bez CRM:** pieteikšanās un lomas, saturs JSON failos, Lapas, Mediji, SEO, Lapas dizaineris, Vietnes iestatījumi, publicēšana caur Git commit.
+1. **Bez CRM:** pieteikšanās ar Google un lomas, saturs JSON failos, Lapas, Mediji, SEO, Lapas dizaineris, Vietnes iestatījumi, publicēšana caur Git commit.
 2. **Pieprasījumi:** `/api/lead` pārsūta formu uz CRM `POST /api/public/v1/leads`, Integrācijas, Panelis ar statusu. Vajag CRM publisku adresi.
 3. **Katalogs un laivas:** CRM `GET /catalog`, `GET /boats`, notikumi "No CRM". Vajag jaunus CRM laukus un galapunktus.
 
@@ -72,7 +72,7 @@ Līgums starp abām pusēm ir `INTEGRATION.md` (šeit) un `docs/SHOWROOM-INTEGRA
 
 - Bez CRM hostinga 2. un 3. kārta stāv.
 - Lapas tagad veido `tools/build_pages.py` ar roku. Publicēšanai no /admin šis skripts jāpalaiž Vercel būvē (jāpārbauda Python Vercel būvē).
-- Pieteikšanās veids vēl jāizvēlas (e-pasta saite vai Google). Līdz tam /admin nedrīkst saturēt datus.
+- Pieteikšanās: Google konts (Jansons izvēlējās 2026-12-21). Vajag Google Cloud OAuth klientu (Client ID un Secret) ar atļauto adresi `/api/auth/callback`. Ielaiž tikai e-pastus no lietotāju saraksta. Līdz tam /admin nedrīkst saturēt datus.
 - Pieprasījumu personas dati /admin netiek glabāti, tikai rādīti no CRM.
 
 ## Faili
