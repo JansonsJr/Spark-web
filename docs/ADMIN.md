@@ -86,6 +86,15 @@ Līgums starp abām pusēm ir `INTEGRATION.md` (šeit) un `docs/SHOWROOM-INTEGRA
 - Google atļautās adreses: `https://<host>/api/auth/callback` katram hostam, kur jāstrādā pieteikšanās.
 - Testi: `node tools/admin-auth.test.mjs`.
 
+## Satura un attēlu labošana (uzbūvēta)
+- **Lapas**: visi teksti ar `data-en` + `data-lv` lapās index, st-series, about, pa sadaļām. Izvēlne, augšējā josla un kājene ir cilnē "Izvēlne un kājene": labo vienreiz, mainās visās lapās. Lapu virsraksti (title) ir SEO sadaļā. Konfiguratora teksti ir lapas skriptā, tos ies CRM kataloga kārtā.
+- **Mediji**: attēlu aizstāšana. Pārlūks jauno attēlu apgriež katram esošajam izmēram (dators, telefons) un formātam, serveris to saglabā ar jaunu nosaukumu `media/<vecais>-r<laiks>.<ext>` un nomaina atsauces avota lapās. Vecais fails paliek. Līdz 3 MB vienā saglabāšanā (Vercel limits 4,5 MB). Video un PDF: vēlāk (vajag lielu failu glabātuvi).
+- **Saglabāšana**: `api/content.js`, `api/media.js` raksta vienu commit melnraksta zarā (`CMS_BRANCH`, noklusēti `cms-draft`, izveido no `CMS_BASE`, noklusēti `main`) caur GitHub API. Katrā saglabāšanā LV lapas, st270.html un sitemap ģenerējas no jauna (`api/_lib/build-pages.js`, tas pats kods kā `tools/build_pages.mjs`). Ja kāds saglabāja pa vidu, atbilde ir 409, un /admin lūdz ielādēt no jauna.
+- **Vercel env**: `GITHUB_TOKEN` (fine-grained, tikai repo Spark-web, Contents: Read and write), pēc vajadzības `CMS_BRANCH`, `CMS_BASE`, `GITHUB_REPO`.
+- **Drošība**: lasīt var ikviens ienācis lietotājs, saglabāt tikai admin un editor. POST pieņem tikai no tās pašas vietnes ar galveni `X-Spark-Admin: 1`.
+- **Publicēšana**: nākamais solis (melnraksts -> produkcijas zars).
+- Testi: `node tools/admin-content.test.mjs` (37 pārbaudes, GitHub aizstāts ar lokāliem failiem).
+
 ## Faili
 
 - `frontend/admin/index.html`: karkass (izvēlne, galvene, sadaļas).

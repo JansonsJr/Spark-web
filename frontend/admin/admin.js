@@ -1,7 +1,7 @@
 'use strict';
 // SPARK /admin shell. Structure only: every section shows what it will do, where its data comes from,
 // who can use it and in which phase it is built. Plan: docs/ADMIN.md. Styles: admin/brand.css (brandbook).
-// No data is read or written yet. Sections are filled in phase by phase.
+// Sections with an editor (editor.js: Lapas, Mediji) read and save real data; the rest show their plan.
 (()=>{
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -48,11 +48,16 @@ function styleView(){
 function render(){
   const id=location.hash.slice(1)||'panelis',s=SECTIONS.find(x=>x[1]===id)||SECTIONS[0];
   nav(s[1]);$('#title').textContent=s[2];document.title=s[2]+' · SPARK /admin';
-  $('#main').innerHTML=s[1]==='struktura'?structureView():s[1]==='stils'?styleView():sectionView(s);
+  const V=window.SPARK_VIEWS||{};
+  if(V[s[1]])V[s[1]]($('#main'));else $('#main').innerHTML=s[1]==='struktura'?structureView():s[1]==='stils'?styleView():sectionView(s);
   $('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');
 }
 $('#menuBtn').addEventListener('click',()=>{const o=$('#nav').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',String(o))});
-addEventListener('hashchange',render);render();
+// Unsaved edits: warn before leaving the section or the page.
+let dirty=false,last=location.hash;
+window.SPARK_ADMIN={dirty:d=>{dirty=d},saved:()=>{dirty=false;$('#draftInfo').textContent='Melnrakstā ir nepublicētas izmaiņas'}};
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+addEventListener('hashchange',()=>{if(dirty&&!confirm('Nesaglabātās izmaiņas pazudīs. Turpināt?')){history.replaceState(null,'',last);return}dirty=false;last=location.hash;render()});render();
 // Signed-in user (the page itself is only served with a valid session, see middleware.js).
 const ROLE={admin:'Administrators',editor:'Redaktors',sales:'Pārdošana',viewer:'Skatītājs'};
 fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(u=>{$('#who').textContent=`${u.name||u.email} · ${ROLE[u.role]||u.role}`}).catch(s=>{if(s===401)location.href='/admin-login'});
