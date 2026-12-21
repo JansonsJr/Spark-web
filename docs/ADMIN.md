@@ -72,8 +72,19 @@ Līgums starp abām pusēm ir `INTEGRATION.md` (šeit) un `docs/SHOWROOM-INTEGRA
 
 - Bez CRM hostinga 2. un 3. kārta stāv.
 - Lapas tagad veido `tools/build_pages.py` ar roku. Publicēšanai no /admin šis skripts jāpalaiž Vercel būvē (jāpārbauda Python Vercel būvē).
-- Pieteikšanās: Google konts (Jansons izvēlējās 2026-12-21). Vajag Google Cloud OAuth klientu (Client ID un Secret) ar atļauto adresi `/api/auth/callback`. Ielaiž tikai e-pastus no lietotāju saraksta. Līdz tam /admin nedrīkst saturēt datus.
+- Pieteikšanās: Google konts (Jansons izvēlējās 2026-12-21), sk. sadaļu "Pieteikšanās".
 - Pieprasījumu personas dati /admin netiek glabāti, tikai rādīti no CRM.
+
+## Pieteikšanās (uzbūvēta)
+
+- `/admin-login` → `/api/auth/login` → Google (konts @sparkboats.eu, OAuth klients Internal) → `/api/auth/callback`.
+- Callback pārbauda state un nonce, apmaina kodu pret ID token ar Client Secret serverī, pārbauda `iss`, `aud`, `exp`, `email_verified`, `hd = sparkboats.eu` un vai e-pasts ir `ADMIN_EMAILS`.
+- Sesija: sīkdatne `__Host-spark_admin` (HttpOnly, Secure, SameSite=Lax), HMAC-SHA256 ar `SESSION_SECRET`, 8 h.
+- `middleware.js` sargā visu `/admin` (izņemot `brand.css`). Ja e-pastu izņem no `ADMIN_EMAILS`, pieeja beidzas uzreiz.
+- Lomas: `ADMIN_EMAILS` = `e-pasts` (Administrators) vai `e-pasts:editor|sales|viewer`.
+- Vercel vide: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`, `ADMIN_EMAILS`, pēc izvēles `ADMIN_DOMAIN`.
+- Google atļautās adreses: `https://<host>/api/auth/callback` katram hostam, kur jāstrādā pieteikšanās.
+- Testi: `node tools/admin-auth.test.mjs`.
 
 ## Faili
 

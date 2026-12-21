@@ -53,4 +53,7 @@ function render(){
 }
 $('#menuBtn').addEventListener('click',()=>{const o=$('#nav').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',String(o))});
 addEventListener('hashchange',render);render();
+// Signed-in user (the page itself is only served with a valid session, see middleware.js).
+const ROLE={admin:'Administrators',editor:'Redaktors',sales:'Pārdošana',viewer:'Skatītājs'};
+fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(u=>{$('#who').textContent=`${u.name||u.email} · ${ROLE[u.role]||u.role}`}).catch(s=>{if(s===401)location.href='/admin-login'});
 })();
