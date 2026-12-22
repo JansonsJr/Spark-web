@@ -70,7 +70,7 @@ function view(j) {
   }
   const s = j.seller, revised = j.revised_at || j.updated_at; // updated_at: CRM versions before revised_at
   return {
-    crm: true, no: String(j.number), lang, model, estimate: typeof j.indicative === 'boolean' ? j.indicative : !CONFIRMED.includes(j.status), accepted: j.status === 'accepted', rejected: j.status === 'rejected', revision: num(j.revision), updated: day(revised),
+    crm: true, no: String(j.number), lang, model, estimate: typeof j.indicative === 'boolean' ? j.indicative : !CONFIRMED.includes(j.status), accepted: j.status === 'accepted', rejected: j.status === 'rejected', changes: j.status === 'changes_requested', revision: num(j.revision), updated: day(revised),
     client: j.customer?.name || '', created: day(j.published_at || revised), validUntil: j.valid_until || null,
     contact: s?.name && s.phone && s.email ? { name: s.name, phone: s.phone, email: s.email } : null,
     hull: c && hullName ? { id: hull?.id, hex, name: hullName } : null, deck: c && deckName ? { id: deck?.id, hex: deck?.hex, name: deckName } : null,
