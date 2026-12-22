@@ -1,10 +1,10 @@
 // /api/lead: website enquiries -> SPARK-CRM `POST /api/public/v1/leads` (contract: INTEGRATION.md).
 //   GET  -> { on }   is the CRM connected? When not, the forms open the visitor's email app as before.
-//   POST { name, email, phone, interest, message, model, options, link, lang, website } -> 201 { ok }
-// Env CRM_URL = the CRM tenant's https address, e.g. https://crm.example.com. Not set = off.
-const LIMITS = { name: 255, email: 255, phone: 50, interest: 255, message: 4000, model: 50, website: 255 }; // CRM limits; message leaves room for the link
+//   POST { name, email, phone, interest, message, model, gelcoat, decking, options, configuration_url, locale, website } -> 201 { ok }
+// Env CRM_URL = the CRM tenant's https address, e.g. https://crm.example.com; CRM_KEY = its API key (scope leads:write). Either one missing = off.
+const LIMITS = { name: 255, email: 255, phone: 50, interest: 255, message: 5000, model: 50, gelcoat: 50, decking: 50, configuration_url: 900, locale: 5, website: 255 };
 
-const crmUrl = () => { try { const u = new URL(process.env.CRM_URL); return u.protocol === 'https:' ? new URL('/api/public/v1/leads', u).href : null; } catch { return null; } };
+const crmUrl = () => { try { const u = new URL(process.env.CRM_URL); return u.protocol === 'https:' && process.env.CRM_KEY ? new URL('/api/public/v1/leads', u).href : null; } catch { return null; } };
 
 export function makeLead(b, host) {
   const bad = field => Object.assign(new Error('bad_field'), { code: 'bad_field', field });
@@ -19,15 +19,10 @@ export function makeLead(b, host) {
   const o = b.options ?? [];
   if (!Array.isArray(o) || o.length > 30 || o.some(s => typeof s !== 'string' || s.length > 255)) throw bad('options');
   if (o.length) x.options = o;
-  // v1 has no fields for the configuration link and language, so they go under the message.
-  const extra = [];
-  if (b.link) {
-    let u; try { u = new URL(b.link); } catch {}
-    if (!u || u.host !== host || u.href.length > 900) throw bad('link');
-    extra.push('Konfigurācija: ' + u.href);
+  if (x.configuration_url) {
+    let u; try { u = new URL(x.configuration_url); } catch {}
+    if (!u || !/^https?:$/.test(u.protocol) || u.host !== host) throw bad('configuration_url');
   }
-  if (['en', 'lv'].includes(b.lang)) extra.push('Valoda: ' + b.lang);
-  if (extra.length) x.message = [x.message, extra.join('\n')].filter(Boolean).join('\n\n');
   return x;
 }
 
@@ -46,7 +41,7 @@ export default async function handler(req, res, deps = {}) {
   let lead;
   try { lead = makeLead(req.body || {}, host); } catch (e) { return res.status(400).json({ error: 'bad_field', field: e.field }); }
   try {
-    const r = await (deps.fetch || fetch)(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(lead), redirect: 'error', signal: AbortSignal.timeout(8000) });
+    const r = await (deps.fetch || fetch)(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', authorization: 'Bearer ' + process.env.CRM_KEY }, body: JSON.stringify(lead), redirect: 'error', signal: AbortSignal.timeout(8000) });
     if (r.status === 201) return res.status(201).json({ ok: true });
     console.error('CRM lead refused:', r.status); // status only, no personal data in logs
   } catch (e) { console.error('CRM lead failed:', e.name); }
