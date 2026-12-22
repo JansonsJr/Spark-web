@@ -150,6 +150,10 @@ test('answer buttons are there only while the offer can be answered', async () =
   assert.deepEqual(has(await page({ status: 'accepted' })), [false, false, false]);
   assert.ok((await page({})).includes('data-revision="2"'));
 });
+test('a change request already sent is mentioned after a reload, the buttons stay', async () => {
+  const sent = 'Jūsu lūgums par izmaiņām ir saņemts', page = async status => (await open(json(offer({ status, indicative: false })))).body;
+  assert.ok((await page('changes_requested')).includes(sent) && !(await page('updated')).includes(sent));
+});
 test('the CRM decides what is indicative, also for a status the site does not know', async () => {
   assert.ok(!(await open(json(offer({ status: 'something_new', indicative: false })))).body.includes('Orientējoši kopā'));
 });
