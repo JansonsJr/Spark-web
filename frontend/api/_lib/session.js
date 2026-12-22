@@ -73,7 +73,7 @@ export const DESTS = ['site', 'crm', 'brand'];
 const BRAND_HUB = 'https://claude.ai/artifact/2m8dDGLVBGA71GTexMoRkk';
 const https = v => { try { const u = new URL(String(v || '').trim()); return u.protocol === 'https:' ? u.href : null; } catch { return null; } };
 export function destination(to, env) {
-  if (to === 'crm') return https(env.CRM_URL) || '/admin-login?e=nocrm';
+  if (to === 'crm') { const c = https(env.CRM_URL); return c ? new URL('login', c.endsWith('/') ? c : c + '/').href : '/admin-login?e=nocrm'; }
   if (to === 'brand') return https(env.BRAND_URL) || BRAND_HUB;
-  return '/admin/vietne';
+  return '/admin';
 }

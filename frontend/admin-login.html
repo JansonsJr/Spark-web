@@ -35,10 +35,10 @@ body{margin:0;background:#231F20}
 <body>
 <div class="login">
   <div class="l"><img src="/media/spark-logo.png" alt="SPARK" width="444" height="105">
-    <ul aria-label="Sistēmas"><li><button type="button" data-to="crm" aria-pressed="false">Ražošanas un pārdošanas vadība.</button></li><li><button type="button" data-to="site" aria-pressed="true">Vietnes satura pārvaldība.</button></li><li><button type="button" data-to="brand" aria-pressed="false">Zīmola pārvaldība.</button></li></ul></div>
+    <ul aria-label="Sistēmas"><li><button type="button" data-to="site" aria-pressed="true">Vietnes un zīmola pārvaldība.</button></li><li><button type="button" data-to="crm" aria-pressed="false">Ražošanas un pārdošanas vadība.</button></li></ul></div>
   <div class="rr"><div class="box">
     <h1>Ienākt</h1>
-    <p class="txt" id="lead">Izvēlies sadaļu tumšajā laukumā un ienāc ar uzņēmuma Google kontu (@sparkboats.eu).</p>
+    <p class="txt" id="lead">Ar uzņēmuma Google kontu (@sparkboats.eu).</p>
     <div class="msg" id="msg" role="alert" hidden></div>
     <a class="go" id="go" href="/api/auth/login?to=site">Ienākt ar Google</a>
     <div class="me" id="me" hidden><span id="who"></span><a href="/api/auth/logout">Iziet</a></div>
@@ -49,10 +49,11 @@ body{margin:0;background:#231F20}
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
 const e=new URLSearchParams(location.search).get('e'),m=$('#msg');if(e&&M[e]){m.textContent=M[e];m.hidden=false;if(e==='out'||e==='nocrm')m.classList.add('info')}
 let to='site',signed=false;
-const set=t=>{to=t;all('[data-to]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.to===t)));$('#go').href=(signed?'/api/go?to=':'/api/auth/login?to=')+t};
+const L={site:'Ar uzņēmuma Google kontu (@sparkboats.eu).',crm:'Ar savu CRM lietotāju. Lietotājvārdu un paroli ievadi CRM lapā.'};
+const set=t=>{to=t;all('[data-to]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.to===t)));const c=t==='crm';$('#go').href=(signed||c?'/api/go?to=':'/api/auth/login?to=')+t;$('#go').textContent=c?'Atvērt CRM pieteikšanos':signed?'Atvērt':'Ienākt ar Google';$('#lead').textContent=L[t]};
 all('[data-to]').forEach(b=>b.onclick=()=>set(b.dataset.to));
 // Already signed in: no second Google round, the button opens the chosen place.
-fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(u=>{if(!u)return;signed=true;$('#go').textContent='Atvērt';$('#lead').textContent='Izvēlies sadaļu tumšajā laukumā.';$('#who').textContent=u.name||u.email;$('#me').hidden=false;set(to)}).catch(()=>{});
+fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(u=>{if(!u)return;signed=true;$('#who').textContent=u.name||u.email;$('#me').hidden=false;set(to)}).catch(()=>{});
 })();
 </script>
 </body>

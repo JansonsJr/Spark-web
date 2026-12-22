@@ -132,10 +132,11 @@ ok(r.code === 200 && mc.files[nn] && !mc.files['index.html'].includes(pic) && mc
   await login({ url: '/api/auth/login?to=https://evil', headers: { host: 'x' } }, lr2);
   ok((await S.verify(decodeURIComponent(lr2.h['set-cookie'].split(';')[0].split('=').slice(1).join('=')), SECRET)).to === 'site', 'unknown place -> site');
   const run = async (to, email) => { const r = mkres(); r.redirect = (c, u) => (r.code = c, r.loc = u, r); await go(await req('GET', { url: '/api/go?to=' + to, email }), r); return r.loc; };
-  ok(await run('crm', null) === '/api/auth/login?to=crm', 'go without session -> Google');
+  ok(await run('site', null) === '/api/auth/login?to=site' && await run('crm', null) === '/admin-login?e=nocrm', 'go without session: Google, CRM own login');
   ok(await run('crm') === '/admin-login?e=nocrm', 'CRM not set');
   process.env.CRM_URL = 'https://pool-x.trycloudflare.com';
-  ok(await run('crm') === 'https://pool-x.trycloudflare.com/' && await run('site') === '/admin/vietne' && (await run('brand')).startsWith('https://claude.ai/artifact/'), 'go after sign-in');
+  ok(await run('crm') === 'https://pool-x.trycloudflare.com/login' && await run('site') === '/admin' && (await run('brand')).startsWith('https://claude.ai/artifact/'), 'go after sign-in');
+  ok(await run('crm', null) === 'https://pool-x.trycloudflare.com/login', 'CRM login without Google');
   ok(!fs.readFileSync(new URL('admin-login.html', F), 'utf8').includes('trycloudflare'), 'no CRM address in the public page');
   delete process.env.CRM_URL;
 }
