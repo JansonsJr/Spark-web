@@ -1,22 +1,24 @@
 // Client offers that live in the CRM (contract offer.v1: INTEGRATION.md). The website keeps nothing: every opening reads the CRM.
-// Env CRM_URL + CRM_KEY (scope offers:read), server only.
+// Env CRM_URL + CRM_KEY (scopes offers:read, offers:event), server only.
 import { catalogue, facts } from './offer.js';
 
 export const TOKEN = /^[A-Za-z0-9]{40}$/; // case-sensitive
-const CONFIRMED = ['online', 'updated', 'accepted', 'rejected']; // anything else, e.g. "requested": the client's own configuration, price is indicative
+const CONFIRMED = ['online', 'updated', 'changes_requested', 'accepted', 'rejected']; // only for a CRM that does not send `indicative`
+// What the page may tell the CRM. "accepted" joins when Jansons decides what it means legally (then also a button in offer.js).
+const EVENTS = ['viewed', 'changes_requested', 'rejected'];
 
 // -> Response of the CRM; null = the CRM says there is no such offer. Everything else throws: the page then says "temporarily unavailable".
-async function get(path, accept, ms, fetcher) {
+async function call(path, accept, ms, fetcher, body) {
   const u = new URL(process.env.CRM_URL), key = process.env.CRM_KEY;
   if (u.protocol !== 'https:' || !key) throw new Error('off');
-  const r = await fetcher(new URL('/api/integration/v1/offers/' + path, u).href, { headers: { accept, authorization: 'Bearer ' + key }, redirect: 'error', signal: AbortSignal.timeout(ms) });
+  const r = await fetcher(new URL('/api/integration/v1/offers/' + path, u).href, { ...(body && { method: 'POST', body: JSON.stringify(body) }), headers: { accept, authorization: 'Bearer ' + key, ...(body && { 'content-type': 'application/json' }) }, redirect: 'error', signal: AbortSignal.timeout(ms) });
   if (r.status === 404 && /json/.test(r.headers.get('content-type') || '')) return null; // an HTML 404 is not the CRM's answer
-  if (!r.ok) throw new Error('status ' + r.status);
+  if (!r.ok && !(body && r.status === 409)) throw new Error('status ' + r.status);
   return r;
 }
 
 export async function crmPdf(token, fetcher = fetch) {
-  const r = await get(token + '/pdf', 'application/pdf, application/json', 25000, fetcher);
+  const r = await call(token + '/pdf', 'application/pdf, application/json', 25000, fetcher);
   if (!r) return null;
   const b = Buffer.from(await r.arrayBuffer());
   if (b.subarray(0, 5).toString() !== '%PDF-') throw new Error('not a pdf');
@@ -24,8 +26,20 @@ export async function crmPdf(token, fetcher = fetch) {
 }
 
 export async function crmOffer(token, fetcher = fetch) {
-  const r = await get(token, 'application/json', 8000, fetcher);
+  const r = await call(token, 'application/json', 8000, fetcher);
   return r && view(await r.json());
+}
+
+// The client's answer or "viewed" -> [status, body] for the browser.
+export async function crmEvent(token, b, fetcher = fetch) {
+  const comment = b?.comment ?? '';
+  if (!EVENTS.includes(b?.event) || !Number.isInteger(b.revision) || b.revision < 1 || typeof comment !== 'string' || comment.trim().length > 2000 || b.event === 'changes_requested' && !comment.trim()) return [400, { error: 'bad_request' }];
+  const r = await call(token + '/events', 'application/json', 8000, fetcher, { event: b.event, revision: b.revision, ...(comment.trim() && { comment: comment.trim() }) });
+  if (!r) return [404, { error: 'not_found' }];
+  const j = await r.json();
+  if (r.status === 409 && ['stale_revision', 'already_answered', 'not_published'].includes(j.code)) return [409, { error: j.code }];
+  if (r.status === 409 || j.ok !== true) throw new Error('event ' + r.status);
+  return [200, { ok: true }];
 }
 
 const day = s => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Riga' }).format(new Date(s));
@@ -56,7 +70,7 @@ function view(j) {
   }
   const s = j.seller, revised = j.revised_at || j.updated_at; // updated_at: CRM versions before revised_at
   return {
-    crm: true, no: String(j.number), lang, model, estimate: j.indicative === true || !CONFIRMED.includes(j.status), accepted: j.status === 'accepted', revision: num(j.revision), updated: day(revised),
+    crm: true, no: String(j.number), lang, model, estimate: typeof j.indicative === 'boolean' ? j.indicative : !CONFIRMED.includes(j.status), accepted: j.status === 'accepted', rejected: j.status === 'rejected', revision: num(j.revision), updated: day(revised),
     client: j.customer?.name || '', created: day(j.published_at || revised), validUntil: j.valid_until || null,
     contact: s?.name && s.phone && s.email ? { name: s.name, phone: s.phone, email: s.email } : null,
     hull: c && hullName ? { id: hull?.id, hex, name: hullName } : null, deck: c && deckName ? { id: deck?.id, hex: deck?.hex, name: deckName } : null,

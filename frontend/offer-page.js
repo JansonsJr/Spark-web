@@ -26,4 +26,30 @@ $('ar')?.addEventListener('click',async()=>{
 });
 $('copy').addEventListener('click',async()=>{const b=$('copy'),old=b.dataset.t=b.dataset.t||b.textContent;try{await navigator.clipboard.writeText(location.href);b.textContent=tr('Link copied','Saite nokopēta');setTimeout(()=>{b.textContent=old},2200)}catch{$('pn').textContent=location.href}});
 $('pdf')?.addEventListener('click',()=>print());
+
+// The client's answer (offers from the CRM). Sent through our server to the CRM, always with the revision the client sees.
+const ask=$('ask');if(ask){
+  const box=$('say'),note=$('askn'),btns=[...document.querySelectorAll('[data-answer]')],revision=+ask.dataset.revision,key='spark-offer-draft';let event='';
+  const post=b=>fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,...b})});
+  const pick=v=>{event=v;ask.hidden=!v;btns.forEach(b=>{const on=b.dataset.answer===v;b.setAttribute('aria-expanded',on);if(on)$('askl').textContent=b.textContent});if(v){box.required=v==='changes_requested';box.placeholder=box.required?box.dataset.required:box.dataset.optional;box.focus()}};
+  const keep={get:()=>{try{return JSON.parse(sessionStorage.getItem(key))}catch{return null}},set:v=>{try{v?sessionStorage.setItem(key,JSON.stringify(v)):sessionStorage.removeItem(key)}catch{}}};
+  btns.forEach(b=>b.addEventListener('click',()=>{note.textContent='';pick(b.dataset.answer===event?'':b.dataset.answer)}));
+  $('askx').addEventListener('click',()=>pick(''));
+  const old=keep.get();if(old&&old.path===location.pathname){keep.set(null);pick(old.event);box.value=old.comment;note.textContent=tr('The offer has just been updated. Look at the new version and send your answer again.','Piedāvājums tikko atjaunots. Apskatiet jauno versiju un nosūtiet atbildi vēlreiz.')}
+  ask.addEventListener('submit',async ev=>{ev.preventDefault();const send=ask.querySelector('[type=submit]'),comment=box.value.trim(),label=$('askl').textContent;if(box.required&&!comment){note.textContent=tr('Please write what to change.','Lūdzu, uzrakstiet, ko mainīt.');box.focus();return}send.disabled=true;note.textContent='';
+    let error='unavailable';try{const r=await post({event,comment});error=r.ok?'':(await r.json()).error}catch{}
+    send.disabled=false;
+    if(error==='stale_revision'){keep.set({path:location.pathname,event,comment});location.reload();return}
+    if(error==='already_answered'||error==='not_published'){location.reload();return}
+    if(!error){const no=event==='rejected';pick('');box.value='';if(no)btns.forEach(b=>b.remove());note.textContent=no?tr('Thank you. SPARK has received your answer.','Paldies. SPARK ir saņēmis jūsu atbildi.'):tr('Thank you. SPARK has received your request and will contact you.','Paldies. SPARK ir saņēmis jūsu lūgumu un sazināsies ar jums.');return}
+    // Not delivered: say so and let the client send the same words by e-mail.
+    const a=document.createElement('a');a.href=ask.dataset.mail+'&body='+encodeURIComponent(label+(comment?'\n\n'+comment:''));a.textContent=tr('Send by e-mail','Nosūtīt e-pastā');
+    note.textContent=tr('Your answer was not sent. Try again, or: ','Atbilde netika nosūtīta. Mēģiniet vēlreiz vai: ');note.append(a)});
+}
+// "Viewed": once per version in a tab, only from a visible page in a real browser. The seller's own look, …?preview, does not count.
+const rev=document.querySelector('[data-seen]')?.dataset.seen;if(rev&&!/[?&]preview\b/.test(location.search)){
+  const k='spark-offer-seen:'+location.pathname+':'+rev;let seen=false;try{seen=sessionStorage.getItem(k)}catch{}
+  const go=()=>{if(seen||document.visibilityState!=='visible')return;seen=true;try{sessionStorage.setItem(k,1)}catch{}fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'viewed',revision:+rev})}).catch(()=>{})};
+  go();document.addEventListener('visibilitychange',go);
+}
 })();

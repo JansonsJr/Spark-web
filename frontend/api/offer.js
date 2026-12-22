@@ -1,26 +1,33 @@
 // The page a client opens (rewrite in vercel.json). Anyone with the link can open it, the key is random.
-//   /offers/<40 letters and digits>      offer in the CRM, read on every opening; + /pdf = the CRM's PDF through our server
+//   /offers/<40 letters and digits>      offer in the CRM, read on every opening; + /pdf = the CRM's PDF through our server;
+//                                        POST { event, revision, comment } = viewed or the client's answer -> CRM
 //   /offers/<number>-<32 hex>            offer stored by the website (/admin)
 import { blobStore } from './_lib/blob.js';
 import { ID, today, state, offerPage, gonePage } from './_lib/offer.js';
-import { TOKEN, crmOffer, crmPdf } from './_lib/crm.js';
+import { TOKEN, crmOffer, crmPdf, crmEvent } from './_lib/crm.js';
 
 export default async function handler(req, res, deps = {}) {
   const u = new URL(req.url, 'https://x');
   const raw = String(req.query?.id ?? u.searchParams.get('id') ?? u.pathname.split('/').pop()), id = raw.toLowerCase(), pdf = req.query?.pdf ?? u.searchParams.get('pdf');
   const visitor = { lang: /^lv\b/i.test(req.headers?.['accept-language'] || '') ? 'lv' : 'en' }; // only for pages that do not know the offer's language
+  const fail = e => console.error('CRM offer failed:', e.name, e.message, e.cause?.code || e.cause?.message || ''); // no token or client data in logs
   const send = (code, body, type = 'text/html; charset=utf-8') => {
     for (const [k, v] of Object.entries({ 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow, noarchive', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff',
       'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" })) res.setHeader(k, v);
     return res.status(code).send(body);
   };
+  if (req.method === 'POST' && TOKEN.test(raw)) { // no login or cookie: whoever has the link may answer, as with a paper offer
+    res.setHeader('Cache-Control', 'no-store');
+    let out; try { out = await crmEvent(raw, req.body, deps.fetch); } catch (e) { fail(e); out = [503, { error: 'unavailable' }]; }
+    return res.status(out[0]).json(out[1]);
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, gonePage('none'));
   if (TOKEN.test(raw)) try {
     if (pdf) { const b = await crmPdf(raw, deps.fetch); return b ? send(200, b, 'application/pdf') : send(404, gonePage('none', visitor)); }
     const o = await crmOffer(raw, deps.fetch);
     if (!o) return send(404, gonePage('none', visitor));
     return o.validUntil && today(deps.now) > o.validUntil && !o.accepted && !o.estimate ? send(410, gonePage('expired', o)) : send(200, offerPage(o));
-  } catch (e) { console.error('CRM offer failed:', e.name, e.message, e.cause?.code || e.cause?.message || ''); res.setHeader('Retry-After', '60'); return send(503, gonePage('down', visitor)); } // no token or client data in logs
+  } catch (e) { fail(e); res.setHeader('Retry-After', '60'); return send(503, gonePage('down', visitor)); }
   if (!ID.test(id)) return send(404, gonePage('none'));
   try {
     const o = await (deps.store || blobStore(req)).read(`offers/${id}.json`);
