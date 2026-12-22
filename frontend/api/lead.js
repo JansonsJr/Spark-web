@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { queueOn, queuePut, queueNext, queueDone, queuePublicKey } from './_lib/queue.js';
 // /api/lead: website enquiries -> SPARK-CRM `POST /api/public/v1/leads` (contract: INTEGRATION.md).
 //   GET  -> { on }   is the CRM connected? When not, the forms open the visitor's email app as before.
 //   POST { name, email, phone, interest, message, model, gelcoat, gelcoat_hex, decking, options, option_codes, configuration_url, locale, website } -> 201 { ok, offer_token? }
@@ -35,6 +36,9 @@ export function makeLead(b, host) {
 
 export default async function handler(req, res, deps = {}) {
   const url = crmUrl();
+  const q = new URL(req.url || '/', 'https://x').searchParams;
+  if (q.has('queue_key')) return res.status(200).json(await queuePublicKey()); // for the Worker's PASS_KEY; public by nature
+  if (q.has('flush')) { res.setHeader('Cache-Control', 'no-store'); return res.status(200).json({ sent: url && queueOn() ? await flush(url, deps).catch(e => { console.error('queue flush failed:', e.name, e.message); return 0; }) : 0 }); } // the Worker calls it every 5 minutes; harmless for anyone else
   if (req.method === 'GET') {
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600'); // a new deployment clears it, and a changed CRM_URL needs one anyway
     return res.status(200).json({ on: !!url });
@@ -48,15 +52,33 @@ export default async function handler(req, res, deps = {}) {
   let lead;
   try { lead = makeLead(req.body || {}, host); } catch (e) { return res.status(400).json({ error: 'bad_field', field: e.field }); }
   const body = JSON.stringify(lead);
+  const r = await toCrm(url, body, deps);
+  if (r.ok) return res.status(201).json(r.token ? { ok: true, offer_token: r.token } : { ok: true });
+  if (r.down && queueOn()) try { return res.status(202).json({ ok: true, link: await queuePut(body, deps) }); } catch (e) { console.error('queue failed:', e.name, e.message); }
+  return res.status(502).json({ error: 'crm' }); // the form then offers the same message ready in the visitor's email app
+}
+
+// down = worth trying again later (no answer, 5xx, too many requests); anything else is a refusal.
+async function toCrm(url, body, deps) {
   try {
     const r = await (deps.fetch || fetch)(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', authorization: 'Bearer ' + process.env.CRM_KEY,
       'idempotency-key': createHash('sha256').update(body).digest('hex') }, body, redirect: 'error', signal: AbortSignal.timeout(8000) });
     if (r.status === 201) {
       console.log('CRM lead accepted, limit per minute:', r.headers.get('x-ratelimit-limit')); // 300 = CRM_KEY recognised, 10 = not
       const t = (await r.json().catch(() => null))?.offer_token; // only with a recognised key; the lead is saved either way
-      return res.status(201).json(/^[A-Za-z0-9]{40}$/.test(t || '') ? { ok: true, offer_token: t } : { ok: true });
+      return { ok: true, token: /^[A-Za-z0-9]{40}$/.test(t || '') ? t : null };
     }
     console.error('CRM lead refused:', r.status); // status only, no personal data in logs
-  } catch (e) { console.error('CRM lead failed:', e.name); }
-  return res.status(502).json({ error: 'crm' });
+    return { down: r.status >= 500 || r.status === 429 };
+  } catch (e) { console.error('CRM lead failed:', e.name); return { down: true }; }
+}
+
+async function flush(url, deps) {
+  let sent = 0;
+  for (const { id, body } of await queueNext(deps)) {
+    const r = await toCrm(url, body, deps);
+    if (r.ok) { await queueDone(id, r.token, deps); sent++; }
+    else if (r.down) break;
+  }
+  return sent;
 }

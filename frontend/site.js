@@ -127,13 +127,14 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 /* Enquiry forms: when /api/lead is connected to the CRM they send there (window.sparkLead); otherwise each form keeps opening the email app. */
 (()=>{const forms=document.querySelectorAll('#lpForm,#abForm');if(!forms.length&&!window.SPARK)return;
 const w=(en,lv)=>document.documentElement.lang==='lv'?lv:en;
-const send=async(f,st,lead,mail)=>{const b=f.querySelector('[type=submit]');if(b.disabled)return;const label=b.innerHTML;b.disabled=true;b.textContent=w('Sending…','Sūta…');let ok=false,offer;
- try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...lead,website:f.elements.website.value,locale:w('en','lv')})});ok=r.status===201;if(ok)offer=(await r.json()).offer_token}catch{}
+const send=async(f,st,lead,mail)=>{const b=f.querySelector('[type=submit]');if(b.disabled)return;const label=b.innerHTML;b.disabled=true;b.textContent=w('Sending…','Sūta…');let ok=false,offer,later=false;
+ try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...lead,website:f.elements.website.value,locale:w('en','lv')})});ok=r.status===201||r.status===202;if(ok){const x=await r.json();later=!!x.link;offer=x.offer_token||x.link}}catch{}
  b.disabled=false;b.innerHTML=label;const el=(tag,text,o)=>Object.assign(document.createElement(tag),{textContent:text},o);
  // Sent: the confirmation takes the place of the fields (.is-sent in ds.css), because on a phone the line under the button is out of view.
  if(ok){const d=f.closest('dialog');if(!d)f.style.minHeight=f.offsetHeight+'px';f.reset();f.classList.add('is-sent');st.classList.add('sent');
   st.replaceChildren(el('strong',w('Enquiry sent.','Pieprasījums nosūtīts.')),el('span',w('Thank you. We have received your enquiry.','Paldies! Esam saņēmuši jūsu pieprasījumu.')));
-  if(offer)st.append(el('a',w('View your indicative offer','Skatīt indikatīvo piedāvājumu'),{href:'/offers/'+offer,className:b.className}));
+  if(later)st.append(el('span',w('Your offer is being prepared. It will open at your personal link, so please save it.','Piedāvājums tiek gatavots. Tas atvērsies jūsu personīgajā saitē, tāpēc saglabājiet to.')));
+  if(offer)st.append(el('a',later?w('Open my link','Atvērt manu saiti'):w('View your indicative offer','Skatīt indikatīvo piedāvājumu'),{href:'/offers/'+offer,className:b.className}));
   if(d){st.append(el('button',w('Close','Aizvērt'),{type:'button',className:'btn secondary',onclick:()=>d.close()}));d.scrollTop=0;d.addEventListener('close',()=>{f.classList.remove('is-sent');st.classList.remove('sent');st.replaceChildren()},{once:true})}
   else f.scrollIntoView({block:'center'});return true}
  // Not sent: the same message, ready in the visitor's email app. A link, because a browser may block opening the app this long after the click.
