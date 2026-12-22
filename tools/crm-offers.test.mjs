@@ -63,9 +63,11 @@ test('a configuration that nobody confirmed is "Your configuration" with an indi
   const sure = (await open(json(offer({ locale: 'en' })))).body;
   assert.ok(!sure.includes('Indicative') && sure.includes('Personal offer'));
 });
-test('there is no accept button and nothing is written to the CRM', async () => {
+test('opening writes nothing to the CRM, and the page never says accept: ordering is a non-binding wish', async () => {
   const r = await open(json(offer({ locale: 'en' })));
-  assert.ok(!/accept/i.test(r.body)); assert.equal(r.calls.length, 1); assert.equal(r.calls[0][1].method ?? 'GET', 'GET');
+  const seen = b => b.replace(/<[^>]*>/g, ' ');
+  for (const status of ['online', 'accepted']) for (const locale of ['en', 'lv']) assert.ok(!/accept|pieņem|pieņēm/i.test(seen((await open(json(offer({ status, locale })))).body)), status + locale);
+  assert.ok(seen(r.body).includes('I want to order') && seen(r.body).includes('not binding')); assert.equal(r.calls.length, 1); assert.equal(r.calls[0][1].method ?? 'GET', 'GET');
 });
 test('a colour without a ready picture says so instead of showing a wrong boat silently', async () => {
   const c = { ...offer().configuration, gelcoat: null };
@@ -127,10 +129,11 @@ test('the client\'s answer goes to the CRM with revision and comment, the key st
   assert.equal(r.code, 200); assert.deepEqual(r.body, { ok: true });
   assert.equal(url, `https://crm.example/api/integration/v1/offers/${TOKEN}/events`); assert.equal(init.method, 'POST'); assert.equal(init.headers.authorization, 'Bearer ' + KEY);
   assert.deepEqual(JSON.parse(init.body), { event: 'rejected', revision: 2, comment: 'Par dārgu' });
+  assert.deepEqual(JSON.parse((await say({ event: 'accepted', revision: 2 })).calls[0][1].body), { event: 'accepted', revision: 2 });
   assert.deepEqual(JSON.parse((await say({ event: 'viewed', revision: 2 })).calls[0][1].body), { event: 'viewed', revision: 2 });
 });
-test('accepting is not possible until its meaning is decided, and bad input never reaches the CRM', async () => {
-  for (const b of [{ event: 'accepted', revision: 2 }, { event: 'toString', revision: 2 }, { event: 'rejected' }, { event: 'changes_requested', revision: 2 }, { event: 'changes_requested', revision: 2, comment: ' ' }, { event: 'rejected', revision: '2' }, { event: 'rejected', revision: 0 }, { event: 'rejected', revision: 2, comment: 'x'.repeat(2001) }, { event: 'rejected', revision: 2, comment: {} }, null, 'x'])
+test('bad input never reaches the CRM', async () => {
+  for (const b of [{ event: 'accepted' }, { event: 'toString', revision: 2 }, { event: 'rejected' }, { event: 'changes_requested', revision: 2 }, { event: 'changes_requested', revision: 2, comment: ' ' }, { event: 'rejected', revision: '2' }, { event: 'rejected', revision: 0 }, { event: 'rejected', revision: 2, comment: 'x'.repeat(2001) }, { event: 'rejected', revision: 2, comment: {} }, null, 'x'])
     { const r = await say(b); assert.equal(r.code, 400, JSON.stringify(b)); assert.equal(r.calls.length, 0); }
   assert.equal((await open(json({}), { method: 'POST', id: 'x', body: { event: 'viewed', revision: 1 } })).calls.length, 0);
 });
@@ -140,11 +143,11 @@ test('an answer the CRM refuses is never reported as sent', async () => {
   for (const f of [json({}, 422), json({}, 500), json({ code: 'x' }, 409), json({ hi: 1 }), () => { throw new TypeError('x'); }]) { const r = await say({ event: 'changes_requested', revision: 1, comment: 'x' }, f); assert.equal(r.code, 503); assert.deepEqual(r.body, { error: 'unavailable' }); }
 });
 test('answer buttons are there only while the offer can be answered', async () => {
-  const has = b => ['changes_requested', 'rejected'].map(x => b.includes(`data-answer="${x}"`)), page = async x => (await open(json(offer(x)))).body;
-  assert.deepEqual(has(await page({})), [true, true]); assert.deepEqual(has(await page({ status: 'changes_requested', indicative: false })), [true, true]);
-  assert.deepEqual(has(await page({ status: 'requested', indicative: true })), [true, false]); // an unchecked offer cannot be declined, but the client can say what to change
-  const no = await page({ status: 'rejected' }); assert.deepEqual(has(no), [false, false]); assert.ok(no.includes('Jūs šo piedāvājumu noraidījāt'));
-  assert.deepEqual(has(await page({ status: 'accepted' })), [false, false]);
+  const has = b => ['accepted', 'changes_requested', 'rejected'].map(x => b.includes(`data-answer="${x}"`)), page = async x => (await open(json(offer(x)))).body;
+  assert.deepEqual(has(await page({})), [true, true, true]); assert.deepEqual(has(await page({ status: 'changes_requested', indicative: false })), [true, true, true]);
+  assert.deepEqual(has(await page({ status: 'requested', indicative: true })), [false, true, false]); // an unchecked offer cannot be ordered or declined, but the client can say what to change
+  const no = await page({ status: 'rejected' }); assert.deepEqual(has(no), [false, false, false]); assert.ok(no.includes('Jūs šo piedāvājumu noraidījāt'));
+  assert.deepEqual(has(await page({ status: 'accepted' })), [false, false, false]);
   assert.ok((await page({})).includes('data-revision="2"'));
 });
 test('the CRM decides what is indicative, also for a status the site does not know', async () => {

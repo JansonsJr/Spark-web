@@ -47,5 +47,5 @@ Sent: `name`, `email`, `phone`, `interest`, `message`, `model`, `gelcoat` and `d
 - "Save as PDF" prints the page itself (brandbook A4). `/offers/<token>/pdf` passes the CRM's own PDF through our server; it is not linked yet.
 - **Client's answers.** The page POSTs `{event, revision, comment}` to its own address, the server passes it to `POST .../offers/{token}/events` (scope `offers:event`). `viewed`: once per version in a tab, from a visible page in a real browser; not for `/offers/<token>?preview`, so the seller's own look does not count if the CRM links there. `changes_requested` ("Vēlos izmaiņas", comment required, also on a requested offer) and `rejected` ("Nē, paldies", comment optional, confirmed offers only).
 - `409 stale_revision` reloads the page and keeps the client's text. Anything not delivered is shown as not sent, with the same words ready to e-mail.
-- No Accept button: its legal meaning is not decided. To add it: `accepted` in `EVENTS` (`crm.js`), a button in `offer.js`.
+- `accepted` = the button "Vēlos pasūtīt" / "I want to order" (comment optional, confirmed offers only). Decided by Jansons 2026-12-22: a non-binding wish, only the contract binds. The page says so and never uses the word "accept".
 - Tests: `node tools/crm-offers.test.mjs`.

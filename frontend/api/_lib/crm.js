@@ -4,8 +4,8 @@ import { catalogue, facts } from './offer.js';
 
 export const TOKEN = /^[A-Za-z0-9]{40}$/; // case-sensitive
 const CONFIRMED = ['online', 'updated', 'changes_requested', 'accepted', 'rejected']; // only for a CRM that does not send `indicative`
-// What the page may tell the CRM. "accepted" joins when Jansons decides what it means legally (then also a button in offer.js).
-const EVENTS = ['viewed', 'changes_requested', 'rejected'];
+// What the page may tell the CRM. "accepted" = "I want to order", a non-binding wish (Jansons 2026-12-22): only the contract binds.
+const EVENTS = ['viewed', 'accepted', 'changes_requested', 'rejected'];
 
 // -> Response of the CRM; null = the CRM says there is no such offer. Everything else throws: the page then says "temporarily unavailable".
 async function call(path, accept, ms, fetcher, body) {
