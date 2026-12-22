@@ -46,6 +46,8 @@ export function readLink(link, d = catalogue()) {
 const text = (v, field, max, need = true) => { const s = String(v ?? '').trim(); if ((need && !s) || s.length > max || /[\r\n]/.test(s)) throw bad(field); return s; };
 const picture = (v, field) => { if (typeof v !== 'string' || v.length > 1.5e6 || !/^data:image\/(webp|png);base64,[A-Za-z0-9+/=]+$/.test(v)) throw bad(field); return v; };
 
+const LV_VALUE = { 'Carbon fibre / glass fibre': 'Oglekļa šķiedra / stikla šķiedra', 'ZeroJet electric jet': 'ZeroJet elektriskā strūklas piedziņa' }; // same as specVal() in explore.html
+
 export function makeOffer(b, user, now = Date.now()) {
   const d = catalogue(), lang = b.lang === 'lv' ? 'lv' : 'en', c = readLink(b.link, d);
   const no = text(b.no, 'no', 24); if (!/^[A-Za-z0-9-]+$/.test(no)) throw bad('no');
@@ -63,7 +65,7 @@ export function makeOffer(b, user, now = Date.now()) {
     hull: { name: c.hull[lang], hex: c.hull.hex, id: c.hull.id }, deck: { name: c.deck[lang], hex: c.deck.hex, id: c.deck.id },
     wheels: c.ids.includes('railblazaBeachWheel'), bags: c.ids.includes('meshBagsSet'),
     base: d.base, items: chosen.map(o => ({ name: o[lang], price: o.price, from: !!o.from })), total: chosen.reduce((s, o) => s + (o.price || 0), d.base),
-    specs: d.specs.map(([en, lv, rows]) => ({ name: lang === 'lv' ? lv : en, rows: rows.map(r => [lang === 'lv' ? r[1] : r[0], r[2]]) })),
+    specs: d.specs.map(([en, lv, rows]) => ({ name: lang === 'lv' ? lv : en, rows: rows.map(r => [lang === 'lv' ? r[1] : r[0], (lang === 'lv' && LV_VALUE[r[2]] || r[2]).replace('≤', lang === 'lv' ? 'līdz' : 'up to')]) })),
     standard: d.standard.map(s => lang === 'lv' ? s[1] : s[0]), edit: (lang === 'lv' ? '/lv' : '') + '/explore#configurator?' + String(edit).replace(/%2C/g, ','),
     pics: c.customHull ? { main: picture(b.pics?.main, 'pics'), side: picture(b.pics?.side, 'pics') } : null // no ready render: made from the 3D model in /admin
   };
@@ -82,7 +84,7 @@ const T = {
 const COMPANY = ['SPARK Technologies LTD', 'Traleru street 30, Rīga, LV-1030, Latvia'];
 export const money = (n, lang) => lang === 'lv' ? String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0€' : '€' + n.toLocaleString('en-US');
 const dmy = s => s.split('-').reverse().join('.');
-const V = '1'; // raise when offer-page.css or offer-page.js changes
+const V = '2'; // raise when offer-page.css or offer-page.js changes
 
 const shell = (lang, title, body) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer"><title>${esc(title)}</title><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/offer-page.css?v=${V}"><link rel="icon" href="/icons/icon-192.png"></head><body>${body}</body></html>`;
 const top = tag => `<div class="top"><img src="/media/spark-logo.png" alt="SPARK" width="444" height="105"><span class="eyebrow">${tag}</span></div>`;
