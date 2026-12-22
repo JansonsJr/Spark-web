@@ -104,3 +104,5 @@ b,strong,th,h1,h2,h3,h4,h5,h6,summary,legend,dt{font-weight:500}
 .buybar .bb-go:not(.bb-stock):hover,.buybar .bb-go:not(.bb-stock):focus-visible{color:#fff}
 .buybar .bb-mail,.buybar .bb-go{box-sizing:border-box;height:var(--btn-h-sm);min-height:0}
 .buybar .bb-mail{width:var(--btn-h-sm)}
+@media(max-width:700px){.buybar div{min-width:0}.buybar b.rq{white-space:normal;font-size:14px}}
+@media(max-width:380px){.buybar .bb-go{padding:0 10px}.buybar .bb-go:after{display:none}}
