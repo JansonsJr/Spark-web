@@ -98,7 +98,7 @@ export function gonePage(why, o) {
 export function offerPage(o) {
   const t = T[o.lang], e = esc, m = n => money(n, o.lang), vd = o.deck.id;
   const pic = v => `/media/boats/st330-${o.hull.id}-${vd}-${v}.webp?v=9`;
-  const main = e(o.pics ? o.pics.main : pic('config')), side = e(o.pics ? o.pics.side : pic('side'));
+  const main = e(o.pics ? o.pics.main : pic('config')), side = e(o.pics ? o.pics.side : pic('cover'));
   const layers = o.pics ? '' : [['net', o.bags], ['wheels', o.wheels]].filter(x => x[1]).map(([n]) => `<img src="/media/boats/st330-${n}-config.webp?v=9" alt="">`).join('');
   const boat = `<div class="pic"><img src="${main}" alt="SPARK ST330">${layers}</div>`;
   const rows = [[t.base, m(o.base)], ...o.items.map(i => [i.name, i.price ? (i.from ? t.from + ' ' : '') + m(i.price) : t.incl]), [t.delivery, o.delivery || t.tba]];

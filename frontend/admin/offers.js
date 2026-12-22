@@ -25,8 +25,9 @@ async function pics(link){
   mv.setAttribute('shadow-intensity','0');mv.style.cssText='position:fixed;left:0;top:0;width:1200px;height:939px;opacity:0;pointer-events:none;z-index:-1';document.body.append(mv);
   try{
     await Promise.race([ready,new Promise((_,no)=>setTimeout(no,60000))]);
-    const shot=async orbit=>{mv.cameraOrbit=orbit;mv.jumpCameraToGoal();await new Promise(r=>setTimeout(r,300));return trim(mv.toDataURL('image/png'))};
-    return {main:await shot('215deg 55deg auto'),side:await shot('90deg 84deg auto')};
+    customElements.get('model-viewer').minimumRenderScale=1;
+    const k=devicePixelRatio||1,shot=async(orbit,w,h)=>{mv.style.width=w/k+'px';mv.style.height=h/k+'px';await new Promise(r=>setTimeout(r,300));mv.cameraOrbit=orbit;mv.jumpCameraToGoal();await new Promise(r=>setTimeout(r,300));return trim(mv.toDataURL('image/png'))};
+    return {main:await shot('215deg 55deg auto',1800,1400),side:await shot('90deg 84deg 70%',2800,1500)};
   }catch{throw new Error(FIELD.pics)}finally{mv.remove()}
 }
 async function trim(src){
@@ -35,7 +36,7 @@ async function trim(src){
   const a=x.getImageData(0,0,W,H).data;let l=W,r=0,t=H,b=0;
   for(let y=0;y<H;y+=2)for(let i=0;i<W;i+=2)if(a[(y*W+i)*4+3]>8){l=Math.min(l,i);r=Math.max(r,i);t=Math.min(t,y);b=Math.max(b,y)}
   if(r<=l)throw 0;
-  const k=Math.min(1,1200/(r-l)),o=document.createElement('canvas');o.width=Math.round((r-l)*k);o.height=Math.round((b-t)*k);o.getContext('2d').drawImage(c,l,t,r-l,b-t,0,0,o.width,o.height);
+  const k=Math.min(1,2400/(r-l)),o=document.createElement('canvas');o.width=Math.round((r-l)*k);o.height=Math.round((b-t)*k);o.getContext('2d').drawImage(c,l,t,r-l,b-t,0,0,o.width,o.height);
   return o.toDataURL('image/webp',.88);
 }
 const field=(id,label,attrs='',type='text')=>`<div class="field"><label for="of-${id}">${label}</label><input type="${type}" id="of-${id}" name="${id}" ${attrs}></div>`;

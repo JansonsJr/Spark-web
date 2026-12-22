@@ -33,7 +33,7 @@ const made = await call('POST', base, 's@sparkboats.eu'); ok(made.code === 200 &
 const id = made.body.id, r = await open(id);
 ok(r.code === 200 && r.body.includes('€35,430'), 'total 33800+790+550+290');
 ok(r.body.includes('A &lt;b&gt;&amp;&quot;Co&quot;') && !r.body.includes('A <b>'), 'client name escaped');
-ok(r.body.includes('st330-daugava-blue-dark-grey-side.webp') && r.body.includes('st330-net-config') && r.body.includes('st330-wheels-config'), 'pictures follow the build');
+ok(r.body.includes('st330-daugava-blue-dark-grey-cover.webp') && r.body.includes('st330-net-config') && r.body.includes('st330-wheels-config'), 'pictures follow the build');
 ok(r.h['x-robots-tag'].includes('noindex') && r.h['cache-control'] === 'no-store' && r.h['referrer-policy'] === 'no-referrer', 'headers');
 ok(r.body.includes('config=softNonskidStandard,meshBagsSet,railblazaBeachWheel') && r.body.includes('deck=dark-grey'), 'edit link keeps the build');
 
