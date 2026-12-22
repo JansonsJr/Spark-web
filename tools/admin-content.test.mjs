@@ -111,4 +111,13 @@ ok(r.code === 200 && mc.files[nn] && !mc.files['index.html'].includes(pic) && mc
   const pub = (await import(new URL('api/publish.js', F))).default;
   let r = mkres(); await pub(await req('POST', { url: '/api/publish', email: 'sales@sparkboats.eu' }), r, { gh }); ok(r.code === 403, 'viewer cannot publish');
 }
+// 7. draft preview
+{
+  const pv = (await import(new URL('api/preview.js', F))).default; const gh = fakeGh();
+  let r = mkres(); r.send = b => (r.body = b, r);
+  await pv(await req('GET', { url: '/api/preview?page=lv/index.html' }), r, { gh });
+  ok(r.code === 200 && r.body.includes('<base href="/">') && r.h['x-robots-tag'] === 'noindex, nofollow' && r.h['x-frame-options'] === 'SAMEORIGIN', 'preview: draft page, noindex, frame only by /admin');
+  r = mkres(); await pv(await req('GET', { url: '/api/preview?page=../vercel.json' }), r, { gh }); ok(r.code === 400, 'preview: only site pages');
+  r = mkres(); await pv(await req('GET', { url: '/api/preview?page=index.html', email: null }), r, { gh }); ok(r.code === 401, 'preview: needs session');
+}
 console.log('passed', n);

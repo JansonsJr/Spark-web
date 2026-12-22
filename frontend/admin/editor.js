@@ -33,14 +33,19 @@ function lapas(el){
   <label class="sw-l"><span class="switch"><input type="checkbox" id="lpLv" ${LP.onlyLv?'checked':''}><span></span></span>Tikai bez LV tulkojuma</label></div>
   <div class="bar"><span class="note" id="lpCount"></span><button class="btn sm" type="button" id="lpUndo" disabled>Atcelt</button><button class="btn primary" type="button" id="lpSave" disabled>Saglabāt melnrakstā</button></div></div>
   <p class="note" id="lpMsg" role="status" style="margin:10px 0 0">${LP.page==='shared'?'Izvēlne, augšējā josla un kājene ir visās lapās: šeit labotais mainās visur. ':''}Saglabātais nonāk melnrakstā. Vietnē tas parādās tikai pēc publicēšanas. LV lapas ģenerējas pašas.</p></div>
-  <div id="lpList"><p class="note">Ielādē…</p></div>`;
+  <div class="lp-wrap"><div id="lpList"><p class="note">Ielādē…</p></div>
+  <aside class="pv card" aria-label="Priekšskatījums"><div class="tools"><div class="tabs sm" role="group" aria-label="Valoda">${['en','lv'].map(l=>`<button type="button" data-pl="${l}" aria-pressed="${PV.lang===l}">${l.toUpperCase()}</button>`).join('')}</div>
+   <div class="tabs sm" role="group" aria-label="Ekrāns">${[['d','Dators'],['m','Telefons']].map(([k,t])=>`<button type="button" data-pd="${k}" aria-pressed="${PV.dev===k}">${t}</button>`).join('')}</div></div>
+   <p class="note" id="pvNote" style="margin:6px 0">Ielādē…</p><div class="pv-box" id="pvBox"><iframe id="pvFrame" title="Lapas priekšskatījums" tabindex="-1"></iframe></div></aside></div>`;
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(LP.edits.size&&!confirm('Nesaglabātās izmaiņas pazudīs. Turpināt?'))return;LP.page=b.dataset.p;LP.data=null;LP.edits.clear();lapas(el)});
   el.querySelector('#lpQ').oninput=e=>{LP.q=e.target.value;list(el)};
   el.querySelector('#lpLv').onchange=e=>{LP.onlyLv=e.target.checked;list(el)};
   el.querySelector('#lpUndo').onclick=()=>{LP.edits.clear();list(el)};
   el.querySelector('#lpSave').onclick=()=>save(el);
-  if(LP.data&&LP.data.page===LP.page)return list(el);
-  api('/api/content?page='+LP.page).then(d=>{LP.data=d;list(el)}).catch(e=>{el.querySelector('#lpList').innerHTML=`<div class="card"><span class="tag bad">kļūda</span> ${esc(msg(e))}</div>`});
+  el.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{PV.lang=b.dataset.pl;el.querySelectorAll('[data-pl]').forEach(x=>x.setAttribute('aria-pressed',x===b));loadPreview(el)});
+  el.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{PV.dev=b.dataset.pd;el.querySelectorAll('[data-pd]').forEach(x=>x.setAttribute('aria-pressed',x===b));fit(el)});
+  if(LP.data&&LP.data.page===LP.page){list(el);return loadPreview(el)}
+  api('/api/content?page='+LP.page).then(d=>{LP.data=d;list(el);loadPreview(el)}).catch(e=>{el.querySelector('#lpList').innerHTML=`<div class="card"><span class="tag bad">kļūda</span> ${esc(msg(e))}</div>`});
 }
 function list(el){
   const box=el.querySelector('#lpList');if(!LP.data){return}
@@ -51,7 +56,8 @@ function list(el){
     return `<div class="tx${LP.edits.has(i.n)?' ch':''}" data-n="${i.n}"><span class="note">${esc(KIND[i.tag]||'Teksts')}</span><input type="text" data-k="en" value="${esc(e.en)}" aria-label="EN teksts"><input type="text" data-k="lv" value="${esc(e.lv)}" aria-label="LV teksts"></div>`}).join('')}</div>`).join(''):'<div class="card"><p class="note" style="margin:0">Nekas neatbilst.</p></div>';
   box.querySelectorAll('.tx input').forEach(inp=>inp.oninput=()=>{const row=inp.closest('.tx'),n=+row.dataset.n,it=LP.data.items.find(x=>x.n===n);
     const en=row.querySelector('[data-k=en]').value,lv=row.querySelector('[data-k=lv]').value;
-    if(en===it.en&&lv===it.lv)LP.edits.delete(n);else LP.edits.set(n,{en,lv});row.classList.toggle('ch',LP.edits.has(n));count(el)});
+    if(en===it.en&&lv===it.lv)LP.edits.delete(n);else LP.edits.set(n,{en,lv});row.classList.toggle('ch',LP.edits.has(n));count(el);paint(n,en,lv)});
+  box.querySelectorAll('.tx input').forEach(inp=>inp.onfocus=()=>mark(+inp.closest('.tx').dataset.n));
   count(el);
 }
 function count(el){const k=LP.edits.size;el.querySelector('#lpCount').textContent=k?`${k} ${k===1?'izmaiņa':'izmaiņas'}`:'';el.querySelector('#lpSave').disabled=!k;el.querySelector('#lpUndo').disabled=!k;window.SPARK_ADMIN?.dirty(k>0)}
@@ -60,9 +66,45 @@ async function save(el){
   const edits=[...LP.edits].map(([n,v])=>{const it=LP.data.items.find(x=>x.n===n);return{n,old:{en:it.en,lv:it.lv},en:v.en,lv:v.lv}});
   if(edits.some(e=>!e.en.trim()||!e.lv.trim())){m.textContent=ERR.bad_text;return}
   b.disabled=true;m.textContent='Saglabā…';
-  try{await api('/api/content',{head:LP.data.head,page:LP.page,edits});LP.edits.clear();LP.data=await api('/api/content?page='+LP.page);list(el);m.innerHTML='<span class="tag ok">saglabāts</span> Izmaiņas ir melnrakstā.';window.SPARK_ADMIN?.saved()}
+  try{await api('/api/content',{head:LP.data.head,page:LP.page,edits});LP.edits.clear();LP.data=await api('/api/content?page='+LP.page);list(el);loadPreview(el);m.innerHTML='<span class="tag ok">saglabāts</span> Izmaiņas ir melnrakstā.';window.SPARK_ADMIN?.saved()}
   catch(e){m.innerHTML=`<span class="tag bad">nav saglabāts</span> ${esc(msg(e))}`;b.disabled=false}
 }
+
+// ---------- Priekšskatījums ----------
+// The real page in a frame inside /admin. Typing changes it at once; nothing is saved or published by that.
+// Source: the saved draft (/api/preview, needs the GitHub key) or, without it, the live page.
+let PV={lang:'en',dev:'d',els:new Map(),src:''};
+const pageFile=()=>LP.page==='shared'?'index.html':LP.page;
+async function loadPreview(el){
+  const f=(PV.lang==='lv'?'lv/':'')+pageFile(),fr=el.querySelector('#pvFrame'),note=el.querySelector('#pvNote');if(!fr)return;
+  let src='/api/preview?page='+encodeURIComponent(f),draft=true;
+  try{const r=await fetch(src,{method:'GET',credentials:'same-origin'});if(!r.ok)throw 0}catch{draft=false;src='/'+f.replace(/index\.html$/,'').replace(/\.html$/,'')}
+  PV.src=src;note.textContent=draft?'Melnraksts ar jūsu nesaglabātajām izmaiņām. Vietne nemainās.':'Vietnes lapa ar jūsu nesaglabātajām izmaiņām. Vietne nemainās.';
+  fr.onload=()=>wire(el);fr.src=src;fit(el);
+}
+function fit(el){const box=el.querySelector('#pvBox'),fr=el.querySelector('#pvFrame');if(!box||!fr)return;
+  const W=PV.dev==='m'?390:1440,H=PV.dev==='m'?844:900,k=Math.min(1,box.clientWidth/W);
+  fr.style.width=W+'px';fr.style.height=H+'px';fr.style.transform=`scale(${k})`;box.style.height=Math.round(H*k)+'px'}
+function wire(el){
+  const fr=el.querySelector('#pvFrame');let d;try{d=fr.contentDocument}catch{return}if(!d||!LP.data)return;
+  const st=d.createElement('style');st.textContent='[data-en][data-lv]{cursor:pointer}[data-en][data-lv]:hover{outline:2px dashed #1770FF;outline-offset:2px}.spark-pv-on{outline:2px solid #1770FF!important;outline-offset:2px}';d.head.appendChild(st);
+  // item n -> element: same original EN+LV pair, same position among equal pairs
+  PV.els=new Map();const pool=new Map();
+  d.querySelectorAll('[data-en][data-lv]').forEach(x=>{const k=x.dataset.en+'\u0000'+x.dataset.lv;if(!pool.has(k))pool.set(k,[]);pool.get(k).push(x)});
+  const used=new Map();
+  for(const it of LP.data.items){const k=it.en+'\u0000'+it.lv,i=used.get(k)||0;used.set(k,i+1);const x=pool.get(k)?.[i];if(x)PV.els.set(it.n,x)}
+  for(const [n,v] of LP.edits)paint(n,v.en,v.lv);
+  // click on a text in the page -> its field in the list
+  d.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const x=e.target.closest&&e.target.closest('[data-en][data-lv]');if(!x)return;
+    const n=[...PV.els].find(([,y])=>y===x)?.[0];if(n===undefined)return;
+    let row=el.querySelector(`.tx[data-n="${n}"]`);
+    if(!row){LP.q='';LP.onlyLv=false;el.querySelector('#lpQ').value='';el.querySelector('#lpLv').checked=false;list(el);row=el.querySelector(`.tx[data-n="${n}"]`)}
+    if(row){row.scrollIntoView({block:'center',behavior:'smooth'});row.querySelector(`[data-k=${PV.lang}]`).focus({preventScroll:true})}},true);
+  d.addEventListener('submit',e=>e.preventDefault(),true);
+}
+function paint(n,en,lv){const x=PV.els.get(n);if(!x)return;x.dataset.en=en;x.dataset.lv=lv;x.textContent=PV.lang==='lv'?lv:en}
+function mark(n){for(const x of PV.els.values())x.classList.remove('spark-pv-on');const x=PV.els.get(n);if(x){x.classList.add('spark-pv-on');const w=x.ownerDocument.defaultView,r=x.getBoundingClientRect();w.scrollTo({top:Math.max(0,r.top+w.scrollY-w.innerHeight/3)})}}
+addEventListener('resize',()=>{const m=document.querySelector('#main');if(m&&m.querySelector('#pvBox'))fit(m)});
 
 // ---------- Mediji ----------
 let MD={data:null,all:false,q:''};

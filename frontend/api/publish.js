@@ -1,5 +1,6 @@
 // /api/publish: unpublished changes and the Publish button of /admin.
 //   GET  -> { ahead, files, preview }   what the draft branch has that the live branch (main) does not
+//                                     (preview: optional CMS_PREVIEW_URL; /admin falls back to /api/preview)
 //   POST -> merges the draft into the live branch. Vercel deploys that branch to production (Git integration).
 // Only administrators may publish.
 import { guard, ghError } from './_lib/guard.js';

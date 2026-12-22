@@ -65,7 +65,7 @@ async function status(){
     pend=j;const n=j.files.length;
     info.textContent=n?`Nepublicēti faili: ${n}`:'Nav nepublicētu izmaiņu';
     pub.disabled=!n||!j.canPublish;pub.title=j.canPublish?'':'Publicēt var tikai administrators';
-    prev.hidden=!(n&&j.preview);if(j.preview)prev.href=j.preview;
+    prev.hidden=!n;prev.href=j.preview||'/api/preview?page=index.html';prev.title='Saglabātais melnraksts (vietne nemainās)';
   }catch{info.textContent='Melnraksta statuss nav pieejams'}
 }
 $('#pubBtn').addEventListener('click',async()=>{

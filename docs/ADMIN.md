@@ -89,11 +89,12 @@ Līgums starp abām pusēm ir `INTEGRATION.md` (šeit) un `docs/SHOWROOM-INTEGRA
 ## Satura un attēlu labošana (uzbūvēta)
 - **Lapas**: visi teksti ar `data-en` + `data-lv` lapās index, st-series, about, pa sadaļām. Izvēlne, augšējā josla un kājene ir cilnē "Izvēlne un kājene": labo vienreiz, mainās visās lapās. Lapu virsraksti (title) ir SEO sadaļā. Konfiguratora teksti ir lapas skriptā, tos ies CRM kataloga kārtā.
 - **Mediji**: attēlu aizstāšana. Pārlūks jauno attēlu apgriež katram esošajam izmēram (dators, telefons) un formātam, serveris to saglabā ar jaunu nosaukumu `media/<vecais>-r<laiks>.<ext>` un nomaina atsauces avota lapās. Vecais fails paliek. Līdz 3 MB vienā saglabāšanā (Vercel limits 4,5 MB). Video un PDF: vēlāk (vajag lielu failu glabātuvi).
+- **Priekšskatījums uzreiz** (Jansons 2026-12-22): Lapas sadaļā blakus sarakstam ir īstā lapa rāmī (EN/LV, dators/telefons). Rakstot teksts tajā mainās uzreiz, klikšķis uz teksta lapā atver tā lauku. Avots: saglabātais melnraksts (`api/preview.js`, tikai ienākušiem, noindex, rāmī tikai /admin) vai bez GitHub atslēgas pati vietnes lapa. Vietne un SEO nemainās līdz "Publicēt".
 - **Saglabāšana**: `api/content.js`, `api/media.js` raksta vienu commit melnraksta zarā (`CMS_BRANCH`, noklusēti `cms-draft`, izveido no `CMS_BASE`, noklusēti `main`) caur GitHub API. Katrā saglabāšanā LV lapas, st270.html un sitemap ģenerējas no jauna (`api/_lib/build-pages.js`, tas pats kods kā `tools/build_pages.mjs`). Ja kāds saglabāja pa vidu, atbilde ir 409, un /admin lūdz ielādēt no jauna.
 - **Vercel env**: `GITHUB_TOKEN` (fine-grained, tikai repo Spark-web, Contents: Read and write), pēc vajadzības `CMS_BRANCH`, `CMS_BASE`, `GITHUB_REPO`.
 - **Drošība**: lasīt var ikviens ienācis lietotājs, saglabāt tikai admin un editor. POST pieņem tikai no tās pašas vietnes ar galveni `X-Spark-Admin: 1`.
 - **Publicēšana** (Jansons 2026-12-21: `main` ir vienīgais produkcijas avots): poga "Publicēt" (tikai admin) sapludina `cms-draft` zarā `main` (`api/publish.js`), Vercel Git integrācija no `main` izveido produkciju. Pēc publicēšanas melnraksts nākamajā saglabāšanā sāk no jauna no `main`. Citi darbi pirms publicēšanas arī jāsapludina `main`. Priekšskatījuma saite: env `CMS_PREVIEW_URL` (cms-draft zara Vercel adrese).
-- Testi: `node tools/admin-content.test.mjs` (43 pārbaudes, GitHub aizstāts ar lokāliem failiem).
+- Testi: `node tools/admin-content.test.mjs` (46 pārbaudes, GitHub aizstāts ar lokāliem failiem).
 
 ## Faili
 
