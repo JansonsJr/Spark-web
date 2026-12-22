@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 // /api/lead: website enquiries -> SPARK-CRM `POST /api/public/v1/leads` (contract: INTEGRATION.md).
 //   GET  -> { on }   is the CRM connected? When not, the forms open the visitor's email app as before.
-//   POST { name, email, phone, interest, message, model, gelcoat, gelcoat_hex, decking, options, option_codes, configuration_url, locale, website } -> 201 { ok }
+//   POST { name, email, phone, interest, message, model, gelcoat, gelcoat_hex, decking, options, option_codes, configuration_url, locale, website } -> 201 { ok, offer_token? }
 // Env CRM_URL = the CRM tenant's https address, e.g. https://crm.example.com; CRM_KEY = its API key (scope leads:write). Either one missing = off.
 const LIMITS = { name: 255, email: 255, phone: 50, interest: 255, message: 5000, model: 50, gelcoat: 50, decking: 50, configuration_url: 500, locale: 5, website: 255 };
 
@@ -53,7 +53,8 @@ export default async function handler(req, res, deps = {}) {
       'idempotency-key': createHash('sha256').update(body).digest('hex') }, body, redirect: 'error', signal: AbortSignal.timeout(8000) });
     if (r.status === 201) {
       console.log('CRM lead accepted, limit per minute:', r.headers.get('x-ratelimit-limit')); // 300 = CRM_KEY recognised, 10 = not
-      return res.status(201).json({ ok: true });
+      const t = (await r.json().catch(() => null))?.offer_token; // only with a recognised key; the lead is saved either way
+      return res.status(201).json(/^[A-Za-z0-9]{40}$/.test(t || '') ? { ok: true, offer_token: t } : { ok: true });
     }
     console.error('CRM lead refused:', r.status); // status only, no personal data in logs
   } catch (e) { console.error('CRM lead failed:', e.name); }

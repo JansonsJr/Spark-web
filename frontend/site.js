@@ -127,9 +127,9 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 /* Enquiry forms: when /api/lead is connected to the CRM they send there (window.sparkLead); otherwise each form keeps opening the email app. */
 (()=>{const forms=document.querySelectorAll('#lpForm,#abForm');if(!forms.length&&!window.SPARK)return;
 const w=(en,lv)=>document.documentElement.lang==='lv'?lv:en;
-const send=async(f,st,lead)=>{const b=f.querySelector('[type=submit]');if(b.disabled)return;b.disabled=true;st.textContent=w('Sending…','Sūta…');let ok=false;
- try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...lead,website:f.elements.website.value,locale:w('en','lv')})});ok=r.status===201}catch{}
- b.disabled=false;if(ok){f.reset();st.textContent=w('Thank you. We have received your enquiry.','Paldies! Esam saņēmuši jūsu pieprasījumu.');return true}
+const send=async(f,st,lead)=>{const b=f.querySelector('[type=submit]');if(b.disabled)return;b.disabled=true;st.textContent=w('Sending…','Sūta…');let ok=false,offer;
+ try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...lead,website:f.elements.website.value,locale:w('en','lv')})});ok=r.status===201;if(ok)offer=(await r.json()).offer_token}catch{}
+ b.disabled=false;if(ok){f.reset();st.textContent=w('Thank you. We have received your enquiry.','Paldies! Esam saņēmuši jūsu pieprasījumu.');if(offer){const o=document.createElement('a');o.href='/offers/'+offer;o.textContent=w('View your indicative offer','Skatīt indikatīvo piedāvājumu');st.append(' ',o)}return true}
  const a=document.createElement('a');a.href='mailto:sales@sparkboats.eu';a.textContent='sales@sparkboats.eu';st.replaceChildren(w('We could not send it. Please write to ','Neizdevās nosūtīt. Lūdzu, rakstiet uz '),a)};
 fetch('/api/lead').then(r=>r.ok?r.json():{}).then(x=>{if(!x.on)return;window.sparkLead=send;
  forms.forEach(f=>{const s=f.querySelector('small');s.setAttribute('role','status');s.dataset.en='Your enquiry goes straight to the SPARK team.';s.dataset.lv='Pieprasījums nonāks tieši pie SPARK komandas.';s.textContent=w(s.dataset.en,s.dataset.lv)});
