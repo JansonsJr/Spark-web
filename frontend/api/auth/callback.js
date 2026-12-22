@@ -1,6 +1,6 @@
 // GET /api/auth/callback: Google sends the user back here. Checks state, swaps the code for an ID token
 // (server to Google over HTTPS with the client secret), checks the token and the allow-list, sets the session.
-import { sign, verify, cookie, readCookie, allowList, SESSION_COOKIE, STATE_COOKIE, SESSION_HOURS } from '../_lib/session.js';
+import { sign, verify, cookie, readCookie, allowList, SESSION_COOKIE, STATE_COOKIE, SESSION_HOURS, destination } from '../_lib/session.js';
 
 const fail = (res, code) => {
   res.setHeader('Set-Cookie', cookie(STATE_COOKIE, '', 0));
@@ -54,5 +54,5 @@ export default async function handler(req, res, fetchImpl = fetch) {
   const session = await sign({ email, name: String(token.name || '').slice(0, 80), exp }, env.SESSION_SECRET);
   res.setHeader('Set-Cookie', [cookie(STATE_COOKIE, '', 0), cookie(SESSION_COOKIE, session, SESSION_HOURS * 3600)]);
   res.setHeader('Cache-Control', 'no-store');
-  return res.redirect(302, '/admin');
+  return res.redirect(302, destination(st.to, env));
 }

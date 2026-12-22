@@ -65,3 +65,15 @@ export async function currentUser(cookieHeader, env) {
   const role = allowList(env.ADMIN_EMAILS).get(String(p.email).toLowerCase());
   return role ? { email: p.email, name: p.name || '', role, exp: p.exp } : null;
 }
+
+// Where the sign-in page sends people (/admin itself is the start screen): the website panel, SPARK-CRM (own login) or the brandbook.
+// CRM_URL / BRAND_URL are server settings, never written in a page: /api/auth/login redirects to them.
+export const DESTS = ['site', 'crm', 'brand'];
+// SPARK zīmola pārvaldība (the team's brand hub, already public); BRAND_URL overrides it.
+const BRAND_HUB = 'https://claude.ai/artifact/2m8dDGLVBGA71GTexMoRkk';
+const https = v => { try { const u = new URL(String(v || '').trim()); return u.protocol === 'https:' ? u.href : null; } catch { return null; } };
+export function destination(to, env) {
+  if (to === 'crm') { const c = https(env.CRM_URL); return c ? new URL('login', c.endsWith('/') ? c : c + '/').href : '/admin-login?e=nocrm'; }
+  if (to === 'brand') return https(env.BRAND_URL) || BRAND_HUB;
+  return '/admin';
+}
