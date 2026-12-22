@@ -111,10 +111,12 @@ export function offerPage(o) {
   const t = T[o.lang], e = esc, m = n => money(n, o.lang), model = o.model, file = String(model).toLowerCase(), vd = o.deck?.id;
   const kind = o.estimate ? t.est : t.offer, your = model ? `${t.your} ${model}` : o.estimate ? t.est : `${t.your} ${t.offer.toLowerCase()}`;
   const known = o.pics || o.hull?.id && vd, show = model && o.hull; // known = there is a picture of exactly this boat
+  const shoot = show && !known && o.hull.hex && o.deck?.hex; // offer-page.js replaces these pictures with ones taken from the 3D model
   const pic = v => `/media/boats/${file}-${o.hull.id || 'jurmala-white'}-${vd || 'light-grey'}-${v}.webp?v=9`;
   const main = show && e(o.pics ? o.pics.main : pic('config')), side = show && known && e(o.pics ? o.pics.side : pic('cover'));
   const layers = o.pics ? '' : [['net', o.bags], ['wheels', o.wheels]].filter(x => x[1]).map(([n]) => `<img src="/media/boats/${file}-${n}-config.webp?v=9" alt="">`).join('');
-  const boat = show ? `<div class="pic"><img src="${main}" alt="SPARK ${model}">${layers}</div>` : '', other = show && !known ? `<p class="note">${t.other}</p>` : '';
+  const boat = show ? `<div class="pic"><img src="${main}"${shoot ? ' data-shot="main"' : ''} alt="SPARK ${model}">${layers}</div>` : '', other = show && !known ? `<p class="note other">${t.other}</p>` : '';
+  const cover = alt => side ? `<img class="boat" src="${side}" alt="${alt}">` : shoot ? `<img class="boat" data-shot="side" alt="${alt}" hidden>` : '';
   const base = x => `${x} ${t.boat}`, name = n => typeof n === 'string' ? n : n.base ? base(n.base) : n.hull ? `${t.hull}: ${n.hull}` : `${t.deck}: ${n.deck}`;
   const rows = o.crm ? o.rows.map(l => [name(l.name) + (l.qty === 1 ? '' : ` × ${String(l.qty).replace('.', o.lang === 'lv' ? ',' : '.')}`), l.total ? m(l.total) : t.incl])
     : [[base(model), m(o.base)], ...o.items.map(i => [i.name, i.price ? (i.from ? t.from + ' ' : '') + m(i.price) : t.incl]), [t.delivery, o.delivery || t.tba]];
@@ -133,13 +135,13 @@ export function offerPage(o) {
   const three = show && o.hull.hex && o.deck?.hex, build = three ? e(JSON.stringify({ model, hull: o.hull.hex, deck: o.deck.hex, own: vd === 'own', wheels: o.wheels, bags: o.bags })) : '';
   const size = rows.length + vat.length > 15 || (o.note || '').length > 200 ? ' full long' : rows.length + vat.length > 10 ? ' full' : '';
   return shell(o.lang, `SPARK ${kind} ${o.no}`, `<div class="web"><section class="cover">${top(o.estimate ? t.est : t.personal)}<div><div class="eyebrow">${o.estimate ? t.est + ' ' : t.no + ' '}${e(o.no)}</div>${lock}</div>
-${side ? `<img class="boat" src="${side}" alt="SPARK ${model}, ${t.alt}">` : ''}<div class="meta"><div>${who}<p>${dates}</p></div></div></section>
+${cover(`SPARK ${model}, ${t.alt}`)}<div class="meta"><div>${who}<p>${dates}</p></div></div></section>
 <section class="two${show ? '' : ' one'}">${show ? `<div><div class="stage" id="stage">${boat}</div>${three ? `<div class="view"><button class="btn" type="button" id="v3" aria-pressed="false">${t.v3}</button><button class="btn" type="button" id="ar">${t.ar}</button></div><p class="note" id="vn" role="status">${t.approx}</p>` : ''}${other}${sw}</div>
 ` : ''}<div><div class="eyebrow">${t.cfg}${version ? ' · ' + version : ''}</div><h2>${your}.</h2>${rows.map(div).join('')}<div class="tot"><span>${total}</span><strong>${m(o.total)}</strong></div>${vat.map(div).join('')}${note}
 <div class="act"><a class="btn p" href="mailto:${e(c.email)}?subject=${subj}">${o.estimate ? t.ask : t.reply}</a>${o.edit ? `<a class="btn" href="${e(o.edit)}" target="_blank" rel="noopener">${t.edit}</a>` : ''}<button class="btn" type="button" id="copy">${t.copy}</button><button class="btn" type="button" id="pdf">${t.pdf}</button></div><p class="note" id="pn" role="status"></p></div></section>
 ${specs ? `<section class="tech"><div class="eyebrow">${model}</div><h2>${t.tech}.</h2>${specs}</section>
 ` : ''}<section class="end"><div><small>${t.contact}</small>${e(c.name)}<br><a href="tel:${e(c.phone.replace(/[^+\d]/g, ''))}">${e(c.phone)}</a> · <a href="mailto:${e(c.email)}">${e(c.email)}</a></div><div><small>${COMPANY[0]}</small>${COMPANY[1]}</div></section></div>
-<div class="doc" aria-hidden="true"><div class="page dark"><img class="ink" src="/media/ink-231f20.png" alt=""><div class="head"><img src="/media/spark-logo.png" alt=""></div><div class="mid"><div class="eyebrow">${kind}</div>${lock}${side ? `<img class="boat" src="${side}" alt="">` : ''}</div><div class="meta">${who}<p>${o.crm ? version : dmy(o.created)} · ${t.no} ${e(o.no)}</p><p>sparkboats.eu</p></div></div>
+<div class="doc" aria-hidden="true"><div class="page dark"><img class="ink" src="/media/ink-231f20.png" alt=""><div class="head"><img src="/media/spark-logo.png" alt=""></div><div class="mid"><div class="eyebrow">${kind}</div>${lock}${cover('')}</div><div class="meta">${who}<p>${o.crm ? version : dmy(o.created)} · ${t.no} ${e(o.no)}</p><p>sparkboats.eu</p></div></div>
 <div class="page${size}">${head(t.cfg)}<h2>${your}.</h2><p class="lead">${valid}</p>${boat}${other}${sw}<table><tr><th>${t.item}</th><th>${t.price}</th></tr>${rows.map(tr).join('')}<tr class="total"><td>${total}</td><td>${m(o.total)}</td></tr>${vat.map(tr).join('')}</table>${note}${foot(2)}</div>
 ${specs ? `<div class="page">${head(t.tech)}<h2>${t.tech}.</h2>${specs}${foot(3)}</div>` : ''}</div>
 <script src="/offer-page.js?v=${V}" data-build="${build}"></script>`);

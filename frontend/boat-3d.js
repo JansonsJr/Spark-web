@@ -18,3 +18,23 @@ window.boat3d=function(build){
   });
   return {mv,ready};
 };
+// Two pictures of one client's boat, for a hull colour that has no ready render: { main, side } as data URLs.
+window.boat3dPics=async function(build){
+  const {mv,ready}=boat3d(build);
+  mv.setAttribute('shadow-intensity','0');mv.style.cssText='position:fixed;left:0;top:0;width:1200px;height:939px;opacity:0;pointer-events:none;z-index:-1';document.body.append(mv);
+  try{
+    await Promise.race([ready,new Promise((_,no)=>setTimeout(no,60000))]);
+    customElements.get('model-viewer').minimumRenderScale=1;
+    const k=devicePixelRatio||1,shot=async(orbit,w,h)=>{mv.style.width=w/k+'px';mv.style.height=h/k+'px';await new Promise(r=>setTimeout(r,300));mv.cameraOrbit=orbit;mv.jumpCameraToGoal();await new Promise(r=>setTimeout(r,300));return boat3dTrim(mv.toDataURL('image/png'))};
+    return {main:await shot('215deg 55deg auto',1800,1400),side:await shot('90deg 84deg 70%',2800,1500)};
+  }finally{mv.remove()}
+};
+async function boat3dTrim(src){
+  const im=new Image();im.src=src;await im.decode();
+  const c=document.createElement('canvas'),W=c.width=im.width,H=c.height=im.height,x=c.getContext('2d');x.drawImage(im,0,0);
+  const a=x.getImageData(0,0,W,H).data;let l=W,r=0,t=H,b=0;
+  for(let y=0;y<H;y+=2)for(let i=0;i<W;i+=2)if(a[(y*W+i)*4+3]>8){l=Math.min(l,i);r=Math.max(r,i);t=Math.min(t,y);b=Math.max(b,y)}
+  if(r<=l)throw 0;
+  const k=Math.min(1,2400/(r-l)),o=document.createElement('canvas');o.width=Math.round((r-l)*k);o.height=Math.round((b-t)*k);o.getContext('2d').drawImage(c,l,t,r-l,b-t,0,0,o.width,o.height);
+  return o.toDataURL('image/webp',.88);
+}

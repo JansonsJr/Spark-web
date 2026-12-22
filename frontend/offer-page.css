@@ -1,6 +1,6 @@
 /* Client offer page (/offers/…, api/_lib/offer.js). Screen = web page, print = the brandbook A4 offer (3 pages) from the same HTML.
    Values: spark-brand 1.13.2, layout.md and print.md. */
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
 body{font:400 16px/1.5 'DM Sans',Arial,sans-serif;color:#231F20;background:#fff}
 .eyebrow,h3,small{font-size:12px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#474747}
 h1,h2{font-weight:300;line-height:1.1}

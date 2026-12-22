@@ -1,9 +1,9 @@
 // The page a client opens (rewrite in vercel.json). Anyone with the link can open it, the key is random.
-//   /offers/<40 letters and digits>      offer in the CRM, read on every opening; + /pdf = the CRM's PDF through our server
+//   /offers/<40 characters>              offer in the CRM, read on every opening; + /pdf = the CRM's PDF through our server
 //   /offers/<number>-<32 hex>            offer stored by the website (/admin)
 import { blobStore } from './_lib/blob.js';
 import { ID, today, state, offerPage, gonePage } from './_lib/offer.js';
-import { TOKEN, crmOffer, crmPdf } from './_lib/crm.js';
+import { isToken, crmOffer, crmPdf } from './_lib/crm.js';
 
 export default async function handler(req, res, deps = {}) {
   const u = new URL(req.url, 'https://x');
@@ -15,12 +15,12 @@ export default async function handler(req, res, deps = {}) {
     return res.status(code).send(body);
   };
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, gonePage('none'));
-  if (TOKEN.test(raw)) try {
+  if (isToken(raw)) try {
     if (pdf) { const b = await crmPdf(raw, deps.fetch); return b ? send(200, b, 'application/pdf') : send(404, gonePage('none', visitor)); }
     const o = await crmOffer(raw, deps.fetch);
     if (!o) return send(404, gonePage('none', visitor));
     return o.validUntil && today(deps.now) > o.validUntil && !o.accepted && !o.estimate ? send(410, gonePage('expired', o)) : send(200, offerPage(o));
-  } catch (e) { console.error('CRM offer failed:', e.name, e.message); res.setHeader('Retry-After', '60'); return send(503, gonePage('down', visitor)); } // no token or client data in logs
+  } catch (e) { console.error('CRM offer failed:', e.name, e.message, e.cause?.code || e.cause?.message || ''); res.setHeader('Retry-After', '60'); return send(503, gonePage('down', visitor)); } // no token or client data in logs
   if (!ID.test(id)) return send(404, gonePage('none'));
   try {
     const o = await (deps.store || blobStore(req)).read(`offers/${id}.json`);

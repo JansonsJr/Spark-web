@@ -1,8 +1,8 @@
 // Client offers that live in the CRM (contract offer.v1: INTEGRATION.md). The website keeps nothing: every opening reads the CRM.
 // Env CRM_URL + CRM_KEY (scope offers:read), server only.
-import { catalogue, facts } from './offer.js';
+import { ID, catalogue, facts } from './offer.js';
 
-export const TOKEN = /^[A-Za-z0-9]{40}$/; // case-sensitive
+export const isToken = s => /^[A-Za-z0-9-]{40}$/.test(s) && !ID.test(s.toLowerCase()); // case-sensitive; hyphens only in the CRM's fixed test tokens
 const CONFIRMED = ['online', 'updated', 'accepted', 'rejected']; // anything else, e.g. "requested": the client's own configuration, price is indicative
 
 // -> Response of the CRM; null = the CRM says there is no such offer. Everything else throws: the page then says "temporarily unavailable".
@@ -43,9 +43,9 @@ function view(j) {
   const said = (key, note) => note || j.lines.find(l => l.key === key)?.name.replace(/^[^:]*:\s*/, '');
   const hullName = hull?.[lang] || said('gelcoat', c?.gelcoat_note), deckName = deck?.[lang] || said('decking', c?.decking_note);
   const named = l => {
-    if (l.code === 'model' && model) return { base: model };
-    if (l.code === 'gelcoat' && hull) return { hull: hull[lang] };
-    if (l.code === 'decking' && deck) return { deck: deck[lang] };
+    if (l.code === 'base' && model) return { base: model };
+    if (l.code === 'hull' && hull) return { hull: hull[lang] };
+    if (l.code === 'deck' && deck) return { deck: deck[lang] };
     return d.options.find(o => o.id === l.code)?.[lang] || String(l.name ?? '');
   };
   let edit = null;

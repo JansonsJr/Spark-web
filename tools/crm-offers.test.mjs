@@ -52,9 +52,9 @@ test('language follows the CRM; without it the page is Latvian like the CRM line
   assert.ok(en.includes('<html lang="en">') && en.includes('€31,556') && en.includes('€6,626.76') && en.includes('Revision 2'));
 });
 test('a line with a site code is named by the site, any other keeps the CRM text', async () => {
-  const lines = [line('model', 'Mans teksts', 1, 1, 'model'), line('gelcoat', 'Krāsa: x', 0, 1, 'gelcoat'), line('offer:1', 'Riteņi', 2, 1, 'railblazaBeachWheel'), line('offer:2', 'Pašu rakstīts', 3)];
+  const lines = [line('model', 'Mans teksts', 1, 1, 'base'), line('gelcoat', 'Krāsa: x', 0, 1, 'hull'), line('decking', 'Klājs: x', 0, 1, 'deck'), line('offer:1', 'Riteņi', 2, 1, 'railblazaBeachWheel'), line('offer:2', 'Pašu rakstīts', 3)];
   const { body } = await open(json(offer({ locale: 'en', lines })));
-  for (const s of ['ST330 base boat', 'Hull: Daugava Blue', 'Railblaza beach wheel set', 'Pašu rakstīts']) assert.ok(body.includes(s), s);
+  for (const s of ['ST330 base boat', 'Hull: Daugava Blue', 'Deck: Dark grey', 'Railblaza beach wheel set', 'Pašu rakstīts']) assert.ok(body.includes(s), s);
   assert.ok(!body.includes('Riteņi<'));
 });
 test('a configuration that nobody confirmed is "Your configuration" with an indicative price', async () => {
@@ -99,8 +99,18 @@ test('without CRM_URL or CRM_KEY, or without https, nothing is asked', async () 
   for (const [u, k] of [[null, KEY], ['https://crm.example', null], ['http://crm.example', KEY]]) { env(u, k); const r = await open(json(offer())); assert.equal(r.code, 503); assert.equal(r.calls.length, 0); }
   env();
 });
+test('a custom hull with a colour code gets 3D and pictures made from the 3D model in that colour', async () => {
+  const c = { ...offer().configuration, gelcoat: null, gelcoat_hex: '#AA3300' }, { body } = await open(json(offer({ configuration: c, lines: [line('gelcoat', 'Korpusa krāsa: RAL 3020', 890, 1, 'hull')] })));
+  assert.ok(body.includes('data-shot="main"') && body.includes('data-shot="side"') && body.includes('&quot;hull&quot;:&quot;#aa3300&quot;') && body.includes('id="v3"') && body.includes('custom=aa3300') && body.includes('Korpusa krāsa: RAL 3020'));
+  assert.ok(!(await open(json(offer()))).body.includes('data-shot'));
+});
+test('fixed test tokens with hyphens reach the CRM; the old <number>-<32 hex> form does not', async () => {
+  for (const id of ['spark-test-offer-published-0000000000001', 'spark-test-offer-requested-0000000000002']) { const r = await open(json(offer()), { id }); assert.equal(r.code, 200, id); assert.ok(r.calls[0][0].endsWith('/' + id)); }
+  const old = '1234567-' + 'ab12'.repeat(8); assert.equal(old.length, 40);
+  for (const id of [old, old.toUpperCase()]) assert.equal((await open(json(offer()), { id })).calls.length, 0);
+});
 test('only a 40-character token reaches the CRM', async () => {
-  for (const id of [TOKEN + 'x', TOKEN.slice(1), '..%2F' + TOKEN.slice(5), TOKEN.slice(1) + '-']) { const r = await open(json(offer()), { id }); assert.equal(r.code, 404, id); assert.equal(r.calls.length, 0); }
+  for (const id of [TOKEN + 'x', TOKEN.slice(1), '..%2F' + TOKEN.slice(5), TOKEN.slice(1) + '.']) { const r = await open(json(offer()), { id }); assert.equal(r.code, 404, id); assert.equal(r.calls.length, 0); }
 });
 const pdf = (b = '%PDF-1.7 x', type = 'application/pdf') => () => new Response(b, { headers: { 'content-type': type } });
 test('PDF comes through our server', async () => {
