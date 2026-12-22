@@ -2,7 +2,7 @@
 //   GET  -> { on }   is the CRM connected? When not, the forms open the visitor's email app as before.
 //   POST { name, email, phone, interest, message, model, gelcoat, decking, options, configuration_url, locale, website } -> 201 { ok }
 // Env CRM_URL = the CRM tenant's https address, e.g. https://crm.example.com; CRM_KEY = its API key (scope leads:write). Either one missing = off.
-const LIMITS = { name: 255, email: 255, phone: 50, interest: 255, message: 5000, model: 50, gelcoat: 50, decking: 50, configuration_url: 900, locale: 5, website: 255 };
+const LIMITS = { name: 255, email: 255, phone: 50, interest: 255, message: 5000, model: 50, gelcoat: 50, decking: 50, configuration_url: 500, locale: 5, website: 255 };
 
 const crmUrl = () => { try { const u = new URL(process.env.CRM_URL); return u.protocol === 'https:' && process.env.CRM_KEY ? new URL('/api/public/v1/leads', u).href : null; } catch { return null; } };
 
