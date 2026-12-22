@@ -1,0 +1,173 @@
+// Tests for client offers that live in the CRM (/offers/<40 letters and digits>, api/offer.js + api/_lib/crm.js).
+// Run: node tools/crm-offers.test.mjs   (the CRM is replaced by a fake fetch; the answer has the shape of OfferApiController::payload in SPARK-CRM-)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+const page = (await import(new URL('../frontend/api/offer.js', import.meta.url))).default;
+const TOKEN = 'aB3dE5fG7hJ9kL1mN3pQ5rS7tU9vW1xY3zA5bC7d', KEY = 'spk_test', now = Date.parse('2026-12-22T10:00:00Z');
+const line = (key, name, price, qty = 1, code) => ({ key, name, qty, unit_price: price, total: qty * price, ...(code && { code }) });
+const offer = (x = {}) => ({ number: 'P-2026-001', revision: 2, status: 'updated', brand: 'spark', currency: 'EUR', valid_until: '2027-01-21', published_at: '2026-12-20T09:00:00+00:00', updated_at: '2026-12-22T08:30:00+00:00',
+  customer: { name: 'Anna <b>' }, model: { code: 'ST330', name: 'SPARK ST330' },
+  configuration: { gelcoat: 'daugava-blue', gelcoat_note: null, decking: 'dark-grey', decking_note: null, options: ['softNonskidStandard', 'railblazaBeachWheel'] },
+  lines: [line('model', 'SPARK ST330', 31111), line('gelcoat', 'Korpusa krāsa: Daugavas zilā', 0), line('offer:1', 'Riteņu komplekts CRM', 222.5, 2)],
+  net: 31556, vat_rate: 21, vat: 6626.76, gross: 38182.76, note: 'Pirmā rinda\n<i>otrā</i>', pdf_url: 'https://evil.example/x', ...x });
+const json = (b, status = 200) => () => new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } });
+const env = (url = 'https://crm.example', key = KEY) => { for (const [k, v] of [['CRM_URL', url], ['CRM_KEY', key]]) v ? process.env[k] = v : delete process.env[k]; };
+async function open(answer, { id = TOKEN, pdf, method = 'GET', headers = {}, body } = {}) {
+  const calls = [], r = { h: {}, code: 0, setHeader(k, v) { this.h[k.toLowerCase()] = v; }, status(c) { this.code = c; return this; }, send(b) { this.body = b; return this; }, json(b) { this.body = b; return this; } };
+  const log = console.error; console.error = () => {};
+  try { await page({ method, body, url: `/api/offer?id=${id}${pdf ? '&pdf=1' : ''}`, headers }, r, { now, fetch: async (u, i) => { calls.push([String(u), i]); return answer(); } }); } finally { console.error = log; }
+  return { ...r, calls };
+}
+env();
+
+test('asks the CRM with the exact token and the server key, and never shows the key', async () => {
+  const r = await open(json(offer()));
+  assert.equal(r.code, 200);
+  assert.equal(r.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}`);
+  assert.equal(r.calls[0][1].headers.authorization, 'Bearer ' + KEY);
+  assert.equal(r.calls[0][1].redirect, 'error');
+  assert.ok(!r.body.includes(KEY) && !r.body.includes('crm.example') && !r.body.includes('evil.example'));
+  assert.equal(r.h['cache-control'], 'no-store');
+});
+test('prices, totals and quantities are the CRM\'s, not the site\'s', async () => {
+  const { body } = await open(json(offer()));
+  for (const s of ['31\u00a0111\u00a0€', '445\u00a0€', '31\u00a0556\u00a0€', '6\u00a0626,76\u00a0€', '38\u00a0182,76\u00a0€', '× 2']) assert.ok(body.includes(s), s);
+  assert.ok(!body.includes('33\u00a0800') && !body.includes('790\u00a0€'));
+});
+test('CRM text is escaped', async () => {
+  const { body } = await open(json(offer()));
+  assert.ok(body.includes('Anna &lt;b&gt;') && body.includes('&lt;i&gt;otrā') && !body.includes('<i>otrā'));
+});
+test('shows revision and update date in Riga time', async () => {
+  const { body } = await open(json(offer({ updated_at: '2026-12-22T22:30:00+00:00' })));
+  assert.ok(body.includes('2. versija') && body.includes('23.12.2026'));
+});
+test('pictures follow the build', async () => {
+  const { body } = await open(json(offer()));
+  assert.ok(body.includes('st330-daugava-blue-dark-grey-cover.webp') && body.includes('st330-wheels-config') && !body.includes('st330-net-config'));
+});
+test('language follows the CRM; without it the page is Latvian like the CRM line texts', async () => {
+  assert.ok((await open(json(offer()))).body.includes('<html lang="lv">'));
+  const en = (await open(json(offer({ locale: 'en' })))).body;
+  assert.ok(en.includes('<html lang="en">') && en.includes('€31,556') && en.includes('€6,626.76') && en.includes('Revision 2'));
+});
+test('a line with a site code is named by the site, any other keeps the CRM text', async () => {
+  const lines = [line('model', 'Mans teksts', 1, 1, 'base'), line('gelcoat', 'Krāsa: x', 0, 1, 'hull'), line('decking', 'Klājs: x', 0, 1, 'deck'), line('offer:1', 'Riteņi', 2, 1, 'railblazaBeachWheel'), line('offer:2', 'Pašu rakstīts', 3)];
+  const { body } = await open(json(offer({ locale: 'en', lines })));
+  for (const s of ['ST330 base boat', 'Hull: Daugava Blue', 'Deck: Dark grey', 'Railblaza beach wheel set', 'Pašu rakstīts']) assert.ok(body.includes(s), s);
+  assert.ok(!body.includes('Riteņi<'));
+});
+test('a configuration that nobody confirmed is "Your configuration" with an indicative price', async () => {
+  const { body } = await open(json(offer({ status: 'requested', locale: 'en' })));
+  assert.ok(body.includes('Your configuration') && body.includes('Indicative total, excl. VAT') && !body.includes('Personal offer'));
+  const sure = (await open(json(offer({ locale: 'en' })))).body;
+  assert.ok(!sure.includes('Indicative') && sure.includes('Personal offer'));
+});
+test('opening writes nothing to the CRM, and the page never says accept: ordering is a non-binding wish', async () => {
+  const r = await open(json(offer({ locale: 'en' })));
+  const seen = b => b.replace(/<[^>]*>/g, ' ');
+  for (const status of ['online', 'accepted']) for (const locale of ['en', 'lv']) assert.ok(!/accept|pieņem|pieņēm/i.test(seen((await open(json(offer({ status, locale })))).body)), status + locale);
+  assert.ok(seen(r.body).includes('I want to order') && seen(r.body).includes('not binding')); assert.equal(r.calls.length, 1); assert.equal(r.calls[0][1].method ?? 'GET', 'GET');
+});
+test('a colour without a ready picture says so instead of showing a wrong boat silently', async () => {
+  const c = { ...offer().configuration, gelcoat: null };
+  const { body } = await open(json(offer({ configuration: c, lines: [line('gelcoat', 'Korpusa krāsa: RAL 3020', 890)] })));
+  assert.ok(body.includes('RAL 3020') && body.includes('Attēlā ir cita krāsa') && !body.includes('-cover.webp'));
+});
+test('ST270 has its own pictures and no ST330 data', async () => {
+  const { body } = await open(json(offer({ model: { code: 'ST270', name: 'SPARK ST270' } })));
+  assert.ok(body.includes('st270-daugava-blue-dark-grey-cover.webp') && !body.includes('ST330 bāzes') && !body.includes('3350 mm') && !body.includes('st330-wheels'));
+});
+test('an older quote with only lines, no date, model or client still opens', async () => {
+  const { code, body } = await open(json(offer({ configuration: null, model: null, valid_until: null, customer: { name: null }, note: null })));
+  assert.equal(code, 200); assert.ok(body.includes('31\u00a0556') && !/null|undefined|NaN/.test(body) && !body.includes('/media/boats/'));
+});
+test('after the last day (Riga) there is no price or client, unless it was accepted', async () => {
+  const x = { valid_until: '2026-12-21' }, r = await open(json(offer(x)));
+  assert.equal(r.code, 410); assert.ok(!/€|Anna|daugava/.test(r.body) && r.body.includes('lang="lv"'));
+  assert.equal((await open(json(offer({ ...x, status: 'accepted' })))).code, 200);
+  assert.equal((await open(json(offer({ valid_until: '2026-12-22' })))).code, 200);
+});
+test('404 from the CRM is "not found"', async () => {
+  const r = await open(json({ message: '' }, 404)); assert.equal(r.code, 404); assert.ok(r.body.includes('Offer not found'));
+  assert.ok((await open(json({}, 404), { headers: { 'accept-language': 'lv,en;q=0.8' } })).body.includes('Piedāvājums nav atrasts'));
+});
+test('everything else that goes wrong is "temporarily unavailable", never "not found"', async () => {
+  const bad = { down: () => { throw new TypeError('x'); }, 401: json({}, 401), 403: json({}, 403), 429: json({}, 429), 500: json({}, 500), 'html 404 of a dead tunnel': () => new Response('<html>', { status: 404, headers: { 'content-type': 'text/html' } }),
+    'not json': () => new Response('hi'), 'wrong shape': json({ ok: true }), 'no total': json(offer({ net: null })) };
+  for (const [k, f] of Object.entries(bad)) { const r = await open(f); assert.equal(r.code, 503, k); assert.ok(r.body.includes('temporarily unavailable'), k); }
+});
+test('without CRM_URL or CRM_KEY, or without https, nothing is asked', async () => {
+  for (const [u, k] of [[null, KEY], ['https://crm.example', null], ['http://crm.example', KEY]]) { env(u, k); const r = await open(json(offer())); assert.equal(r.code, 503); assert.equal(r.calls.length, 0); }
+  env();
+});
+test('a custom hull with a colour code gets 3D and pictures made from the 3D model in that colour', async () => {
+  const c = { ...offer().configuration, gelcoat: null, gelcoat_hex: '#AA3300' }, { body } = await open(json(offer({ configuration: c, lines: [line('gelcoat', 'Korpusa krāsa: RAL 3020', 890, 1, 'hull')] })));
+  assert.ok(body.includes('data-shot="main"') && body.includes('data-shot="side"') && body.includes('&quot;hull&quot;:&quot;#aa3300&quot;') && body.includes('id="v3"') && body.includes('custom=aa3300') && body.includes('Korpusa krāsa: RAL 3020'));
+  assert.ok(!(await open(json(offer()))).body.includes('data-shot'));
+});
+test('revised_at is the date shown, updated_at only when the CRM is older', async () => {
+  const x = { revised_at: '2026-12-21T10:00:00+02:00' };
+  assert.ok((await open(json(offer(x)))).body.includes('atjaunota 21.12.2026'));
+  const r = await open(json(offer({ ...x, updated_at: undefined, published_at: null, status: 'requested' })));
+  assert.equal(r.code, 200); assert.ok(r.body.includes('atjaunota 21.12.2026'));
+});
+test('indicative: true is an estimate whatever the status says', async () => {
+  assert.ok((await open(json(offer({ indicative: true })))).body.includes('Orientējoši kopā'));
+});
+test('fixed test tokens reach the CRM; the old <number>-<32 hex> form does not', async () => {
+  for (const id of ['sparktestofferpublished00000000000000001', 'sparktestofferrequested00000000000000002']) { const r = await open(json(offer()), { id }); assert.equal(r.code, 200, id); assert.ok(r.calls[0][0].endsWith('/' + id)); }
+  const old = '1234567-' + 'ab12'.repeat(8); assert.equal(old.length, 40);
+  for (const id of [old, old.toUpperCase()]) assert.equal((await open(json(offer()), { id })).calls.length, 0);
+});
+test('only a 40-character token reaches the CRM', async () => {
+  for (const id of [TOKEN + 'x', TOKEN.slice(1), '..%2F' + TOKEN.slice(5), TOKEN.slice(1) + '.']) { const r = await open(json(offer()), { id }); assert.equal(r.code, 404, id); assert.equal(r.calls.length, 0); }
+});
+const say = (body, answer = json({ ok: true, status: 'rejected' })) => open(answer, { method: 'POST', body });
+test('the client\'s answer goes to the CRM with revision and comment, the key stays on the server', async () => {
+  const r = await say({ event: 'rejected', revision: 2, comment: '  Par dārgu  ', name: 'x', extra: 1 }), [url, init] = r.calls[0];
+  assert.equal(r.code, 200); assert.deepEqual(r.body, { ok: true });
+  assert.equal(url, `https://crm.example/api/integration/v1/offers/${TOKEN}/events`); assert.equal(init.method, 'POST'); assert.equal(init.headers.authorization, 'Bearer ' + KEY);
+  assert.deepEqual(JSON.parse(init.body), { event: 'rejected', revision: 2, comment: 'Par dārgu' });
+  assert.deepEqual(JSON.parse((await say({ event: 'accepted', revision: 2 })).calls[0][1].body), { event: 'accepted', revision: 2 });
+  assert.deepEqual(JSON.parse((await say({ event: 'viewed', revision: 2 })).calls[0][1].body), { event: 'viewed', revision: 2 });
+});
+test('bad input never reaches the CRM', async () => {
+  for (const b of [{ event: 'accepted' }, { event: 'toString', revision: 2 }, { event: 'rejected' }, { event: 'changes_requested', revision: 2 }, { event: 'changes_requested', revision: 2, comment: ' ' }, { event: 'rejected', revision: '2' }, { event: 'rejected', revision: 0 }, { event: 'rejected', revision: 2, comment: 'x'.repeat(2001) }, { event: 'rejected', revision: 2, comment: {} }, null, 'x'])
+    { const r = await say(b); assert.equal(r.code, 400, JSON.stringify(b)); assert.equal(r.calls.length, 0); }
+  assert.equal((await open(json({}), { method: 'POST', id: 'x', body: { event: 'viewed', revision: 1 } })).calls.length, 0);
+});
+test('an answer the CRM refuses is never reported as sent', async () => {
+  for (const code of ['stale_revision', 'already_answered', 'not_published']) { const r = await say({ event: 'rejected', revision: 1 }, json({ code, error: 'secret detail' }, 409)); assert.equal(r.code, 409); assert.deepEqual(r.body, { error: code }); }
+  assert.equal((await say({ event: 'rejected', revision: 1 }, json({}, 404))).code, 404);
+  for (const f of [json({}, 422), json({}, 500), json({ code: 'x' }, 409), json({ hi: 1 }), () => { throw new TypeError('x'); }]) { const r = await say({ event: 'changes_requested', revision: 1, comment: 'x' }, f); assert.equal(r.code, 503); assert.deepEqual(r.body, { error: 'unavailable' }); }
+});
+test('answer buttons are there only while the offer can be answered', async () => {
+  const has = b => ['accepted', 'changes_requested', 'rejected'].map(x => b.includes(`data-answer="${x}"`)), page = async x => (await open(json(offer(x)))).body;
+  assert.deepEqual(has(await page({})), [true, true, true]); assert.deepEqual(has(await page({ status: 'changes_requested', indicative: false })), [true, true, true]);
+  assert.deepEqual(has(await page({ status: 'requested', indicative: true })), [false, true, false]); // an unchecked offer cannot be ordered or declined, but the client can say what to change
+  const no = await page({ status: 'rejected' }); assert.deepEqual(has(no), [false, false, false]); assert.ok(no.includes('Jūs šo piedāvājumu noraidījāt'));
+  assert.deepEqual(has(await page({ status: 'accepted' })), [false, false, false]);
+  assert.ok((await page({})).includes('data-revision="2"'));
+});
+test('a change request already sent is mentioned after a reload, the buttons stay', async () => {
+  const sent = 'Jūsu lūgums par izmaiņām ir saņemts', page = async status => (await open(json(offer({ status, indicative: false })))).body;
+  assert.ok((await page('changes_requested')).includes(sent) && !(await page('updated')).includes(sent));
+  const at = async x => (await open(json(offer({ changes_requested_at: '2026-12-22T20:30:00+02:00', ...x })))).body;
+  const est = await at({ status: 'requested', indicative: true }); assert.ok(est.includes(sent) && est.includes('data-answer="changes_requested"')); // an unchecked request keeps its status
+  assert.ok(!(await at({ status: 'accepted' })).includes(sent)); // the later answer is the one that counts
+});
+test('the CRM decides what is indicative, also for a status the site does not know', async () => {
+  assert.ok(!(await open(json(offer({ status: 'something_new', indicative: false })))).body.includes('Orientējoši kopā'));
+});
+const pdf = (b = '%PDF-1.7 x', type = 'application/pdf') => () => new Response(b, { headers: { 'content-type': type } });
+test('PDF comes through our server', async () => {
+  const r = await open(pdf(), { pdf: true });
+  assert.equal(r.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}/pdf`);
+  assert.equal(r.code, 200); assert.equal(r.h['content-type'], 'application/pdf'); assert.equal(r.h['cache-control'], 'no-store'); assert.match(String(r.h['x-robots-tag']), /noindex/);
+  assert.equal(Buffer.from(r.body).toString(), '%PDF-1.7 x');
+});
+test('PDF errors are pages, not broken files', async () => {
+  assert.equal((await open(json({}, 404), { pdf: true })).code, 404);
+  for (const f of [json({}, 500), pdf('<html>'), pdf('<html>', 'text/html')]) { const r = await open(f, { pdf: true }); assert.equal(r.code, 503); assert.match(r.h['content-type'], /text\/html/); }
+});

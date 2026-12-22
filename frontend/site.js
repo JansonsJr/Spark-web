@@ -124,3 +124,19 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
  const top=id==='top'?0:Math.max(0,el.getBoundingClientRect().top+scrollY);h.style.scrollSnapType='none';scrollTo({top,behavior:'smooth'});
  let last=-1,n=0;const done=()=>{h.style.scrollSnapType='';if(history.replaceState)history.replaceState(null,'','#'+id)};
  const tick=()=>{const y=scrollY;if(Math.abs(y-top)<2||n>90||(y===last&&n>10)){done();return}last=y;n++;requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+/* Enquiry forms: when /api/lead is connected to the CRM they send there (window.sparkLead); otherwise each form keeps opening the email app. */
+(()=>{const forms=document.querySelectorAll('#lpForm,#abForm');if(!forms.length&&!window.SPARK)return;
+const w=(en,lv)=>document.documentElement.lang==='lv'?lv:en;
+const send=async(f,st,lead)=>{const b=f.querySelector('[type=submit]');if(b.disabled)return;const label=b.innerHTML;b.disabled=true;b.textContent=w('Sending…','Sūta…');let ok=false,offer;
+ try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...lead,website:f.elements.website.value,locale:w('en','lv')})});ok=r.status===201;if(ok)offer=(await r.json()).offer_token}catch{}
+ b.disabled=false;b.innerHTML=label;const el=(tag,text,o)=>Object.assign(document.createElement(tag),{textContent:text},o);
+ // Sent: the confirmation takes the place of the fields (.is-sent in ds.css), because on a phone the line under the button is out of view.
+ if(ok){const d=f.closest('dialog');if(!d)f.style.minHeight=f.offsetHeight+'px';f.reset();f.classList.add('is-sent');st.classList.add('sent');
+  st.replaceChildren(el('strong',w('Enquiry sent.','Pieprasījums nosūtīts.')),el('span',w('Thank you. We have received your enquiry.','Paldies! Esam saņēmuši jūsu pieprasījumu.')));
+  if(offer)st.append(el('a',w('View your indicative offer','Skatīt indikatīvo piedāvājumu'),{href:'/offers/'+offer,className:b.className}));
+  if(d){st.append(el('button',w('Close','Aizvērt'),{type:'button',className:'btn secondary',onclick:()=>d.close()}));d.scrollTop=0;d.addEventListener('close',()=>{f.classList.remove('is-sent');st.classList.remove('sent');st.replaceChildren()},{once:true})}
+  else f.scrollIntoView({block:'center'});return true}
+ const a=document.createElement('a');a.href='mailto:sales@sparkboats.eu';a.textContent='sales@sparkboats.eu';st.replaceChildren(w('We could not send it. Please write to ','Neizdevās nosūtīt. Lūdzu, rakstiet uz '),a);st.scrollIntoView({block:'center'})};
+fetch('/api/lead').then(r=>r.ok?r.json():{}).then(x=>{if(!x.on)return;window.sparkLead=send;
+ forms.forEach(f=>{const s=f.querySelector('small');s.setAttribute('role','status');s.dataset.en='Your enquiry goes straight to the SPARK team.';s.dataset.lv='Pieprasījums nonāks tieši pie SPARK komandas.';s.textContent=w(s.dataset.en,s.dataset.lv)});
+ dispatchEvent(new Event('sparklead'))}).catch(()=>{})})();

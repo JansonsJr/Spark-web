@@ -1,0 +1,82 @@
+// Client offers that live in the CRM (contract offer.v1: INTEGRATION.md). The website keeps nothing: every opening reads the CRM.
+// Env CRM_URL + CRM_KEY (scopes offers:read, offers:event), server only.
+import { catalogue, facts } from './offer.js';
+
+export const TOKEN = /^[A-Za-z0-9]{40}$/; // case-sensitive
+const CONFIRMED = ['online', 'updated', 'changes_requested', 'accepted', 'rejected']; // only for a CRM that does not send `indicative`
+// What the page may tell the CRM. "accepted" = "I want to order", a non-binding wish (Jansons 2026-12-22): only the contract binds.
+const EVENTS = ['viewed', 'accepted', 'changes_requested', 'rejected'];
+
+// -> Response of the CRM; null = the CRM says there is no such offer. Everything else throws: the page then says "temporarily unavailable".
+async function call(path, accept, ms, fetcher, body) {
+  const u = new URL(process.env.CRM_URL), key = process.env.CRM_KEY;
+  if (u.protocol !== 'https:' || !key) throw new Error('off');
+  const r = await fetcher(new URL('/api/integration/v1/offers/' + path, u).href, { ...(body && { method: 'POST', body: JSON.stringify(body) }), headers: { accept, authorization: 'Bearer ' + key, ...(body && { 'content-type': 'application/json' }) }, redirect: 'error', signal: AbortSignal.timeout(ms) });
+  if (r.status === 404 && /json/.test(r.headers.get('content-type') || '')) return null; // an HTML 404 is not the CRM's answer
+  if (!r.ok && !(body && r.status === 409)) throw new Error('status ' + r.status);
+  return r;
+}
+
+export async function crmPdf(token, fetcher = fetch) {
+  const r = await call(token + '/pdf', 'application/pdf, application/json', 25000, fetcher);
+  if (!r) return null;
+  const b = Buffer.from(await r.arrayBuffer());
+  if (b.subarray(0, 5).toString() !== '%PDF-') throw new Error('not a pdf');
+  return b;
+}
+
+export async function crmOffer(token, fetcher = fetch) {
+  const r = await call(token, 'application/json', 8000, fetcher);
+  return r && view(await r.json());
+}
+
+// The client's answer or "viewed" -> [status, body] for the browser.
+export async function crmEvent(token, b, fetcher = fetch) {
+  const comment = b?.comment ?? '';
+  if (!EVENTS.includes(b?.event) || !Number.isInteger(b.revision) || b.revision < 1 || typeof comment !== 'string' || comment.trim().length > 2000 || b.event === 'changes_requested' && !comment.trim()) return [400, { error: 'bad_request' }];
+  const r = await call(token + '/events', 'application/json', 8000, fetcher, { event: b.event, revision: b.revision, ...(comment.trim() && { comment: comment.trim() }) });
+  if (!r) return [404, { error: 'not_found' }];
+  const j = await r.json();
+  if (r.status === 409 && ['stale_revision', 'already_answered', 'not_published'].includes(j.code)) return [409, { error: j.code }];
+  if (r.status === 409 || j.ok !== true) throw new Error('event ' + r.status);
+  return [200, { ok: true }];
+}
+
+const day = s => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Riga' }).format(new Date(s));
+
+// The CRM answer as the record offerPage() draws. Prices only from the CRM; pictures, colour names and technical data from the site's catalogue.
+function view(j) {
+  const num = v => { if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error('shape'); return v; };
+  if (!j?.number || !Array.isArray(j.lines)) throw new Error('shape');
+  const d = catalogue(), lang = j.locale === 'en' ? 'en' : 'lv', c = j.configuration, code = j.model?.code;
+  const model = /^ST(330|270)$/.test(code) ? code : null, codes = c?.options || [];
+  const hull = d.colours.find(x => x.id === c?.gelcoat), own = codes.includes('softNonskidCustom');
+  const deck = own ? { id: 'own', hex: '#b0783f', en: 'Own design', lv: 'Savs dizains' } : d.deckColours.find(x => x.id === (c?.decking || 'light-grey'));
+  const hex = hull?.hex || (/^#[0-9a-f]{6}$/i.test(c?.gelcoat_hex) ? c.gelcoat_hex.toLowerCase() : null);
+  // A colour without a public code: the CRM's own words, "Korpusa krāsa: RAL 3020" -> "RAL 3020".
+  const said = (key, note) => note || j.lines.find(l => l.key === key)?.name.replace(/^[^:]*:\s*/, '');
+  const hullName = hull?.[lang] || said('gelcoat', c?.gelcoat_note), deckName = deck?.[lang] || said('decking', c?.decking_note);
+  const named = l => {
+    if (l.code === 'base' && model) return { base: model };
+    if (l.code === 'hull' && hull) return { hull: hull[lang] };
+    if (l.code === 'deck' && deck) return { deck: deck[lang] };
+    return d.options.find(o => o.id === l.code)?.[lang] || String(l.name ?? '');
+  };
+  let edit = null;
+  if (model && c && (hull || hex)) {
+    const ids = codes.filter(i => d.options.some(o => o.id === i)); if (!hull && !ids.includes('hullCustomColour')) ids.push('hullCustomColour');
+    const q = new URLSearchParams({ lang, ...(model === 'ST270' && { model: 'st270' }), config: ids.join(','), ...(hull ? { colour: hull.id } : { custom: hex.slice(1) }), ...(ids.includes('softNonskidStandard') && deck && { deck: deck.id }) });
+    edit = (lang === 'lv' ? '/lv' : '') + '/explore#configurator?' + String(q).replace(/%2C/g, ',');
+  }
+  const s = j.seller, revised = j.revised_at || j.updated_at; // updated_at: CRM versions before revised_at
+  return {
+    crm: true, no: String(j.number), lang, model, estimate: typeof j.indicative === 'boolean' ? j.indicative : !CONFIRMED.includes(j.status), accepted: j.status === 'accepted', rejected: j.status === 'rejected', changes: !!j.changes_requested_at || j.status === 'changes_requested', revision: num(j.revision), updated: day(revised),
+    client: j.customer?.name || '', created: day(j.published_at || revised), validUntil: j.valid_until || null,
+    contact: s?.name && s.phone && s.email ? { name: s.name, phone: s.phone, email: s.email } : null,
+    hull: c && hullName ? { id: hull?.id, hex, name: hullName } : null, deck: c && deckName ? { id: deck?.id, hex: deck?.hex, name: deckName } : null,
+    wheels: codes.includes('railblazaBeachWheel'), bags: codes.includes('meshBagsSet'),
+    rows: j.lines.map(l => ({ name: named(l), qty: num(l.qty), total: num(l.total) })),
+    total: num(j.net), vatRate: num(j.vat_rate), vat: num(j.vat), gross: num(j.gross), note: j.note || '',
+    ...(model === 'ST330' && facts(d, lang)), edit
+  };
+}
