@@ -13,7 +13,7 @@ let n=0;const ok=(c,m)=>{assert.ok(c,m);n++};
 // sign/verify
 const t=await S.sign({email:'a',exp:Date.now()+1e5},SECRET);
 ok(await S.verify(t,SECRET),'roundtrip');
-ok(!(await S.verify(t.replace(/.$/,c=>c==='A'?'B':'A'),SECRET)),'tampered mac');
+{const i=t.lastIndexOf('.')+1;ok(!(await S.verify(t.slice(0,i)+(t[i]==='A'?'B':'A')+t.slice(i+1),SECRET)),'tampered mac')}
 ok(!(await S.verify(t,'y'.repeat(48))),'wrong secret');
 ok(!(await S.verify(await S.sign({exp:Date.now()-1},SECRET),SECRET)),'expired');
 ok(!(await S.verify('garbage',SECRET))&&!(await S.verify(null,SECRET)),'garbage');
