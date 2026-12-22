@@ -108,6 +108,9 @@ Līgums starp abām pusēm ir `INTEGRATION.md` (šeit) un `docs/SHOWROOM-INTEGRA
 - Vēl nav: ST270 (nav cenas), demo laiva, atlaides, "Accept offer", pārsūtīšana uz CRM.
 - Testi: `node tools/offers.test.mjs`.
 
+## Ieeja /admin (2026-12-22)
+- `/admin` = izvēle pēc Google pieteikšanās: **Vietne** (`/admin/vietne`, līdzšinējais panelis; vecās saites `/admin#…` pārsūta uz turieni), **CRM** (env `CRM_URL`, CRM ir sava pieteikšanās; bez adreses kartīte rāda, ka tā nav iestatīta), **Brends** (env `BRAND_URL` uz brandbook PDF, piem. Google Drive tikai sparkboats.eu; bez tā atver /admin brendbuka standartus). Adreses dod `api/links.js` tikai pieteikušamies, tikai https. PDF repo neliek, jo repo ir publisks.
+
 ## Faili
 
 - `frontend/admin/index.html`: karkass (izvēlne, galvene, sadaļas).

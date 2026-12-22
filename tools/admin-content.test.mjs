@@ -120,4 +120,14 @@ ok(r.code === 200 && mc.files[nn] && !mc.files['index.html'].includes(pic) && mc
   r = mkres(); await pv(await req('GET', { url: '/api/preview?page=../vercel.json' }), r, { gh }); ok(r.code === 400, 'preview: only site pages');
   r = mkres(); await pv(await req('GET', { url: '/api/preview?page=index.html', email: null }), r, { gh }); ok(r.code === 401, 'preview: needs session');
 }
+// 8. entrance links (CRM_URL, BRAND_URL) only after sign-in, https only
+{
+  const links = (await import(new URL('api/links.js', F))).default;
+  let r = mkres(); await links(await req('GET', { url: '/api/links', email: null }), r); ok(r.code === 401, 'links need session');
+  process.env.CRM_URL = 'https://pool-x.trycloudflare.com'; process.env.BRAND_URL = 'javascript:alert(1)';
+  r = mkres(); await links(await req('GET', { url: '/api/links' }), r);
+  ok(r.body.crm === 'https://pool-x.trycloudflare.com/' && r.body.brand === null, 'links: https only');
+  delete process.env.CRM_URL; delete process.env.BRAND_URL;
+  r = mkres(); await links(await req('GET', { url: '/api/links' }), r); ok(r.body.crm === null, 'links: unset');
+}
 console.log('passed', n);

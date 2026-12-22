@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Vietne · SPARK /admin</title>
+<link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/admin/brand.css">
+<link rel="icon" href="/icons/icon-192.png">
+</head>
+<body>
+<div class="a-app">
+  <nav class="a-nav" id="nav" aria-label="Admin sadaļas">
+    <a class="a-logo" href="/admin" aria-label="SPARK /admin sākums"><img src="/media/spark-logo.png" alt="SPARK" width="444" height="105"><small>/admin</small></a>
+    <div id="navList"></div>
+  </nav>
+  <div>
+    <header class="a-head">
+      <div class="bar"><button class="btn sm icon a-menu" id="menuBtn" type="button" aria-label="Izvēlne" aria-controls="nav" aria-expanded="false">☰</button><h1 id="title">Panelis</h1></div>
+      <div class="bar"><span class="note" id="who"></span><a class="btn sm" href="/api/auth/logout">Iziet</a><span class="note" id="draftInfo">Nav nepublicētu izmaiņu</span><a class="btn" id="prevBtn" href="#" target="_blank" rel="noopener" hidden>Priekšskatīt</a><button class="btn primary" type="button" id="pubBtn" disabled>Publicēt</button></div>
+    </header>
+    <main class="a-main" id="main"></main>
+  </div>
+</div>
+<script src="/admin/editor.js"></script>
+<script src="/admin/offers.js"></script>
+<script src="/admin/admin.js"></script>
+</body>
+</html>
