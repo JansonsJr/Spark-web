@@ -12,10 +12,10 @@ const offer = (x = {}) => ({ number: 'P-2026-001', revision: 2, status: 'updated
   net: 31556, vat_rate: 21, vat: 6626.76, gross: 38182.76, note: 'Pirmā rinda\n<i>otrā</i>', pdf_url: 'https://evil.example/x', ...x });
 const json = (b, status = 200) => () => new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } });
 const env = (url = 'https://crm.example', key = KEY) => { for (const [k, v] of [['CRM_URL', url], ['CRM_KEY', key]]) v ? process.env[k] = v : delete process.env[k]; };
-async function open(answer, { id = TOKEN, pdf, method = 'GET', headers = {} } = {}) {
-  const calls = [], r = { h: {}, code: 0, setHeader(k, v) { this.h[k.toLowerCase()] = v; }, status(c) { this.code = c; return this; }, send(b) { this.body = b; return this; } };
+async function open(answer, { id = TOKEN, pdf, method = 'GET', headers = {}, body } = {}) {
+  const calls = [], r = { h: {}, code: 0, setHeader(k, v) { this.h[k.toLowerCase()] = v; }, status(c) { this.code = c; return this; }, send(b) { this.body = b; return this; }, json(b) { this.body = b; return this; } };
   const log = console.error; console.error = () => {};
-  try { await page({ method, url: `/api/offer?id=${id}${pdf ? '&pdf=1' : ''}`, headers }, r, { now, fetch: async (u, i) => { calls.push([String(u), i]); return answer(); } }); } finally { console.error = log; }
+  try { await page({ method, body, url: `/api/offer?id=${id}${pdf ? '&pdf=1' : ''}`, headers }, r, { now, fetch: async (u, i) => { calls.push([String(u), i]); return answer(); } }); } finally { console.error = log; }
   return { ...r, calls };
 }
 env();
@@ -120,6 +120,35 @@ test('fixed test tokens reach the CRM; the old <number>-<32 hex> form does not',
 });
 test('only a 40-character token reaches the CRM', async () => {
   for (const id of [TOKEN + 'x', TOKEN.slice(1), '..%2F' + TOKEN.slice(5), TOKEN.slice(1) + '.']) { const r = await open(json(offer()), { id }); assert.equal(r.code, 404, id); assert.equal(r.calls.length, 0); }
+});
+const say = (body, answer = json({ ok: true, status: 'rejected' })) => open(answer, { method: 'POST', body });
+test('the client\'s answer goes to the CRM with revision and comment, the key stays on the server', async () => {
+  const r = await say({ event: 'rejected', revision: 2, comment: '  Par dārgu  ', name: 'x', extra: 1 }), [url, init] = r.calls[0];
+  assert.equal(r.code, 200); assert.deepEqual(r.body, { ok: true });
+  assert.equal(url, `https://crm.example/api/integration/v1/offers/${TOKEN}/events`); assert.equal(init.method, 'POST'); assert.equal(init.headers.authorization, 'Bearer ' + KEY);
+  assert.deepEqual(JSON.parse(init.body), { event: 'rejected', revision: 2, comment: 'Par dārgu' });
+  assert.deepEqual(JSON.parse((await say({ event: 'viewed', revision: 2 })).calls[0][1].body), { event: 'viewed', revision: 2 });
+});
+test('accepting is not possible until its meaning is decided, and bad input never reaches the CRM', async () => {
+  for (const b of [{ event: 'accepted', revision: 2 }, { event: 'toString', revision: 2 }, { event: 'rejected' }, { event: 'changes_requested', revision: 2 }, { event: 'changes_requested', revision: 2, comment: ' ' }, { event: 'rejected', revision: '2' }, { event: 'rejected', revision: 0 }, { event: 'rejected', revision: 2, comment: 'x'.repeat(2001) }, { event: 'rejected', revision: 2, comment: {} }, null, 'x'])
+    { const r = await say(b); assert.equal(r.code, 400, JSON.stringify(b)); assert.equal(r.calls.length, 0); }
+  assert.equal((await open(json({}), { method: 'POST', id: 'x', body: { event: 'viewed', revision: 1 } })).calls.length, 0);
+});
+test('an answer the CRM refuses is never reported as sent', async () => {
+  for (const code of ['stale_revision', 'already_answered', 'not_published']) { const r = await say({ event: 'rejected', revision: 1 }, json({ code, error: 'secret detail' }, 409)); assert.equal(r.code, 409); assert.deepEqual(r.body, { error: code }); }
+  assert.equal((await say({ event: 'rejected', revision: 1 }, json({}, 404))).code, 404);
+  for (const f of [json({}, 422), json({}, 500), json({ code: 'x' }, 409), json({ hi: 1 }), () => { throw new TypeError('x'); }]) { const r = await say({ event: 'changes_requested', revision: 1, comment: 'x' }, f); assert.equal(r.code, 503); assert.deepEqual(r.body, { error: 'unavailable' }); }
+});
+test('answer buttons are there only while the offer can be answered', async () => {
+  const has = b => ['changes_requested', 'rejected'].map(x => b.includes(`data-answer="${x}"`)), page = async x => (await open(json(offer(x)))).body;
+  assert.deepEqual(has(await page({})), [true, true]); assert.deepEqual(has(await page({ status: 'changes_requested', indicative: false })), [true, true]);
+  assert.deepEqual(has(await page({ status: 'requested', indicative: true })), [true, false]); // an unchecked offer cannot be declined, but the client can say what to change
+  const no = await page({ status: 'rejected' }); assert.deepEqual(has(no), [false, false]); assert.ok(no.includes('Jūs šo piedāvājumu noraidījāt'));
+  assert.deepEqual(has(await page({ status: 'accepted' })), [false, false]);
+  assert.ok((await page({})).includes('data-revision="2"'));
+});
+test('the CRM decides what is indicative, also for a status the site does not know', async () => {
+  assert.ok(!(await open(json(offer({ status: 'something_new', indicative: false })))).body.includes('Orientējoši kopā'));
 });
 const pdf = (b = '%PDF-1.7 x', type = 'application/pdf') => () => new Response(b, { headers: { 'content-type': type } });
 test('PDF comes through our server', async () => {

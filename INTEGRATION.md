@@ -37,5 +37,7 @@ Nothing is connected yet. No public API exists in the CRM. The showroom uses its
 - CRM 404 (JSON) = "Offer not found". Any other failure (no answer, 401, 403, 429, 5xx, wrong shape) = 503 "temporarily unavailable".
 - After `valid_until` (Riga date) the page shows no price or client, unless the offer was accepted.
 - "Save as PDF" prints the page itself (brandbook A4). `/offers/<token>/pdf` passes the CRM's own PDF through our server; it is not linked yet.
-- No Accept button and no `/events` call: the legal meaning is not decided.
+- **Client's answers.** The page POSTs `{event, revision, comment}` to its own address, the server passes it to `POST .../offers/{token}/events` (scope `offers:event`). `viewed`: once per version in a tab, from a visible page in a real browser; not for `/offers/<token>?preview`, so the seller's own look does not count if the CRM links there. `changes_requested` ("Vēlos izmaiņas", comment required, also on a requested offer) and `rejected` ("Nē, paldies", comment optional, confirmed offers only).
+- `409 stale_revision` reloads the page and keeps the client's text. Anything not delivered is shown as not sent, with the same words ready to e-mail.
+- No Accept button: its legal meaning is not decided. To add it: `accepted` in `EVENTS` (`crm.js`), a button in `offer.js`.
 - Tests: `node tools/crm-offers.test.mjs`.
