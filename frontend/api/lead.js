@@ -15,7 +15,7 @@ export function makeLead(b, host) {
     if (v.trim()) x[k] = v.trim();
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email || '')) throw bad('email');
-  x.name ||= x.email; // the configurator form asks only for an email, the CRM needs a name
+  if (!x.name) throw bad('name');
   const o = b.options ?? [];
   if (!Array.isArray(o) || o.length > 30 || o.some(s => typeof s !== 'string' || s.length > 255)) throw bad('options');
   if (o.length) x.options = o;

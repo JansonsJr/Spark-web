@@ -8,7 +8,6 @@ Enquiries: the website side is built. The forms on home, about and the configura
 v1 has no fields for these, so the website sends them as text:
 - colour, decking and options: `options`, Latvian label with the website code in brackets, e.g. `Krāsa: Jūrmala White (jurmala-white)`
 - configuration link and language: last lines of `message`
-- the configurator form asks no name, so `name` is the email there
 - consent is not sent: the forms collect none (the privacy policy relies on GDPR Art. 6(1)(b))
 
 All enquiries reach the CRM from Vercel's servers, so its limit of 10 a minute per IP counts all visitors together.

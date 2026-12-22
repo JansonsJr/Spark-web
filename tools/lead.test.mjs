@@ -16,9 +16,8 @@ process.env.CRM_URL = 'https://crm.eu/';
 assert.deepEqual((await call('GET')).body, { on: true });
 assert.equal((await call('POST', base)).code, 201);
 assert.deepEqual(sent, { url: 'https://crm.eu/api/public/v1/leads', body: { name: 'Anna', email: 'a@b.eu', message: 'Hi\n\nKonfigurācija: https://h.eu/explore#offer?config=a\nValoda: lv', model: 'ST330', options: ['Krāsa: X (jurmala-white)'] } });
-await call('POST', { email: 'a@b.eu' }); assert.equal(sent.body.name, 'a@b.eu');
 await call('POST', { ...base, website: 'spam' }); assert.equal(sent.body.website, 'spam'); // the CRM drops it
-for (const bad of [{ email: 'x' }, { name: 5 }, { message: 'x'.repeat(4001) }, { phone: '1'.repeat(51) }, { options: 'x' }, { options: Array(31).fill('x') }, { options: [{}] }, { link: 'https://evil.eu/' }, { link: 'x' }]) {
+for (const bad of [{ email: 'x' }, { name: ' ' }, { name: 5 }, { message: 'x'.repeat(4001) }, { phone: '1'.repeat(51) }, { options: 'x' }, { options: Array(31).fill('x') }, { options: [{}] }, { link: 'https://evil.eu/' }, { link: 'x' }]) {
   assert.equal((await call('POST', { ...base, ...bad })).code, 400, JSON.stringify(bad).slice(0, 60)); assert.equal(sent, null);
 }
 assert.equal((await call('POST', base, 'https://evil.eu')).code, 403);
