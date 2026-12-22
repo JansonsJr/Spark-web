@@ -1,6 +1,7 @@
+import { createHash } from 'node:crypto';
 // /api/lead: website enquiries -> SPARK-CRM `POST /api/public/v1/leads` (contract: INTEGRATION.md).
 //   GET  -> { on }   is the CRM connected? When not, the forms open the visitor's email app as before.
-//   POST { name, email, phone, interest, message, model, gelcoat, decking, options, configuration_url, locale, website } -> 201 { ok }
+//   POST { name, email, phone, interest, message, model, gelcoat, gelcoat_hex, decking, options, option_codes, configuration_url, locale, website } -> 201 { ok }
 // Env CRM_URL = the CRM tenant's https address, e.g. https://crm.example.com; CRM_KEY = its API key (scope leads:write). Either one missing = off.
 const LIMITS = { name: 255, email: 255, phone: 50, interest: 255, message: 5000, model: 50, gelcoat: 50, decking: 50, configuration_url: 500, locale: 5, website: 255 };
 
@@ -16,9 +17,15 @@ export function makeLead(b, host) {
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email || '')) throw bad('email');
   if (!x.name) throw bad('name');
-  const o = b.options ?? [];
-  if (!Array.isArray(o) || o.length > 30 || o.some(s => typeof s !== 'string' || s.length > 255)) throw bad('options');
-  if (o.length) x.options = o;
+  for (const k of ['options', 'option_codes']) {
+    const o = b[k] ?? [];
+    if (!Array.isArray(o) || o.length > 30 || o.some(s => typeof s !== 'string' || s.length > 255)) throw bad(k);
+    if (o.length) x[k] = o;
+  }
+  if (b.gelcoat_hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(b.gelcoat_hex)) throw bad('gelcoat_hex');
+    x.gelcoat_hex = b.gelcoat_hex;
+  }
   if (x.configuration_url) {
     let u; try { u = new URL(x.configuration_url); } catch {}
     if (!u || !/^https?:$/.test(u.protocol) || u.host !== host) throw bad('configuration_url');
@@ -40,8 +47,10 @@ export default async function handler(req, res, deps = {}) {
   if (origin !== host) return res.status(403).json({ error: 'bad_origin' });
   let lead;
   try { lead = makeLead(req.body || {}, host); } catch (e) { return res.status(400).json({ error: 'bad_field', field: e.field }); }
+  const body = JSON.stringify(lead);
   try {
-    const r = await (deps.fetch || fetch)(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', authorization: 'Bearer ' + process.env.CRM_KEY }, body: JSON.stringify(lead), redirect: 'error', signal: AbortSignal.timeout(8000) });
+    const r = await (deps.fetch || fetch)(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', authorization: 'Bearer ' + process.env.CRM_KEY,
+      'idempotency-key': createHash('sha256').update(body).digest('hex') }, body, redirect: 'error', signal: AbortSignal.timeout(8000) });
     if (r.status === 201) {
       console.log('CRM lead accepted, limit per minute:', r.headers.get('x-ratelimit-limit')); // 300 = CRM_KEY recognised, 10 = not
       return res.status(201).json({ ok: true });
