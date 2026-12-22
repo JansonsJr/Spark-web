@@ -1,0 +1,121 @@
+// Client offers: builds the frozen offer record from a configurator link and renders the client page.
+// Prices, names and specs come from window.SPARK in explore.html (the one place the site keeps them) and are copied
+// into the record, so a later price change never alters an offer that was already sent.
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { randomBytes } from 'node:crypto';
+
+const bad = field => Object.assign(new Error('bad ' + field), { code: 'bad_field', field });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const ID = /^[a-z0-9-]{1,24}-[a-f0-9]{32}$/;
+export const today = (now = Date.now()) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Riga' }).format(now); // YYYY-MM-DD
+export const state = (o, now) => o.revoked ? 'revoked' : today(now) > o.validUntil ? 'expired' : 'live';
+
+let cat;
+export function catalogue() {
+  if (cat) return cat;
+  const html = fs.readFileSync(new URL('../../explore.html', import.meta.url), 'utf8');
+  const a = html.indexOf('window.SPARK = {'), b = html.indexOf('window.SPARK.visualisation', a);
+  if (a < 0 || b < 0) throw new Error('catalogue not found in explore.html');
+  const box = { window: {} };
+  vm.runInNewContext(html.slice(a, b), box, { timeout: 1000 });
+  return cat = JSON.parse(JSON.stringify(box.window.SPARK));
+}
+
+// Accepts any configurator or offer link of the site. Same defaults as readRoute() in explore.html.
+export function readLink(link, d = catalogue()) {
+  let hash = ''; try { hash = new URL(link).hash; } catch { throw bad('link'); }
+  if (!/^#(configurator|offer)\?/.test(hash)) throw bad('link');
+  const p = new URLSearchParams(hash.split('?')[1]);
+  if (p.get('model') === 'st270') throw Object.assign(new Error('st270'), { code: 'no_price' });
+  if (p.has('id') || !p.has('config')) throw bad('link');
+  const raw = p.get('config'); let ids;
+  try { ids = raw.startsWith('[') ? JSON.parse(raw) : raw.split(',').filter(Boolean); } catch { throw bad('link'); }
+  if (!Array.isArray(ids) || ids.some(i => !d.options.some(o => o.id === i))) throw bad('link');
+  ids = [...new Set(ids)];
+  if (ids.includes('softNonskidStandard') && ids.includes('softNonskidCustom')) throw bad('link');
+  const customHull = ids.includes('hullCustomColour'), ownDeck = ids.includes('softNonskidCustom');
+  const custom = /^[0-9a-f]{6}$/i.test(p.get('custom') || '') ? '#' + p.get('custom').toLowerCase() : null;
+  if (customHull && !custom) throw bad('link');
+  const hull = d.colours.find(c => c.id === p.get('colour')) || d.colours[0];
+  const deck = ids.includes('softNonskidStandard') && d.deckColours.find(c => c.id === p.get('deck')) || d.deckColours[0];
+  return { ids, customHull, ownDeck, hull: customHull ? { id: null, hex: custom, en: 'Custom colour', lv: 'Individuāla krāsa' } : hull,
+    deck: ownDeck ? { id: 'own', hex: '#b0783f', en: 'Own design', lv: 'Savs dizains' } : deck };
+}
+
+const text = (v, field, max, need = true) => { const s = String(v ?? '').trim(); if ((need && !s) || s.length > max || /[\r\n]/.test(s)) throw bad(field); return s; };
+const picture = (v, field) => { if (typeof v !== 'string' || v.length > 1.5e6 || !/^data:image\/(webp|png);base64,[A-Za-z0-9+/=]+$/.test(v)) throw bad(field); return v; };
+
+export function makeOffer(b, user, now = Date.now()) {
+  const d = catalogue(), lang = b.lang === 'lv' ? 'lv' : 'en', c = readLink(b.link, d);
+  const no = text(b.no, 'no', 24); if (!/^[A-Za-z0-9-]+$/.test(no)) throw bad('no');
+  const day = today(now), validUntil = String(b.validUntil || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(validUntil) || new Date(validUntil + 'T00:00:00Z').toJSON()?.slice(0, 10) !== validUntil || validUntil < day) throw bad('validUntil');
+  const email = text(b.email, 'email', 120); if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) throw bad('email');
+  const phone = text(b.phone, 'phone', 30); if (!/^[+\d ()-]+$/.test(phone)) throw bad('phone');
+  const chosen = d.options.filter(o => c.ids.includes(o.id));
+  const edit = new URLSearchParams({ lang, config: c.ids.join(',') });
+  if (c.hull.id) edit.set('colour', c.hull.id); else edit.set('custom', c.hull.hex.slice(1));
+  if (c.ids.includes('softNonskidStandard')) edit.set('deck', c.deck.id);
+  return {
+    v: 1, id: `${no.toLowerCase()}-${randomBytes(16).toString('hex')}`, no, lang, model: 'ST330', client: text(b.client, 'client', 80),
+    created: day, validUntil, delivery: text(b.delivery, 'delivery', 80, false), contact: { name: text(b.contact, 'contact', 80), phone, email }, by: user.email, revoked: null,
+    hull: { name: c.hull[lang], hex: c.hull.hex, id: c.hull.id }, deck: { name: c.deck[lang], hex: c.deck.hex, id: c.deck.id },
+    wheels: c.ids.includes('railblazaBeachWheel'), bags: c.ids.includes('meshBagsSet'),
+    base: d.base, items: chosen.map(o => ({ name: o[lang], price: o.price, from: !!o.from })), total: chosen.reduce((s, o) => s + (o.price || 0), d.base),
+    specs: d.specs.map(([en, lv, rows]) => ({ name: lang === 'lv' ? lv : en, rows: rows.map(r => [lang === 'lv' ? r[1] : r[0], r[2]]) })),
+    standard: d.standard.map(s => lang === 'lv' ? s[1] : s[0]), edit: (lang === 'lv' ? '/lv' : '') + '/explore#configurator?' + String(edit).replace(/%2C/g, ','),
+    pics: c.customHull ? { main: picture(b.pics?.main, 'pics'), side: picture(b.pics?.side, 'pics') } : null // no ready render: made from the 3D model in /admin
+  };
+}
+
+const T = {
+  en: { personal: 'Personal offer', offer: 'Offer', no: 'Offer no.', for: 'Prepared for', valid: 'Valid until', your: 'Your', cfg: 'Configuration', hull: 'Hull', deck: 'Deck', base: 'ST330 base boat', from: 'from', incl: 'Included',
+    delivery: 'Delivery', tba: 'To be agreed', total: 'Total, excl. VAT', item: 'Item', price: 'Price, excl. VAT', reply: 'Reply to this offer', edit: 'Edit configuration', copy: 'Copy link', pdf: 'Save as PDF', v3: 'View in 3D', ar: 'View in AR',
+    tech: 'Technical data', std: 'Standard equipment', note: 'Speed, range and time are subject to change. Measured with the boat and one driver on calm water.', approx: 'Colours are approximate.', contact: 'Your contact', page: 'Page', alt: 'side view',
+    gone: { expired: ['This offer has expired.', 'Prices and availability may have changed. Your SPARK manager will send you an updated offer.'], revoked: ['This offer is no longer available.', 'Your SPARK manager will send you an updated offer.'], none: ['Offer not found.', 'Check that the link is complete, or contact SPARK.'] }, ask: 'Contact SPARK' },
+  lv: { personal: 'Personīgs piedāvājums', offer: 'Piedāvājums', no: 'Piedāvājums nr.', for: 'Sagatavots:', valid: 'Derīgs līdz', your: 'Jūsu', cfg: 'Komplektācija', hull: 'Korpuss', deck: 'Klājs', base: 'ST330 bāzes laiva', from: 'no', incl: 'Iekļauts',
+    delivery: 'Piegāde', tba: 'Pēc vienošanās', total: 'Kopā, bez PVN', item: 'Pozīcija', price: 'Cena, bez PVN', reply: 'Atbildēt uz piedāvājumu', edit: 'Mainīt komplektāciju', copy: 'Kopēt saiti', pdf: 'Saglabāt PDF', v3: 'Skatīt 3D', ar: 'Skatīt AR',
+    tech: 'Tehniskie dati', std: 'Standarta aprīkojums', note: 'Ātrums, distance un laiks var mainīties. Mērīts ar laivu un vienu vadītāju mierīgā ūdenī.', approx: 'Krāsas ir aptuvenas.', contact: 'Jūsu kontakts', page: 'Lapa', alt: 'sānskats',
+    gone: { expired: ['Šis piedāvājums vairs nav spēkā.', 'Cenas un pieejamība var būt mainījušās. Jūsu SPARK pārstāvis nosūtīs jaunu piedāvājumu.'], revoked: ['Šis piedāvājums vairs nav pieejams.', 'Jūsu SPARK pārstāvis nosūtīs jaunu piedāvājumu.'], none: ['Piedāvājums nav atrasts.', 'Pārbaudiet, vai saite ir pilna, vai sazinieties ar SPARK.'] }, ask: 'Sazināties ar SPARK' }
+};
+const COMPANY = ['SPARK Technologies LTD', 'Traleru street 30, Rīga, LV-1030, Latvia'];
+export const money = (n, lang) => lang === 'lv' ? String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0€' : '€' + n.toLocaleString('en-US');
+const dmy = s => s.split('-').reverse().join('.');
+const V = '1'; // raise when offer-page.css or offer-page.js changes
+
+const shell = (lang, title, body) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer"><title>${esc(title)}</title><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/offer-page.css?v=${V}"><link rel="icon" href="/icons/icon-192.png"></head><body>${body}</body></html>`;
+const top = tag => `<div class="top"><img src="/media/spark-logo.png" alt="SPARK" width="444" height="105"><span class="eyebrow">${tag}</span></div>`;
+
+// Expired, withdrawn or unknown: no client name, no configuration and no price in the page source.
+export function gonePage(why, o) {
+  const lang = o?.lang || 'en', t = T[lang], [h, p] = t.gone[why], c = o?.contact || { name: 'SPARK', phone: '+371 29 990 568', email: 'sales@sparkboats.eu' };
+  return shell(lang, 'SPARK', `<div class="web"><section class="cover gone">${top(t.offer)}<div><h1>${h}</h1><p>${p}</p><div class="act"><a class="btn w" href="mailto:${esc(c.email)}${o ? '?subject=' + encodeURIComponent(t.no + ' ' + o.no) : ''}">${t.ask}</a></div></div><div class="meta"><div><b>${esc(c.name)}</b><p>${esc(c.phone)} · ${esc(c.email)}</p></div></div></section></div>`);
+}
+
+export function offerPage(o) {
+  const t = T[o.lang], e = esc, m = n => money(n, o.lang), vd = o.deck.id;
+  const pic = v => `/media/boats/st330-${o.hull.id}-${vd}-${v}.webp?v=9`;
+  const main = e(o.pics ? o.pics.main : pic('config')), side = e(o.pics ? o.pics.side : pic('side'));
+  const layers = o.pics ? '' : [['net', o.bags], ['wheels', o.wheels]].filter(x => x[1]).map(([n]) => `<img src="/media/boats/st330-${n}-config.webp?v=9" alt="">`).join('');
+  const boat = `<div class="pic"><img src="${main}" alt="SPARK ST330">${layers}</div>`;
+  const rows = [[t.base, m(o.base)], ...o.items.map(i => [i.name, i.price ? (i.from ? t.from + ' ' : '') + m(i.price) : t.incl]), [t.delivery, o.delivery || t.tba]];
+  const sw = `<div class="sw"><div><i style="background:${e(o.hull.hex)}"></i><span><small>${t.hull}</small>${e(o.hull.name)}</span></div><div><i style="background:${e(o.deck.hex)}"></i><span><small>${t.deck}</small>${e(o.deck.name)}</span></div></div>`;
+  const specs = `<div class="specs">${o.specs.map(g => `<div><h3>${e(g.name)}</h3>${g.rows.map(r => `<div class="r"><span>${e(r[0])}</span><span>${e(r[1])}</span></div>`).join('')}</div>`).join('')}</div><p class="note">${t.note}</p><h3>${t.std}</h3><ul class="std">${o.standard.map(s => `<li>${e(s)}</li>`).join('')}</ul>`;
+  const lock = `<h1 class="lock"><img src="/media/spark-wordmark.svg" alt="SPARK"><span>ST330</span></h1>`;
+  const subj = encodeURIComponent(`${t.no} ${o.no}`), c = o.contact, valid = `${t.valid} ${dmy(o.validUntil)}`;
+  const head = s => `<div class="head"><img src="/media/spark-logo-dark-v2.png" alt="SPARK"><span class="eyebrow">${t.offer} ${e(o.no)} · ${s}</span></div>`;
+  const foot = n => `<div class="foot"><div><small>${COMPANY[0]}</small>${COMPANY[1]} · sparkboats.eu</div><div><small>${t.contact}</small>${e(c.name)} · ${e(c.phone)} · ${e(c.email)}</div><div class="pg"><small>${t.page}</small>${n} / 3</div></div>`;
+  const build = e(JSON.stringify({ hull: o.hull.hex, deck: o.deck.hex, own: vd === 'own', wheels: o.wheels, bags: o.bags }));
+  return shell(o.lang, `SPARK ${t.offer} ${o.no}`, `<div class="web"><section class="cover">${top(t.personal)}<div><div class="eyebrow">${t.no} ${e(o.no)}</div>${lock}</div>
+<img class="boat" src="${side}" alt="SPARK ST330, ${t.alt}"><div class="meta"><div><b>${t.for} ${e(o.client)}</b><p>${dmy(o.created)} · ${valid}</p></div></div></section>
+<section class="two"><div><div class="stage" id="stage">${boat}</div><div class="view"><button class="btn" type="button" id="v3" aria-pressed="false">${t.v3}</button><button class="btn" type="button" id="ar">${t.ar}</button></div><p class="note" id="vn" role="status">${t.approx}</p>${sw}</div>
+<div><div class="eyebrow">${t.cfg}</div><h2>${t.your} ST330.</h2>${rows.map(r => `<div class="r"><span>${e(r[0])}</span><span>${e(r[1])}</span></div>`).join('')}<div class="tot"><span>${t.total}</span><strong>${m(o.total)}</strong></div>
+<div class="act"><a class="btn p" href="mailto:${e(c.email)}?subject=${subj}">${t.reply}</a><a class="btn" href="${e(o.edit)}" target="_blank" rel="noopener">${t.edit}</a><button class="btn" type="button" id="copy">${t.copy}</button><button class="btn" type="button" id="pdf">${t.pdf}</button></div><p class="note" id="pn" role="status"></p></div></section>
+<section class="tech"><div class="eyebrow">ST330</div><h2>${t.tech}.</h2>${specs}</section>
+<section class="end"><div><small>${t.contact}</small>${e(c.name)}<br><a href="tel:${e(c.phone.replace(/[^+\d]/g, ''))}">${e(c.phone)}</a> · <a href="mailto:${e(c.email)}">${e(c.email)}</a></div><div><small>${COMPANY[0]}</small>${COMPANY[1]}</div></section></div>
+<div class="doc" aria-hidden="true"><div class="page dark"><div class="head"><img src="/media/spark-logo.png" alt=""></div><div class="mid"><div class="eyebrow">${t.offer}</div>${lock}<img class="boat" src="${side}" alt=""></div><div class="meta"><b>${t.for} ${e(o.client)}</b><p>${dmy(o.created)} · ${t.no} ${e(o.no)}</p><p>sparkboats.eu</p></div></div>
+<div class="page${o.items.length > 8 ? ' full' : ''}">${head(t.cfg)}<h2>${t.your} ST330.</h2><p class="lead">${valid}</p>${boat}${sw}<table><tr><th>${t.item}</th><th>${t.price}</th></tr>${rows.map(r => `<tr><td>${e(r[0])}</td><td>${e(r[1])}</td></tr>`).join('')}<tr class="total"><td>${t.total}</td><td>${m(o.total)}</td></tr></table>${foot(2)}</div>
+<div class="page">${head(t.tech)}<h2>${t.tech}.</h2>${specs}${foot(3)}</div></div>
+<script src="/offer-page.js?v=${V}" data-build="${build}"></script>`);
+}

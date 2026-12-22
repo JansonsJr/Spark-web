@@ -1,6 +1,11 @@
 {
   "framework": null,
   "cleanUrls": true,
+  "functions": {
+    "api/offers.js": {
+      "includeFiles": "explore.html"
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",
@@ -111,6 +116,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/offers/:id",
+      "destination": "/api/offer?id=:id"
+    },
     {
       "source": "/CRM",
       "destination": "/crm-entry.html"

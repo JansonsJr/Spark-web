@@ -4,15 +4,16 @@ import { currentUser } from './session.js';
 
 export const CAN_EDIT = ['admin', 'editor'];
 
-export async function guard(req, res, { write = false } = {}) {
+export async function guard(req, res, { write = false, roles = null } = {}) {
   res.setHeader('Cache-Control', 'no-store');
   const u = await currentUser(req.headers.cookie, process.env).catch(() => null);
   if (!u) { res.status(401).json({ error: 'signed_out' }); return null; }
+  if (roles && !roles.includes(u.role)) { res.status(403).json({ error: 'role' }); return null; }
   if (!write) return u;
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   let origin = null; try { origin = new URL(req.headers.origin).host; } catch {}
   if (origin !== host || req.headers['x-spark-admin'] !== '1') { res.status(403).json({ error: 'bad_origin' }); return null; }
-  if (!CAN_EDIT.includes(u.role)) { res.status(403).json({ error: 'role' }); return null; }
+  if (!roles && !CAN_EDIT.includes(u.role)) { res.status(403).json({ error: 'role' }); return null; }
   return u;
 }
 
