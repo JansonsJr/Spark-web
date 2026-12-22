@@ -108,12 +108,15 @@ Līgums starp abām pusēm ir `INTEGRATION.md` (šeit) un `docs/SHOWROOM-INTEGRA
 - Vēl nav: ST270 (nav cenas), demo laiva, atlaides, "Accept offer", pārsūtīšana uz CRM.
 - Testi: `node tools/offers.test.mjs`.
 
-## Ieeja /admin (2026-12-22)
-- `/admin` = izvēle pēc Google pieteikšanās: **Vietne** (`/admin/vietne`, līdzšinējais panelis; vecās saites `/admin#…` pārsūta uz turieni), **CRM** (env `CRM_URL`, CRM ir sava pieteikšanās; bez adreses kartīte rāda, ka tā nav iestatīta), **Brends** (env `BRAND_URL` uz brandbook PDF, piem. Google Drive tikai sparkboats.eu; bez tā atver /admin brendbuka standartus). Adreses dod `api/links.js` tikai pieteikušamies, tikai https. PDF repo neliek, jo repo ir publisks.
+## Ieeja /admin (2026-12-22, kā "SPARK zīmola pārvaldība")
+- `/admin-login`: pieteikšanās ekrāns zīmola pārvaldības izskatā (pa kreisi tumšs ar trim rindām, pa labi balts). Izvēle **Vietne / CRM / Brends**, tad "Ienākt ar Google". Izvēle iet Google `state` sīkdatnē (`?to=`), pēc pieteikšanās `destination()` (`api/_lib/session.js`) aizved uz to.
+- `/admin` = sākums zīmola pārvaldības `#sakums` izskatā: sānu izvēlne, trīs kartītes, "Savienojumi" (`api/home.js`: vai iestatīts CRM_URL, GITHUB_TOKEN; adreses nedod). Panelis ir `/admin/vietne`; vecās saites `/admin#…` pārsūta uz turieni.
+- CRM un Brends iet caur `/api/go?to=crm|brand`: bez pieteikšanās uz Google, pēc tās uz env `CRM_URL` (tikai https; bez tā `/admin-login?e=nocrm`) vai `BRAND_URL` (ja nav, zīmola pārvaldības saite). CRM adrese publiskajās lapās nav redzama. CRM ir sava pieteikšanās. PDF repo neliek, jo repo ir publisks.
 
 ## Faili
 
-- `frontend/admin/index.html`: karkass (izvēlne, galvene, sadaļas).
+- `frontend/admin/index.html`: sākums (Vietne / CRM / Brends).
+- `frontend/admin/vietne.html`: vietnes panelis (izvēlne, galvene, sadaļas).
 - `frontend/admin/admin.js`: sadaļu saraksts un maršruti (`#panelis`, `#dizaineris`, …).
 - `frontend/admin/brand.css`: brandbook stili.
 - `frontend/vercel.json`: `/admin` saņem `noindex`, `no-store`, `X-Frame-Options: DENY`.

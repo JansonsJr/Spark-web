@@ -30,7 +30,7 @@ const st=await S.verify(stVal,SECRET);
 const idt=claims=>'h.'+Buffer.from(JSON.stringify(claims)).toString('base64url')+'.s';
 const good={iss:'https://accounts.google.com',aud:'cid.apps',exp:Date.now()/1000+300,nonce:st.nonce,email:'Oto@sparkboats.eu',email_verified:true,hd:'sparkboats.eu',name:'Oto'};
 const run=async(claims,{state=st.state,cookie=stVal,ok:okResp=true}={})=>{const r=mkres();await cb.default({url:`/api/auth/callback?code=c1&state=${state}`,headers:{host:'sparkboats.vercel.app',cookie:'__Host-spark_oauth='+encodeURIComponent(cookie)}},r,async(url,opt)=>{assert.equal(url,'https://oauth2.googleapis.com/token');assert.match(String(opt.body),/client_secret=sec/);return{ok:okResp,json:async()=>({id_token:idt(claims)})}});return r};
-let r=await run(good);ok(r.loc==='/admin'&&Array.isArray(r.h['set-cookie'])&&r.h['set-cookie'][1].startsWith('__Host-spark_admin='),'callback success');
+let r=await run(good);ok(r.loc==='/admin/vietne'&&Array.isArray(r.h['set-cookie'])&&r.h['set-cookie'][1].startsWith('__Host-spark_admin='),'callback success');
 const sess=decodeURIComponent(r.h['set-cookie'][1].split(';')[0].split('=').slice(1).join('='));
 ok((await run(good,{state:'bad'})).loc.endsWith('e=state'),'bad state');
 ok((await run(good,{cookie:''})).loc.endsWith('e=state'),'no state cookie');

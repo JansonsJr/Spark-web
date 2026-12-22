@@ -120,14 +120,36 @@ ok(r.code === 200 && mc.files[nn] && !mc.files['index.html'].includes(pic) && mc
   r = mkres(); await pv(await req('GET', { url: '/api/preview?page=../vercel.json' }), r, { gh }); ok(r.code === 400, 'preview: only site pages');
   r = mkres(); await pv(await req('GET', { url: '/api/preview?page=index.html', email: null }), r, { gh }); ok(r.code === 401, 'preview: needs session');
 }
-// 8. entrance links (CRM_URL, BRAND_URL) only after sign-in, https only
+// 8. one entrance: where to go after Google sign-in (CRM address only after sign-in)
 {
-  const links = (await import(new URL('api/links.js', F))).default;
-  let r = mkres(); await links(await req('GET', { url: '/api/links', email: null }), r); ok(r.code === 401, 'links need session');
-  process.env.CRM_URL = 'https://pool-x.trycloudflare.com'; process.env.BRAND_URL = 'javascript:alert(1)';
-  r = mkres(); await links(await req('GET', { url: '/api/links' }), r);
-  ok(r.body.crm === 'https://pool-x.trycloudflare.com/' && r.body.brand === null, 'links: https only');
-  delete process.env.CRM_URL; delete process.env.BRAND_URL;
-  r = mkres(); await links(await req('GET', { url: '/api/links' }), r); ok(r.body.crm === null, 'links: unset');
+  const login = (await import(new URL('api/auth/login.js', F))).default, go = (await import(new URL('api/go.js', F))).default;
+  Object.assign(process.env, { GOOGLE_CLIENT_ID: 'cid' });
+  const lr = mkres(); lr.redirect = (c, u) => (lr.code = c, lr.loc = u, lr);
+  await login({ url: '/api/auth/login?to=crm', headers: { host: 'sparkboats.vercel.app' } }, lr);
+  const st = await S.verify(decodeURIComponent(lr.h['set-cookie'].split(';')[0].split('=').slice(1).join('=')), SECRET);
+  ok(st.to === 'crm', 'login keeps the chosen place');
+  const lr2 = mkres(); lr2.redirect = (c, u) => (lr2.code = c, lr2.loc = u, lr2);
+  await login({ url: '/api/auth/login?to=https://evil', headers: { host: 'x' } }, lr2);
+  ok((await S.verify(decodeURIComponent(lr2.h['set-cookie'].split(';')[0].split('=').slice(1).join('=')), SECRET)).to === 'site', 'unknown place -> site');
+  const run = async (to, email) => { const r = mkres(); r.redirect = (c, u) => (r.code = c, r.loc = u, r); await go(await req('GET', { url: '/api/go?to=' + to, email }), r); return r.loc; };
+  ok(await run('crm', null) === '/api/auth/login?to=crm', 'go without session -> Google');
+  ok(await run('crm') === '/admin-login?e=nocrm', 'CRM not set');
+  process.env.CRM_URL = 'https://pool-x.trycloudflare.com';
+  ok(await run('crm') === 'https://pool-x.trycloudflare.com/' && await run('site') === '/admin/vietne' && (await run('brand')).startsWith('https://claude.ai/artifact/'), 'go after sign-in');
+  ok(!fs.readFileSync(new URL('admin-login.html', F), 'utf8').includes('trycloudflare'), 'no CRM address in the public page');
+  delete process.env.CRM_URL;
 }
 console.log('passed', n);
+{ // 9. start screen: only after sign-in, gives no addresses
+  const home = (await import(new URL('api/home.js', F))).default;
+  process.env.CRM_URL = 'https://pool-x.trycloudflare.com';
+  const res = () => { const r = { c: 0, b: null, h: {} }; r.status = c => (r.c = c, r); r.json = b => (r.b = b, r); r.setHeader = (k, v) => r.h[k] = v; r.end = () => r; return r; };
+  let r = res(); await home({ headers: {}, url: '/api/home' }, r);
+  ok(r.c === 401, 'home needs sign-in');
+  const s = await (await import(new URL('api/_lib/session.js', F))).sign({ email: 'oto@sparkboats.eu', name: 'Oto', exp: Date.now() + 1e6 }, process.env.SESSION_SECRET);
+  r = res(); await home({ headers: { cookie: '__Host-spark_admin=' + encodeURIComponent(s) }, url: '/api/home' }, r);
+  ok(r.c === 200 && r.b.crm === true && !JSON.stringify(r.b).includes('trycloudflare'), 'home shows status, no address');
+  const idx = fs.readFileSync(new URL('admin/index.html', F), 'utf8');
+  ok(idx.includes('/api/go?to=crm') && !idx.includes('trycloudflare'), 'start screen links via /api/go');
+  console.log('start screen ok');
+}
