@@ -20,7 +20,7 @@ async function pics(link){
   const cfg=p.get('config')||'',hex=p.get('custom');
   if(!cfg.includes('hullCustomColour')||!/^[0-9a-f]{6}$/i.test(hex||''))return null;
   const own=cfg.includes('softNonskidCustom'),deck=own?'#b0783f':cfg.includes('softNonskidStandard')&&{'dark-grey':'#4a4f53',black:'#1c1e20'}[p.get('deck')]||'#b8bcbc';
-  if(!window.boat3d)await script('/boat-3d.js?v=1');
+  if(!window.boat3d)await script('/boat-3d.js?v=2');
   const {mv,ready}=boat3d({hull:'#'+hex.toLowerCase(),deck,own,wheels:cfg.includes('railblazaBeachWheel'),bags:cfg.includes('meshBagsSet')});
   mv.setAttribute('shadow-intensity','0');mv.style.cssText='position:fixed;left:0;top:0;width:1200px;height:939px;opacity:0;pointer-events:none;z-index:-1';document.body.append(mv);
   try{

@@ -1,9 +1,9 @@
 'use strict';
-// The ST330 3D model in one client's colours. Used by the offer page and by /admin (pictures for a custom hull colour).
+// The ST330 (or build.model 'ST270') 3D model in one client's colours. Used by the offer page and by /admin (pictures for a custom hull colour).
 // Same viewer, model and material names as applyViz() in explore.html.
 window.boat3d=function(build){
   const mv=document.createElement('model-viewer');
-  for(const [k,v] of Object.entries({src:'/models/st330-v14.glb',alt:'SPARK ST330 3D','camera-controls':'','touch-action':'pan-y',ar:'','ar-modes':'webxr quick-look scene-viewer','ar-scale':'auto','camera-orbit':'215deg 58deg 78%','shadow-intensity':'1','environment-image':'neutral','interaction-prompt':'none'}))mv.setAttribute(k,v);
+  for(const [k,v] of Object.entries({src:build.model==='ST270'?'/models/st270-v15.glb':'/models/st330-v14.glb',alt:`SPARK ${build.model||'ST330'} 3D`,'camera-controls':'','touch-action':'pan-y',ar:'','ar-modes':'webxr quick-look scene-viewer','ar-scale':'auto','camera-orbit':'215deg 58deg 78%','shadow-intensity':'1','environment-image':'neutral','interaction-prompt':'none'}))mv.setAttribute(k,v);
   mv.innerHTML='<button slot="ar-button" hidden></button>';
   function paint(){
     const mat=n=>mv.model.materials.find(x=>x.name===n),h=build.hull,t=build.deck,own=build.own;
