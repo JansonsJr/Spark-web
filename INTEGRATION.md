@@ -35,3 +35,15 @@ Sent: `name`, `email`, `phone`, `interest`, `message`, `model`, `gelcoat` and `d
 - Where the CRM is hosted (needed for `CRM_URL`).
 - Lead destination and who follows up (Oto).
 - Showroom domain for CORS.
+
+## Client offers (website side built 2026-12-22, not live)
+`/offers/<token>`: 40 letters and digits (hyphens only in the CRM's fixed test tokens), case-sensitive, made by the CRM. `api/offer.js` + `api/_lib/crm.js` read `GET {CRM_URL}/api/integration/v1/offers/{token}` with `CRM_KEY` (scope `offers:read`) on every opening. The website stores nothing. The older `/offers/<number>-<32 hex>` still opens offers stored by the website.
+
+- **From the CRM:** number, revision, update date, client name, lines, quantities, totals, VAT, note, valid until. **From the site:** pictures, colour names, technical data. Never the site's prices.
+- `status` other than `online`, `updated`, `accepted`, `rejected` (planned: `requested`) = "Your configuration" with an indicative total.
+- Optional fields the page already understands, the CRM sends them from its next version: `locale` (`lv` | `en`; none = LV), `lines[].code` (`base`, `hull`, `deck` or a website option code; the site then names the line in the page language, otherwise the CRM's `name` is shown), `configuration.gelcoat_hex` (custom hull: 3D and pictures in that colour), `seller {name, phone, email}` (none = general SPARK contact).
+- CRM 404 (JSON) = "Offer not found". Any other failure (no answer, 401, 403, 429, 5xx, wrong shape) = 503 "temporarily unavailable".
+- After `valid_until` (Riga date) the page shows no price or client, unless the offer was accepted.
+- "Save as PDF" prints the page itself (brandbook A4). `/offers/<token>/pdf` passes the CRM's own PDF through our server; it is not linked yet.
+- No Accept button and no `/events` call: the legal meaning is not decided.
+- Tests: `node tools/crm-offers.test.mjs`.

@@ -2,6 +2,9 @@
   "framework": null,
   "cleanUrls": true,
   "functions": {
+    "api/offer.js": {
+      "includeFiles": "explore.html"
+    },
     "api/offers.js": {
       "includeFiles": "explore.html"
     }
@@ -116,6 +119,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/offers/:id/pdf",
+      "destination": "/api/offer?id=:id&pdf=1"
+    },
     {
       "source": "/offers/:id",
       "destination": "/api/offer?id=:id"
