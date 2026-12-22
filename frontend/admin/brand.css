@@ -65,7 +65,7 @@ code{font-size:.9em;overflow-wrap:anywhere}
 
 /* fields */
 label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
-input[type=text],input[type=email],input[type=url],input[type=number],select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:0;background:var(--card);min-height:44px}
+input[type=text],input[type=email],input[type=url],input[type=number],input[type=date],select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:0;background:var(--card);min-height:44px}
 input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none}
 .field{margin-bottom:12px}
 

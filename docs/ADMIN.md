@@ -96,6 +96,18 @@ Līgums starp abām pusēm ir `INTEGRATION.md` (šeit) un `docs/SHOWROOM-INTEGRA
 - **Publicēšana** (Jansons 2026-12-21: `main` ir vienīgais produkcijas avots): poga "Publicēt" (tikai admin) sapludina `cms-draft` zarā `main` (`api/publish.js`), Vercel Git integrācija no `main` izveido produkciju. Pēc publicēšanas melnraksts nākamajā saglabāšanā sāk no jauna no `main`. Citi darbi pirms publicēšanas arī jāsapludina `main`. Priekšskatījuma saite: env `CMS_PREVIEW_URL` (cms-draft zara Vercel adrese).
 - Testi: `node tools/admin-content.test.mjs` (46 pārbaudes, GitHub aizstāts ar lokāliem failiem).
 
+## Klientu piedāvājumu saites (uzbūvēts, Jansons 2026-12-22: "Tagad, bez CRM")
+
+- `/admin#piedavajumi` (admin un sales): konfiguratora saite + klients, numurs, termiņš → `POST /api/offers` → `/offers/<numurs>-<128 bitu atslēga>`.
+- Serveris nolasa cenas un datus no `window.SPARK` (`explore.html`) un iesaldē tos ierakstā. Vēlāka cenu maiņa nosūtītu piedāvājumu nemaina.
+- Klienta lapa (`api/offer.js`, `api/_lib/offer.js`, `offer-page.css/js`): ekrānā tīmekļa lapa, drukā brandbook PDF, 3 lapas, no tā paša HTML. 3D un AR ielādējas tikai pēc pogas.
+- Konfiguratora PDF (`pdfDoc()` failā `explore.html`) izmanto to pašu `offer-page.css`: vāks, komplektācija, tehniskie dati. Maini CSS vienā vietā, skaties abus.
+- Pēc termiņa (Rīgas laiks) vai atsaukšanas lapā vairs nav ne cenas, ne klienta, ne komplektācijas. `noindex`, `no-store`, `no-referrer`.
+- Individuālai korpusa krāsai gatavu attēlu nav: /admin tos uztaisa no 3D modeļa (`boat-3d.js`) un saglabā piedāvājumā.
+- Dati: privāta Vercel Blob krātuve, `offers/<id>.json`. Klientu dati nekad nav Git. Vide: `BLOB_READ_WRITE_TOKEN` (vai `BLOB_STORE_ID` ar OIDC), ko Vercel ieliek, pieslēdzot krātuvi.
+- Vēl nav: ST270 (nav cenas), demo laiva, atlaides, "Accept offer", pārsūtīšana uz CRM.
+- Testi: `node tools/offers.test.mjs`.
+
 ## Faili
 
 - `frontend/admin/index.html`: karkass (izvēlne, galvene, sadaļas).

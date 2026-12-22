@@ -15,6 +15,7 @@ const SECTIONS=[
  ['Saturs','seo','SEO',1,'site','Admin, Redaktors',['Title un description EN/LV katrai lapai','Google priekšskatījums un garuma skaitītājs','Sitemap, hreflang un llms.txt ģenerējas paši']],
  ['Katalogs no CRM','konfigurators','Konfigurators',3,'both','Admin, Redaktors',['Opciju un krāsu nosaukumi EN/LV, apraksti, foto','Rādīt vai slēpt vietnē','Cena un pieejamība nāk no CRM, šeit tikai skats','Līdz CRM pieslēgšanai cenas paliek vietnes kodā']],
  ['Katalogs no CRM','laivas','Pieejamās laivas',3,'both','Admin, Pārdošana',['CRM laivas ar statusu gatava vai rezervēta','Foto, teksts un "publicēt" pēc HIN','Cena no CRM, pārdotā laiva pazūd pati']],
+ ['Pārdošana','piedavajumi','Piedāvājumi',1,'site','Admin, Pārdošana',['Klienta saite no konfiguratora saites','Termiņš un atsaukšana']],
  ['Saņemtais','klienti','No klientiem',2,'crm','Admin, Pārdošana',['Pieprasījumi no CRM: vārds, modelis, konfigurācija, ziņa, CRM posms','Atzīmēt kā izskatītu, atvērt CRM darījumu','Piegādes kļūdas un rezerve uz e-pastu','Posmus vada tikai CRM']],
  ['Saņemtais','no-crm','No CRM',3,'crm','Admin, Redaktors, Pārdošana',['Cenu, laivu un opciju izmaiņas','Kas jāizdara vietnē (foto, nosaukums)','Atzīmēt kā izdarītu']],
  ['Iestatījumi','vietne','Vietne',1,'site','Admin',['Vispārīgi: kontakti, sauklis, PVN, formāti','Valodas un LV rezerve','Publicēšana: kas drīkst, apstiprināšana, priekšskatījums','Paziņojumi uz e-pastu','Funkciju slēdži','Versiju vēsture un atgriešana']],
