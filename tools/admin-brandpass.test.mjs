@@ -20,12 +20,12 @@ let k = await pub(); const publicKey = crypto.createPublicKey({ key: k.body, for
 const cookies = r => [].concat(r.h['set-cookie'] || []).join('|');
 ok(k.code === 200 && k.body.crv === 'Ed25519' && k.body.x && !k.body.d, 'public key out, private half never');
 let r = await run('anna@sparkboats.eu', 'brand');
-let c = check(r.loc);
-ok(c.u.origin === 'https://hub.example.workers.dev' && c.u.pathname === '/_enter', 'colleague -> hub /_enter only');
-ok(c.sig && c.b.email === 'anna@sparkboats.eu' && c.b.aud === 'hub.example.workers.dev' && c.b.exp - Date.now() <= 60000 && c.b.jti, 'pass signed, 1 min, for this hub');
-ok(!cookies(r).includes('__Host-spark_admin='), 'colleague gets no /admin session');
-ok((await run('anna@sparkboats.eu', 'site')).loc.endsWith('e=denied'), 'colleague: /admin still denied');
-r = await run('oto@sparkboats.eu', 'brand'); ok(cookies(r).includes('__Host-spark_admin=') && check(r.loc).sig, 'admin: session + pass');
+ok(r.loc.endsWith('e=denied') && !cookies(r).includes('__Host-spark_admin='), 'not on ADMIN_EMAILS: no hub pass, no session');
+ok((await run('anna@sparkboats.eu', 'site')).loc.endsWith('e=denied'), 'not on list: /admin denied');
+r = await run('oto@sparkboats.eu', 'brand'); let c = check(r.loc);
+ok(c.u.origin === 'https://hub.example.workers.dev' && c.u.pathname === '/_enter', 'admin -> hub /_enter only');
+ok(c.sig && c.b.email === 'oto@sparkboats.eu' && c.b.aud === 'hub.example.workers.dev' && c.b.exp - Date.now() <= 60000 && c.b.jti, 'pass signed, 1 min, for this hub');
+ok(cookies(r).includes('__Host-spark_admin=') && check(r.loc).sig, 'admin: session + pass');
 ok((await run('oto@sparkboats.eu', 'site')).loc === '/admin', 'admin site unchanged');
 ok((await run('anna@gmail.com', 'brand')).loc.endsWith('e=domain'), 'other domain refused');
 const tamper = await S.sign({ state: 's1', nonce: 'n1', exp: Date.now() + 6e5, to: 'https://evil.example' }, 'y'.repeat(48));
