@@ -124,3 +124,13 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
  const top=id==='top'?0:Math.max(0,el.getBoundingClientRect().top+scrollY);h.style.scrollSnapType='none';scrollTo({top,behavior:'smooth'});
  let last=-1,n=0;const done=()=>{h.style.scrollSnapType='';if(history.replaceState)history.replaceState(null,'','#'+id)};
  const tick=()=>{const y=scrollY;if(Math.abs(y-top)<2||n>90||(y===last&&n>10)){done();return}last=y;n++;requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+/* Enquiry forms: when /api/lead is connected to the CRM they send there (window.sparkLead); otherwise each form keeps opening the email app. */
+(()=>{const forms=document.querySelectorAll('#lpForm,#abForm');if(!forms.length&&!window.SPARK)return;
+const w=(en,lv)=>document.documentElement.lang==='lv'?lv:en;
+const send=async(f,st,lead)=>{const b=f.querySelector('[type=submit]');if(b.disabled)return;b.disabled=true;st.textContent=w('Sending…','Sūta…');let ok=false;
+ try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...lead,website:f.elements.website.value,lang:w('en','lv')})});ok=r.status===201}catch{}
+ b.disabled=false;if(ok){f.reset();st.textContent=w('Thank you. We have received your enquiry.','Paldies! Esam saņēmuši jūsu pieprasījumu.');return true}
+ const a=document.createElement('a');a.href='mailto:sales@sparkboats.eu';a.textContent='sales@sparkboats.eu';st.replaceChildren(w('We could not send it. Please write to ','Neizdevās nosūtīt. Lūdzu, rakstiet uz '),a)};
+fetch('/api/lead').then(r=>r.ok?r.json():{}).then(x=>{if(!x.on)return;window.sparkLead=send;
+ forms.forEach(f=>{const s=f.querySelector('small');s.setAttribute('role','status');s.dataset.en='Your enquiry goes straight to the SPARK team.';s.dataset.lv='Pieprasījums nonāks tieši pie SPARK komandas.';s.textContent=w(s.dataset.en,s.dataset.lv)});
+ dispatchEvent(new Event('sparklead'))}).catch(()=>{})})();
