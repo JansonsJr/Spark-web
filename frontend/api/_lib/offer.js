@@ -84,7 +84,7 @@ const T = {
 const COMPANY = ['SPARK Technologies LTD', 'Traleru street 30, Rīga, LV-1030, Latvia'];
 export const money = (n, lang) => lang === 'lv' ? String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0€' : '€' + n.toLocaleString('en-US');
 const dmy = s => s.split('-').reverse().join('.');
-const V = '2'; // raise when offer-page.css or offer-page.js changes
+const V = '3'; // raise when offer-page.css or offer-page.js changes
 
 const shell = (lang, title, body) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer"><title>${esc(title)}</title><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/offer-page.css?v=${V}"><link rel="icon" href="/icons/icon-192.png"></head><body>${body}</body></html>`;
 const top = tag => `<div class="top"><img src="/media/spark-logo.png" alt="SPARK" width="444" height="105"><span class="eyebrow">${tag}</span></div>`;
@@ -116,7 +116,7 @@ export function offerPage(o) {
 <div class="act"><a class="btn p" href="mailto:${e(c.email)}?subject=${subj}">${t.reply}</a><a class="btn" href="${e(o.edit)}" target="_blank" rel="noopener">${t.edit}</a><button class="btn" type="button" id="copy">${t.copy}</button><button class="btn" type="button" id="pdf">${t.pdf}</button></div><p class="note" id="pn" role="status"></p></div></section>
 <section class="tech"><div class="eyebrow">ST330</div><h2>${t.tech}.</h2>${specs}</section>
 <section class="end"><div><small>${t.contact}</small>${e(c.name)}<br><a href="tel:${e(c.phone.replace(/[^+\d]/g, ''))}">${e(c.phone)}</a> · <a href="mailto:${e(c.email)}">${e(c.email)}</a></div><div><small>${COMPANY[0]}</small>${COMPANY[1]}</div></section></div>
-<div class="doc" aria-hidden="true"><div class="page dark"><div class="head"><img src="/media/spark-logo.png" alt=""></div><div class="mid"><div class="eyebrow">${t.offer}</div>${lock}<img class="boat" src="${side}" alt=""></div><div class="meta"><b>${t.for} ${e(o.client)}</b><p>${dmy(o.created)} · ${t.no} ${e(o.no)}</p><p>sparkboats.eu</p></div></div>
+<div class="doc" aria-hidden="true"><div class="page dark"><img class="ink" src="/media/ink-231f20.png" alt=""><div class="head"><img src="/media/spark-logo.png" alt=""></div><div class="mid"><div class="eyebrow">${t.offer}</div>${lock}<img class="boat" src="${side}" alt=""></div><div class="meta"><b>${t.for} ${e(o.client)}</b><p>${dmy(o.created)} · ${t.no} ${e(o.no)}</p><p>sparkboats.eu</p></div></div>
 <div class="page${o.items.length > 8 ? ' full' : ''}">${head(t.cfg)}<h2>${t.your} ST330.</h2><p class="lead">${valid}</p>${boat}${sw}<table><tr><th>${t.item}</th><th>${t.price}</th></tr>${rows.map(r => `<tr><td>${e(r[0])}</td><td>${e(r[1])}</td></tr>`).join('')}<tr class="total"><td>${t.total}</td><td>${m(o.total)}</td></tr></table>${foot(2)}</div>
 <div class="page">${head(t.tech)}<h2>${t.tech}.</h2>${specs}${foot(3)}</div></div>
 <script src="/offer-page.js?v=${V}" data-build="${build}"></script>`);
