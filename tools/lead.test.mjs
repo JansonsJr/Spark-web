@@ -5,7 +5,7 @@ let sent, status = 201;
 const fetch = async (url, init) => { if (status === 'down') throw new TypeError('x'); sent = { url, auth: init.headers.authorization, body: JSON.parse(init.body) }; return new Response('{}', { status }); };
 const call = async (method, body, origin = 'https://h.eu') => { sent = null; const r = { setHeader() {}, status(c) { r.code = c; return r; }, json(b) { r.body = b; return r; } }; await handler({ method, body, headers: { host: 'h.eu', origin } }, r, { fetch }); return r; };
 const base = { name: ' Anna ', email: 'a@b.eu', message: 'Hi', model: 'ST330', gelcoat: 'jurmala-white', decking: 'black', options: ['X (meshBagsSet)'], configuration_url: 'https://h.eu/explore#offer?config=a', locale: 'lv', extra: 'dropped' };
-console.error = () => {};
+console.error = console.log = () => {};
 
 process.env.CRM_KEY = 'k';
 for (const v of [undefined, '', 'nonsense', 'http://crm.eu']) {
@@ -27,4 +27,4 @@ for (const bad of [{ email: 'x' }, { name: ' ' }, { name: 5 }, { message: 'x'.re
 assert.equal((await call('POST', base, 'https://evil.eu')).code, 403);
 assert.equal((await call('PUT', base)).code, 405);
 for (status of [200, 302, 404, 422, 429, 500, 'down']) assert.equal((await call('POST', base)).code, 502, String(status));
-console.log('ok');
+console.info('ok');

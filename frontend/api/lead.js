@@ -42,7 +42,10 @@ export default async function handler(req, res, deps = {}) {
   try { lead = makeLead(req.body || {}, host); } catch (e) { return res.status(400).json({ error: 'bad_field', field: e.field }); }
   try {
     const r = await (deps.fetch || fetch)(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', authorization: 'Bearer ' + process.env.CRM_KEY }, body: JSON.stringify(lead), redirect: 'error', signal: AbortSignal.timeout(8000) });
-    if (r.status === 201) return res.status(201).json({ ok: true });
+    if (r.status === 201) {
+      console.log('CRM lead accepted, limit per minute:', r.headers.get('x-ratelimit-limit')); // 300 = CRM_KEY recognised, 10 = not
+      return res.status(201).json({ ok: true });
+    }
     console.error('CRM lead refused:', r.status); // status only, no personal data in logs
   } catch (e) { console.error('CRM lead failed:', e.name); }
   return res.status(502).json({ error: 'crm' });
