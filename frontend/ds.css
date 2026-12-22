@@ -123,3 +123,9 @@ b,strong,th,h1,h2,h3,h4,h5,h6,summary,legend,dt{font-weight:500}
 .spark-ar-dialog,.inquiry-dialog{clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,0 100%)}
 /* summary step: three buttons and the price fit in one row */
 .cfg.step-4 .dock-actions{gap:6px}.cfg.step-4 .dock-actions .btn{padding-left:12px;padding-right:12px;gap:8px}
+
+/* dropdowns: own arrow, inset on the right = text inset on the left (--in) */
+.lp-form select,.ab-form select{--in:14px;-webkit-appearance:none;appearance:none;padding-left:var(--in);padding-right:calc(var(--in) + 18px);text-overflow:ellipsis;
+  background-image:linear-gradient(to bottom left,transparent 50%,var(--cl) 50%,var(--cl) calc(50% + 1px),transparent calc(50% + 1px)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23fff' stroke-width='1.5'%3E%3Cpath d='M.5.5 5 5 9.5.5'/%3E%3C/svg%3E");
+  background-size:var(--c) var(--c),10px 6px;background-position:top right,right calc(var(--in) + 1px) center;background-repeat:no-repeat}
+@media(min-width:1000px) and (max-height:820px){.lp-form select{--in:12px}}
