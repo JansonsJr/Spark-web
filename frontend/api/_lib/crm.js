@@ -11,7 +11,7 @@ async function get(path, accept, ms, fetcher) {
   if (u.protocol !== 'https:' || !key) throw new Error('off');
   const r = await fetcher(new URL('/api/integration/v1/offers/' + path, u).href, { headers: { accept, authorization: 'Bearer ' + key }, redirect: 'error', signal: AbortSignal.timeout(ms) });
   if (r.status === 404 && /json/.test(r.headers.get('content-type') || '')) return null; // an HTML 404 is not the CRM's answer
-  if (r.status === 401) { const { createHash } = await import('node:crypto'), t = key.trim(); console.error('TEMP key check: length', key.length, 'trimmed', t.length, 'spk_', t.startsWith('spk_'), 'only letters/digits/_', /^\w+$/.test(t), 'fingerprint', createHash('sha256').update(t).digest('hex').slice(0, 8)); }
+  if (!r.ok) { const { createHash } = await import('node:crypto'), t = key.trim(); console.error('TEMP key check: length', key.length, 'trimmed', t.length, 'spk_', t.startsWith('spk_'), 'only letters/digits/_', /^\w+$/.test(t), 'fingerprint', createHash('sha256').update(t).digest('hex').slice(0, 8)); }
   if (!r.ok) throw new Error('status ' + r.status);
   return r;
 }
