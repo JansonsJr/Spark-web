@@ -78,12 +78,25 @@ export function destination(to, env) {
   return '/admin';
 }
 
-// The brand hub on Cloudflare opens only with a pass from here: signed (Ed25519), one minute, one use.
-// BRAND_PASS_KEY = private key (PKCS#8, base64), a server setting; the hub holds only the public key.
+// The brand hub on Cloudflare (BRAND_URL) opens only with a pass from here: signed (Ed25519), one minute, one use.
+// The signing key is derived from SESSION_SECRET (HKDF, own label), so no extra secret is stored; the hub holds
+// only the public half (GET /api/auth/me?brand_key). Changing SESSION_SECRET changes it: then update the hub's PASS_KEY.
+export const brandOn = env => !!(https(env.BRAND_URL) && env.SESSION_SECRET);
+const PKCS8_ED25519 = Uint8Array.from([0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20]);
+async function brandKey(env) {
+  const ikm = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.SESSION_SECRET), 'HKDF', false, ['deriveBits']);
+  const seed = new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode('spark-brand-pass-v1') }, ikm, 256));
+  const der = new Uint8Array(48); der.set(PKCS8_ED25519); der.set(seed, 16);
+  return crypto.subtle.importKey('pkcs8', der, { name: 'Ed25519' }, true, ['sign']);
+}
+export async function brandPublicKey(env) {
+  if (!brandOn(env)) return null;
+  const { kty, crv, x } = await crypto.subtle.exportKey('jwk', await brandKey(env));
+  return { kty, crv, x };
+}
 export async function brandLink(email, env, now = Date.now()) {
-  const hub = https(env.BRAND_URL);
-  if (!hub || !env.BRAND_PASS_KEY) return destination('brand', env);
-  const key = await crypto.subtle.importKey('pkcs8', Buffer.from(env.BRAND_PASS_KEY, 'base64'), { name: 'Ed25519' }, false, ['sign']);
+  if (!brandOn(env)) return destination('brand', env);
+  const hub = https(env.BRAND_URL), key = await brandKey(env);
   const p = Buffer.from(JSON.stringify({ email, aud: new URL(hub).host, exp: now + 60000, jti: crypto.randomUUID() })).toString('base64url');
   const s = Buffer.from(await crypto.subtle.sign({ name: 'Ed25519' }, key, new TextEncoder().encode(p))).toString('base64url');
   return new URL('/_enter?t=' + p + '.' + s, hub).href;

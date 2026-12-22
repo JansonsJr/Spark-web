@@ -1,9 +1,10 @@
-// Brand hub pass (BRAND_PASS_KEY): who gets it, where it goes, that it never gives /admin. Run: node tools/admin-brandpass.test.mjs
+// Brand hub pass (key derived from SESSION_SECRET, on when BRAND_URL is set): who gets it, where it goes, that it never gives /admin. Run: node tools/admin-brandpass.test.mjs
 import assert from 'node:assert/strict'; import crypto from 'node:crypto';
 const F = new URL('../frontend/', import.meta.url).href;
 const S = await import(F + 'api/_lib/session.js'), cb = (await import(F + 'api/auth/callback.js')).default, login = (await import(F + 'api/auth/login.js')).default;
-const SECRET = 'x'.repeat(48), { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
-Object.assign(process.env, { SESSION_SECRET: SECRET, GOOGLE_CLIENT_ID: 'cid.apps', GOOGLE_CLIENT_SECRET: 'sec', ADMIN_EMAILS: 'oto@sparkboats.eu', BRAND_URL: 'https://hub.example.workers.dev/x', BRAND_PASS_KEY: privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64') });
+const SECRET = 'x'.repeat(48), me = (await import(F + 'api/auth/me.js')).default;
+Object.assign(process.env, { SESSION_SECRET: SECRET, GOOGLE_CLIENT_ID: 'cid.apps', GOOGLE_CLIENT_SECRET: 'sec', ADMIN_EMAILS: 'oto@sparkboats.eu', BRAND_URL: 'https://hub.example.workers.dev/x' });
+const pub = async () => { const r = { h: {} }; r.setHeader = () => {}; r.status = c => (r.code = c, r); r.json = b => (r.body = b, r); await me({ url: '/api/auth/me?brand_key', headers: {} }, r); return r; };
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const mkres = () => { const r = { h: {} }; r.setHeader = (k, v) => r.h[k.toLowerCase()] = v; r.status = c => (r.code = c, r); r.send = b => r; r.json = b => r; r.redirect = (c, u) => (r.code = c, r.loc = u, r); return r; };
 const idt = c => 'h.' + Buffer.from(JSON.stringify(c)).toString('base64url') + '.s';
@@ -15,7 +16,9 @@ const run = async (email, to) => {
 };
 const check = loc => { const u = new URL(loc), [p, s] = u.searchParams.get('t').split('.'); const b = JSON.parse(Buffer.from(p, 'base64url'));
   return { u, b, sig: crypto.verify(null, Buffer.from(p), publicKey, Buffer.from(s, 'base64url')) }; };
+let k = await pub(); const publicKey = crypto.createPublicKey({ key: k.body, format: 'jwk' });
 const cookies = r => [].concat(r.h['set-cookie'] || []).join('|');
+ok(k.code === 200 && k.body.crv === 'Ed25519' && k.body.x && !k.body.d, 'public key out, private half never');
 let r = await run('anna@sparkboats.eu', 'brand');
 let c = check(r.loc);
 ok(c.u.origin === 'https://hub.example.workers.dev' && c.u.pathname === '/_enter', 'colleague -> hub /_enter only');
@@ -30,7 +33,10 @@ r = mkres(); await cb({ url: '/api/auth/callback?code=c&state=s1', headers: { ho
 ok(r.loc.endsWith('e=state'), 'forged state with other target refused');
 r = mkres(); await login({ url: '/api/auth/login?to=https://evil.example', headers: { host: 'x' } }, r); ok(new URL(r.loc).host === 'accounts.google.com', 'unknown to -> normal Google sign-in');
 process.env.BRAND_URL = 'http://plain.example'; ok((await run('oto@sparkboats.eu', 'brand')).loc.startsWith('https://claude.ai/artifact/'), 'non-https BRAND_URL ignored');
-delete process.env.BRAND_PASS_KEY; process.env.BRAND_URL = 'https://hub.example.workers.dev';
-ok((await run('anna@sparkboats.eu', 'brand')).loc.endsWith('e=denied'), 'without key: colleague denied as before');
-ok((await run('oto@sparkboats.eu', 'brand')).loc === 'https://hub.example.workers.dev/', 'without key: plain link as before');
+process.env.BRAND_URL = 'https://hub.example.workers.dev';
+process.env.SESSION_SECRET = 'z'.repeat(48); ok((await pub()).body.x !== k.body.x, 'other SESSION_SECRET -> other key'); process.env.SESSION_SECRET = SECRET;
+ok((await pub()).body.x === k.body.x, 'same secret -> same key (stable across deploys)');
+delete process.env.BRAND_URL; ok((await pub()).code === 404, 'off without BRAND_URL');
+ok((await run('anna@sparkboats.eu', 'brand')).loc.endsWith('e=denied'), 'off: colleague denied as before');
+ok((await run('oto@sparkboats.eu', 'brand')).loc.startsWith('https://claude.ai/artifact/'), 'off: admin gets the artifact link as before');
 console.log('passed', n);

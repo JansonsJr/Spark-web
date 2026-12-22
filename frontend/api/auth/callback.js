@@ -1,6 +1,6 @@
 // GET /api/auth/callback: Google sends the user back here. Checks state, swaps the code for an ID token
 // (server to Google over HTTPS with the client secret), checks the token and the allow-list, sets the session.
-import { sign, verify, cookie, readCookie, allowList, SESSION_COOKIE, STATE_COOKIE, SESSION_HOURS, destination, brandLink } from '../_lib/session.js';
+import { sign, verify, cookie, readCookie, allowList, SESSION_COOKIE, STATE_COOKIE, SESSION_HOURS, destination, brandLink, brandOn } from '../_lib/session.js';
 
 const fail = (res, code) => {
   res.setHeader('Set-Cookie', cookie(STATE_COOKIE, '', 0));
@@ -49,7 +49,7 @@ export default async function handler(req, res, fetchImpl = fetch) {
   if (bad) return fail(res, bad);
   const email = token.email.toLowerCase();
   if (!allowList(env.ADMIN_EMAILS).has(email)) {
-    if (st.to !== 'brand' || !env.BRAND_PASS_KEY) return fail(res, 'denied');
+    if (st.to !== 'brand' || !brandOn(env)) return fail(res, 'denied');
     // Colleagues outside ADMIN_EMAILS may open the brand hub, but get no /admin session.
     res.setHeader('Set-Cookie', cookie(STATE_COOKIE, '', 0));
     res.setHeader('Cache-Control', 'no-store');
