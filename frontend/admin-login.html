@@ -51,7 +51,8 @@ const e=new URLSearchParams(location.search).get('e'),m=$('#msg');if(e&&M[e]){m.
 let to='site',signed=false;
 const L={site:'Ar uzņēmuma Google kontu (@sparkboats.eu).',crm:'Ar savu CRM lietotāju. Lietotājvārdu un paroli ievadi CRM lapā.'};
 const set=t=>{to=t;all('[data-to]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.to===t)));const c=t==='crm';$('#go').href='/api/auth/login?to='+t;$('#go').textContent=c?'Atvērt CRM pieteikšanos':signed?'Atvērt':'Ienākt ar Google';$('#lead').textContent=L[t]};
-all('[data-to]').forEach(b=>b.onclick=()=>set(b.dataset.to));
+// CRM has its own login page with the same screen: go straight there, no second button.
+all('[data-to]').forEach(b=>b.onclick=()=>b.dataset.to==='crm'?location.assign('/api/auth/login?to=crm'):set(b.dataset.to));
 // Already signed in: no second Google round, the button opens the chosen place.
 fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(u=>{if(!u)return;signed=true;$('#who').textContent=u.name||u.email;$('#me').hidden=false;set(to)}).catch(()=>{});
 })();
