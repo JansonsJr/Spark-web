@@ -110,8 +110,8 @@ Līgums starp abām pusēm ir `INTEGRATION.md` (šeit) un `docs/SHOWROOM-INTEGRA
 
 ## Ieeja /admin (2026-12-22, kā "SPARK zīmola pārvaldība")
 - `/admin-login`: pieteikšanās ekrāns zīmola pārvaldības izskatā (pa kreisi tumšs ar trim rindām, pa labi balts). Izvēle **Vietne / CRM / Brends**, tad "Ienākt ar Google". Izvēle iet Google `state` sīkdatnē (`?to=`), pēc pieteikšanās `destination()` (`api/_lib/session.js`) aizved uz to.
-- `/admin` = sākums zīmola pārvaldības `#sakums` izskatā: sānu izvēlne, trīs kartītes, "Savienojumi" (`api/home.js`: vai iestatīts CRM_URL, GITHUB_TOKEN; adreses nedod). Panelis ir `/admin/vietne`; vecās saites `/admin#…` pārsūta uz turieni.
-- Kreisajā pusē divas rindas (Jansons 2026-12-22): "Vietnes un zīmola pārvaldība" = Google, pēc tam `/admin`; "Ražošanas un pārdošanas vadība" = CRM lietotāji, poga atver `CRM_URL/login` bez Google (paroles vietnē nevāc). Brends iet caur `/api/go?to=brand`: bez pieteikšanās uz Google, pēc tās uz vai `BRAND_URL` (ja nav, zīmola pārvaldības saite). CRM adrese publiskajās lapās nav redzama. CRM ir sava pieteikšanās. PDF repo neliek, jo repo ir publisks.
+- `/admin` = sākums zīmola pārvaldības `#sakums` izskatā: sānu izvēlne, trīs kartītes, "Savienojumi" (`/api/auth/me` lauks `status`: vai iestatīts CRM_URL, GITHUB_TOKEN; adreses nedod). Panelis ir `/admin/vietne`; vecās saites `/admin#…` pārsūta uz turieni.
+- Kreisajā pusē divas rindas (Jansons 2026-12-22): "Vietnes un zīmola pārvaldība" = Google, pēc tam `/admin`; "Ražošanas un pārdošanas vadība" = CRM lietotāji, poga atver `CRM_URL/login` bez Google (paroles vietnē nevāc). Brends iet caur `/api/auth/login?to=brand`: bez pieteikšanās uz Google, pēc tās uz vai `BRAND_URL` (ja nav, zīmola pārvaldības saite). CRM adrese publiskajās lapās nav redzama. CRM ir sava pieteikšanās. PDF repo neliek, jo repo ir publisks.
 
 ## Faili
 

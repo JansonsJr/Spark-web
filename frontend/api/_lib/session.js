@@ -67,7 +67,7 @@ export async function currentUser(cookieHeader, env) {
 }
 
 // Where the sign-in page sends people (/admin itself is the start screen): the website panel, SPARK-CRM (own login) or the brandbook.
-// CRM_URL / BRAND_URL are server settings and are only revealed after sign-in (redirects from /api/go and the callback).
+// CRM_URL / BRAND_URL are server settings, never written in a page: /api/auth/login redirects to them.
 export const DESTS = ['site', 'crm', 'brand'];
 // SPARK zīmola pārvaldība (the team's brand hub, already public); BRAND_URL overrides it.
 const BRAND_HUB = 'https://claude.ai/artifact/2m8dDGLVBGA71GTexMoRkk';

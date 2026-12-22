@@ -51,15 +51,15 @@ h2{font-weight:400;font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:
   <aside class="side">
     <img class="lg" src="/media/spark-logo.png" alt="SPARK" width="444" height="105">
     <nav aria-label="Sistēmas"><div><a class="on" href="/admin" aria-current="page">Sākums</a></div>
-      <div><span class="eb">Sistēmas</span><a href="/admin/vietne">Vietne</a><a href="/api/go?to=crm" target="_blank" rel="noopener">CRM ↗</a><a href="/api/go?to=brand" target="_blank" rel="noopener">Brends ↗</a></div></nav>
+      <div><span class="eb">Sistēmas</span><a href="/admin/vietne">Vietne</a><a href="/api/auth/login?to=crm" target="_blank" rel="noopener">CRM ↗</a><a href="/api/auth/login?to=brand" target="_blank" rel="noopener">Brends ↗</a></div></nav>
     <div class="me"><span id="who"></span><a href="/api/auth/logout" title="Iziet" aria-label="Iziet"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 4H5v16h9M10 12h10m-3-3 3 3-3 3"/></svg></a></div>
   </aside>
   <main>
     <div class="hd"><h1>Sākums</h1><p>Viena ieeja SPARK komandai: vietne, CRM un zīmols.</p></div>
     <div class="g3">
       <a class="tile" href="/admin/vietne"><div class="ph"><img src="/media/st330-hero-1600.webp" alt=""></div><div class="tx"><h2>Vietne</h2><span class="q">Teksti EN/LV, attēli un piedāvājumi sparkboats.eu</span><span class="go">Atvērt</span></div></a>
-      <a class="tile" href="/api/go?to=crm" target="_blank" rel="noopener"><div class="ph"><img src="/media/st270-hero-1600.webp" alt=""></div><div class="tx"><h2>CRM</h2><span class="q">Klienti, pārdošana, ražošana un noliktava. Sava pieteikšanās.</span><span class="go">Atvērt ↗</span></div></a>
-      <a class="tile" href="/api/go?to=brand" target="_blank" rel="noopener"><div class="ph fit"><img src="/media/spark-logo-dark-v2.png" alt=""></div><div class="tx"><h2>Brends</h2><span class="q">Veidnes, mediji un zīmola noteikumi</span><span class="go">Atvērt ↗</span></div></a>
+      <a class="tile" href="/api/auth/login?to=crm" target="_blank" rel="noopener"><div class="ph"><img src="/media/st270-hero-1600.webp" alt=""></div><div class="tx"><h2>CRM</h2><span class="q">Klienti, pārdošana, ražošana un noliktava. Sava pieteikšanās.</span><span class="go">Atvērt ↗</span></div></a>
+      <a class="tile" href="/api/auth/login?to=brand" target="_blank" rel="noopener"><div class="ph fit"><img src="/media/spark-logo-dark-v2.png" alt=""></div><div class="tx"><h2>Brends</h2><span class="q">Veidnes, mediji un zīmola noteikumi</span><span class="go">Atvērt ↗</span></div></a>
     </div>
     <section class="sec"><div class="sh"><h2>Savienojumi</h2></div><div class="rows" id="rows"><div class="row"><span class="dot"></span><div>Ielādē…</div><span></span></div></div></section>
   </main>
@@ -67,12 +67,12 @@ h2{font-weight:400;font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:
 <script>
 (()=>{const $=s=>document.querySelector(s),ROLE={admin:'Administrators',editor:'Redaktors',sales:'Pārdošana',viewer:'Skatītājs'};
 const get=u=>fetch(u,{credentials:'same-origin'}).then(r=>{if(r.status===401){location.href='/admin-login';throw 0}return r.json()});
-get('/api/auth/me').then(u=>{$('#who').textContent=u.name||u.email;$('#who').title=ROLE[u.role]||u.role}).catch(()=>{});
+get('/api/auth/me').then(u=>{show(u.status);$('#who').textContent=u.name||u.email;$('#who').title=ROLE[u.role]||u.role}).catch(()=>{});
 const row=(ok,t,s,st)=>`<div class="row"><span class="dot ${ok?'ok':'warn'}"></span><div>${t}<small>${s}</small></div><span class="st">${st}</span></div>`;
-get('/api/home').then(h=>{$('#rows').innerHTML=
+const show=h=>{$('#rows').innerHTML=
   row(h.crm,'CRM',h.crm?'Adrese iestatīta. CRM prasa savu pieteikšanos.':'Adrese nav iestatīta (iestatījums CRM_URL).',h.crm?'iestatīts':'nav pieslēgts')+
   row(h.saving,'Vietnes satura saglabāšana',h.saving?'Labojumi tiek saglabāti melnrakstā.':'Vajag GitHub atslēgu (GITHUB_TOKEN).',h.saving?'pieslēgts':'nav pieslēgts')+
-  row(true,'Brends',h.brandPdf?'Atver brandbook PDF.':'Atver SPARK zīmola pārvaldību.','pieejams')}).catch(()=>{});
+  row(true,'Brends',h.brandPdf?'Atver brandbook PDF.':'Atver SPARK zīmola pārvaldību.','pieejams')};
 })();
 </script>
 </body>

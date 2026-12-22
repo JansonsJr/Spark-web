@@ -122,35 +122,35 @@ ok(r.code === 200 && mc.files[nn] && !mc.files['index.html'].includes(pic) && mc
 }
 // 8. one entrance: where to go after Google sign-in (CRM address only after sign-in)
 {
-  const login = (await import(new URL('api/auth/login.js', F))).default, go = (await import(new URL('api/go.js', F))).default;
+  const login = (await import(new URL('api/auth/login.js', F))).default, go = login;
   Object.assign(process.env, { GOOGLE_CLIENT_ID: 'cid' });
   const lr = mkres(); lr.redirect = (c, u) => (lr.code = c, lr.loc = u, lr);
-  await login({ url: '/api/auth/login?to=crm', headers: { host: 'sparkboats.vercel.app' } }, lr);
+  await login({ url: '/api/auth/login?to=brand', headers: { host: 'sparkboats.vercel.app' } }, lr);
   const st = await S.verify(decodeURIComponent(lr.h['set-cookie'].split(';')[0].split('=').slice(1).join('=')), SECRET);
-  ok(st.to === 'crm', 'login keeps the chosen place');
+  ok(st.to === 'brand', 'login keeps the chosen place');
   const lr2 = mkres(); lr2.redirect = (c, u) => (lr2.code = c, lr2.loc = u, lr2);
   await login({ url: '/api/auth/login?to=https://evil', headers: { host: 'x' } }, lr2);
   ok((await S.verify(decodeURIComponent(lr2.h['set-cookie'].split(';')[0].split('=').slice(1).join('=')), SECRET)).to === 'site', 'unknown place -> site');
-  const run = async (to, email) => { const r = mkres(); r.redirect = (c, u) => (r.code = c, r.loc = u, r); await go(await req('GET', { url: '/api/go?to=' + to, email }), r); return r.loc; };
-  ok(await run('site', null) === '/api/auth/login?to=site' && await run('crm', null) === '/admin-login?e=nocrm', 'go without session: Google, CRM own login');
+  const run = async (to, email) => { const r = mkres(); r.redirect = (c, u) => (r.code = c, r.loc = u, r); await go(await req('GET', { url: '/api/auth/login?to=' + to, email }), r); return r.loc; };
+  ok((await run('site', null)).startsWith('https://accounts.google.com/') && await run('crm', null) === '/admin-login?e=nocrm', 'signed out: Google, CRM own login');
   ok(await run('crm') === '/admin-login?e=nocrm', 'CRM not set');
   process.env.CRM_URL = 'https://pool-x.trycloudflare.com';
-  ok(await run('crm') === 'https://pool-x.trycloudflare.com/login' && await run('site') === '/admin' && (await run('brand')).startsWith('https://claude.ai/artifact/'), 'go after sign-in');
+  ok(await run('crm') === 'https://pool-x.trycloudflare.com/login' && await run('site') === '/admin' && (await run('brand')).startsWith('https://claude.ai/artifact/'), 'signed in: straight to the place');
   ok(await run('crm', null) === 'https://pool-x.trycloudflare.com/login', 'CRM login without Google');
   ok(!fs.readFileSync(new URL('admin-login.html', F), 'utf8').includes('trycloudflare'), 'no CRM address in the public page');
   delete process.env.CRM_URL;
 }
 console.log('passed', n);
 { // 9. start screen: only after sign-in, gives no addresses
-  const home = (await import(new URL('api/home.js', F))).default;
+  const home = (await import(new URL('api/auth/me.js', F))).default;
   process.env.CRM_URL = 'https://pool-x.trycloudflare.com';
   const res = () => { const r = { c: 0, b: null, h: {} }; r.status = c => (r.c = c, r); r.json = b => (r.b = b, r); r.setHeader = (k, v) => r.h[k] = v; r.end = () => r; return r; };
   let r = res(); await home({ headers: {}, url: '/api/home' }, r);
   ok(r.c === 401, 'home needs sign-in');
   const s = await (await import(new URL('api/_lib/session.js', F))).sign({ email: 'oto@sparkboats.eu', name: 'Oto', exp: Date.now() + 1e6 }, process.env.SESSION_SECRET);
   r = res(); await home({ headers: { cookie: '__Host-spark_admin=' + encodeURIComponent(s) }, url: '/api/home' }, r);
-  ok(r.c === 200 && r.b.crm === true && !JSON.stringify(r.b).includes('trycloudflare'), 'home shows status, no address');
+  ok(r.c === 200 && r.b.status.crm === true && !JSON.stringify(r.b).includes('trycloudflare'), 'home shows status, no address');
   const idx = fs.readFileSync(new URL('admin/index.html', F), 'utf8');
-  ok(idx.includes('/api/go?to=crm') && !idx.includes('trycloudflare'), 'start screen links via /api/go');
+  ok(idx.includes('/api/auth/login?to=crm') && !idx.includes('trycloudflare'), 'start screen links via login');
   console.log('start screen ok');
 }

@@ -50,7 +50,7 @@ const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
 const e=new URLSearchParams(location.search).get('e'),m=$('#msg');if(e&&M[e]){m.textContent=M[e];m.hidden=false;if(e==='out'||e==='nocrm')m.classList.add('info')}
 let to='site',signed=false;
 const L={site:'Ar uzņēmuma Google kontu (@sparkboats.eu).',crm:'Ar savu CRM lietotāju. Lietotājvārdu un paroli ievadi CRM lapā.'};
-const set=t=>{to=t;all('[data-to]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.to===t)));const c=t==='crm';$('#go').href=(signed||c?'/api/go?to=':'/api/auth/login?to=')+t;$('#go').textContent=c?'Atvērt CRM pieteikšanos':signed?'Atvērt':'Ienākt ar Google';$('#lead').textContent=L[t]};
+const set=t=>{to=t;all('[data-to]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.to===t)));const c=t==='crm';$('#go').href='/api/auth/login?to='+t;$('#go').textContent=c?'Atvērt CRM pieteikšanos':signed?'Atvērt':'Ienākt ar Google';$('#lead').textContent=L[t]};
 all('[data-to]').forEach(b=>b.onclick=()=>set(b.dataset.to));
 // Already signed in: no second Google round, the button opens the chosen place.
 fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(u=>{if(!u)return;signed=true;$('#who').textContent=u.name||u.email;$('#me').hidden=false;set(to)}).catch(()=>{});
