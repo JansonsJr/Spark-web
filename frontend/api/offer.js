@@ -1,9 +1,9 @@
 // The page a client opens (rewrite in vercel.json). Anyone with the link can open it, the key is random.
-//   /offers/<40 characters>              offer in the CRM, read on every opening; + /pdf = the CRM's PDF through our server
+//   /offers/<40 letters and digits>      offer in the CRM, read on every opening; + /pdf = the CRM's PDF through our server
 //   /offers/<number>-<32 hex>            offer stored by the website (/admin)
 import { blobStore } from './_lib/blob.js';
 import { ID, today, state, offerPage, gonePage } from './_lib/offer.js';
-import { isToken, crmOffer, crmPdf } from './_lib/crm.js';
+import { TOKEN, crmOffer, crmPdf } from './_lib/crm.js';
 
 export default async function handler(req, res, deps = {}) {
   const u = new URL(req.url, 'https://x');
@@ -15,7 +15,7 @@ export default async function handler(req, res, deps = {}) {
     return res.status(code).send(body);
   };
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, gonePage('none'));
-  if (isToken(raw)) try {
+  if (TOKEN.test(raw)) try {
     if (pdf) { const b = await crmPdf(raw, deps.fetch); return b ? send(200, b, 'application/pdf') : send(404, gonePage('none', visitor)); }
     const o = await crmOffer(raw, deps.fetch);
     if (!o) return send(404, gonePage('none', visitor));

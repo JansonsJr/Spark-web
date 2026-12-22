@@ -1,8 +1,8 @@
 // Client offers that live in the CRM (contract offer.v1: INTEGRATION.md). The website keeps nothing: every opening reads the CRM.
 // Env CRM_URL + CRM_KEY (scope offers:read), server only.
-import { ID, catalogue, facts } from './offer.js';
+import { catalogue, facts } from './offer.js';
 
-export const isToken = s => /^[A-Za-z0-9-]{40}$/.test(s) && !ID.test(s.toLowerCase()); // case-sensitive; hyphens only in the CRM's fixed test tokens
+export const TOKEN = /^[A-Za-z0-9]{40}$/; // case-sensitive
 const CONFIRMED = ['online', 'updated', 'accepted', 'rejected']; // anything else, e.g. "requested": the client's own configuration, price is indicative
 
 // -> Response of the CRM; null = the CRM says there is no such offer. Everything else throws: the page then says "temporarily unavailable".
@@ -54,10 +54,10 @@ function view(j) {
     const q = new URLSearchParams({ lang, ...(model === 'ST270' && { model: 'st270' }), config: ids.join(','), ...(hull ? { colour: hull.id } : { custom: hex.slice(1) }), ...(ids.includes('softNonskidStandard') && deck && { deck: deck.id }) });
     edit = (lang === 'lv' ? '/lv' : '') + '/explore#configurator?' + String(q).replace(/%2C/g, ',');
   }
-  const s = j.seller;
+  const s = j.seller, revised = j.revised_at || j.updated_at; // updated_at: CRM versions before revised_at
   return {
-    crm: true, no: String(j.number), lang, model, estimate: !CONFIRMED.includes(j.status), accepted: j.status === 'accepted', revision: num(j.revision), updated: day(j.updated_at),
-    client: j.customer?.name || '', created: day(j.published_at || j.updated_at), validUntil: j.valid_until || null,
+    crm: true, no: String(j.number), lang, model, estimate: j.indicative === true || !CONFIRMED.includes(j.status), accepted: j.status === 'accepted', revision: num(j.revision), updated: day(revised),
+    client: j.customer?.name || '', created: day(j.published_at || revised), validUntil: j.valid_until || null,
     contact: s?.name && s.phone && s.email ? { name: s.name, phone: s.phone, email: s.email } : null,
     hull: c && hullName ? { id: hull?.id, hex, name: hullName } : null, deck: c && deckName ? { id: deck?.id, hex: deck?.hex, name: deckName } : null,
     wheels: codes.includes('railblazaBeachWheel'), bags: codes.includes('meshBagsSet'),

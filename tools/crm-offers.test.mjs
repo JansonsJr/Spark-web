@@ -104,8 +104,17 @@ test('a custom hull with a colour code gets 3D and pictures made from the 3D mod
   assert.ok(body.includes('data-shot="main"') && body.includes('data-shot="side"') && body.includes('&quot;hull&quot;:&quot;#aa3300&quot;') && body.includes('id="v3"') && body.includes('custom=aa3300') && body.includes('Korpusa krāsa: RAL 3020'));
   assert.ok(!(await open(json(offer()))).body.includes('data-shot'));
 });
-test('fixed test tokens with hyphens reach the CRM; the old <number>-<32 hex> form does not', async () => {
-  for (const id of ['spark-test-offer-published-0000000000001', 'spark-test-offer-requested-0000000000002']) { const r = await open(json(offer()), { id }); assert.equal(r.code, 200, id); assert.ok(r.calls[0][0].endsWith('/' + id)); }
+test('revised_at is the date shown, updated_at only when the CRM is older', async () => {
+  const x = { revised_at: '2026-12-21T10:00:00+02:00' };
+  assert.ok((await open(json(offer(x)))).body.includes('atjaunota 21.12.2026'));
+  const r = await open(json(offer({ ...x, updated_at: undefined, published_at: null, status: 'requested' })));
+  assert.equal(r.code, 200); assert.ok(r.body.includes('atjaunota 21.12.2026'));
+});
+test('indicative: true is an estimate whatever the status says', async () => {
+  assert.ok((await open(json(offer({ indicative: true })))).body.includes('Orientējoši kopā'));
+});
+test('fixed test tokens reach the CRM; the old <number>-<32 hex> form does not', async () => {
+  for (const id of ['sparktestofferpublished00000000000000001', 'sparktestofferrequested00000000000000002']) { const r = await open(json(offer()), { id }); assert.equal(r.code, 200, id); assert.ok(r.calls[0][0].endsWith('/' + id)); }
   const old = '1234567-' + 'ab12'.repeat(8); assert.equal(old.length, 40);
   for (const id of [old, old.toUpperCase()]) assert.equal((await open(json(offer()), { id })).calls.length, 0);
 });
