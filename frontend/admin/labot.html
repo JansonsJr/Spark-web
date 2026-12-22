@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Labot lapā · SPARK</title>
+<link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/admin/brand.css">
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+/* Edit the real page: click a text, type, save a draft. Same look as the /admin start screen. */
+html,body{height:100%;margin:0;background:#231F20}
+body{color:#fff;font:400 14px/1.4 'DM Sans',sans-serif;display:flex;flex-direction:column;color-scheme:dark}
+.top{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #474747}
+.top .lg{height:24px;display:block}
+.seg{display:flex;border:1px solid #474747}
+.seg button{all:unset;cursor:pointer;padding:8px 14px;color:#BDB9BA;font-size:13px}
+.seg button+button{border-left:1px solid #474747}
+.seg button[aria-pressed=true]{background:#474747;color:#fff}
+.seg button:focus-visible,.bt:focus-visible{outline:2px solid #1770FF;outline-offset:2px}
+.sp{flex:1}
+.st{color:#BDB9BA;font-size:13px}.st b{color:#fff;font-weight:500}
+.bt{all:unset;box-sizing:border-box;cursor:pointer;height:38px;padding:0 18px;display:inline-flex;align-items:center;border:1px solid #474747;color:#fff;font-size:13px}
+.bt:hover{border-color:#BDB9BA}.bt[disabled]{opacity:.4;cursor:default}
+.bt.pri{background:#1770FF;border-color:#1770FF;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.bt.pri:hover{background:#498EFF}
+.stage{flex:1;min-height:0;display:flex;justify-content:center;background:#2c2829;overflow:hidden}
+.stage iframe{border:0;width:100%;height:100%;background:#fff}
+.stage.m iframe{width:390px;max-width:100%;border-left:1px solid #474747;border-right:1px solid #474747}
+.tip{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#fff;color:#231F20;padding:10px 16px;font-size:13px;box-shadow:0 4px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
+.tip[hidden]{display:none}.tip.bad{background:#FFE3E3}
+@media(max-width:760px){.top{padding:8px 12px}.hide-m{display:none}.stage.m iframe{border:0}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="/admin" aria-label="Atpakaļ uz sākumu"><img class="lg" src="/media/spark-logo.png" alt="SPARK"></a>
+  <div class="seg" id="pages" role="group" aria-label="Lapa"></div>
+  <div class="seg" role="group" aria-label="Valoda"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="lv" aria-pressed="false">LV</button></div>
+  <div class="seg hide-m" role="group" aria-label="Ekrāns"><button type="button" data-d="d" aria-pressed="true">Dators</button><button type="button" data-d="m" aria-pressed="false">Telefons</button></div>
+  <span class="sp"></span>
+  <span class="st" id="st" aria-live="polite"></span>
+  <button class="bt" type="button" id="undo" disabled>Atcelt</button>
+  <button class="bt pri" type="button" id="save" disabled>Saglabāt melnrakstu</button>
+</div>
+<div class="stage" id="stage"><iframe id="fr" title="Lapa labošanai"></iframe></div>
+<div class="tip" id="tip" role="status">Uzspied uz jebkura teksta un raksti. Enter beidz, Esc atceļ.</div>
+<script src="/admin/labot.js"></script>
+</body>
+</html>
