@@ -41,7 +41,7 @@ const ask=$('ask');if(ask){
     send.disabled=false;
     if(error==='stale_revision'){keep.set({path:location.pathname,event,comment});location.reload();return}
     if(error==='already_answered'||error==='not_published'){location.reload();return}
-    if(!error){const no=event==='rejected';pick('');box.value='';if(no)btns.forEach(b=>b.remove());note.textContent=no?tr('Thank you. SPARK has received your answer.','Paldies. SPARK ir saņēmis jūsu atbildi.'):tr('Thank you. SPARK has received your request and will contact you.','Paldies. SPARK ir saņēmis jūsu lūgumu un sazināsies ar jums.');return}
+    if(!error){const done=event;pick('');box.value='';if(done!=='changes_requested')btns.forEach(b=>b.remove());note.textContent=done==='accepted'?tr('Thank you. SPARK has received your order request and will contact you. It is not binding.','Paldies. SPARK ir saņēmis jūsu pasūtījuma vēlmi un sazināsies ar jums. Tā nav saistoša.'):done==='rejected'?tr('Thank you. SPARK has received your answer.','Paldies. SPARK ir saņēmis jūsu atbildi.'):tr('Thank you. SPARK has received your request and will contact you.','Paldies. SPARK ir saņēmis jūsu lūgumu un sazināsies ar jums.');return}
     // Not delivered: say so and let the client send the same words by e-mail.
     const a=document.createElement('a');a.href=ask.dataset.mail+'&body='+encodeURIComponent(label+(comment?'\n\n'+comment:''));a.textContent=tr('Send by e-mail','Nosūtīt e-pastā');
     note.textContent=tr('Your answer was not sent. Try again, or: ','Atbilde netika nosūtīta. Mēģiniet vēlreiz vai: ');note.append(a)});
