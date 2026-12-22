@@ -45,7 +45,7 @@ if(own){let l=new URLSearchParams(location.search).get('lang');if(!l)l=html.data
  own.addEventListener('change',()=>{html.lang=own.value;history.replaceState(null,'','?lang='+own.value+location.hash)})}
 new MutationObserver(label).observe(html,{attributes:true,attributeFilter:['lang']});label();
 /* Saved configurator build (explore.html writes spark-build-<model>): buttons say Continue, ST technical pictures show the build */
-{const get=m=>{try{return JSON.parse(localStorage.getItem('spark-build-'+m)||'null')}catch(e){return null}},last=()=>{try{return localStorage.getItem('spark-build-last')||'st330'}catch(e){return 'st330'}};
+{const get=m=>{try{return JSON.parse((localStorage.getItem('spark-build-'+m)||'null').replaceAll('"//media','"/media'))}catch(e){return null}},last=()=>{try{return localStorage.getItem('spark-build-last')||'st330'}catch(e){return 'st330'}};
  const ctas=[...document.querySelectorAll('a[href*="explore#configurator"]')].filter(a=>!/config=|colour=/.test(a.getAttribute('href'))&&!a.children.length&&a.dataset.en&&!a.closest('.pk-acts'));
  ctas.forEach(a=>{a.dataset.en0=a.dataset.en;a.dataset.lv0=a.dataset.lv});
  const cta=()=>ctas.forEach(a=>{const m=/model=st270/.test(a.getAttribute('href'))?'st270':last(),M=m.toUpperCase(),hd=a.classList.contains('sh-cta'),short=hd||a.closest('.lp-bar,.sb-bar,.sx-bar')||a.dataset.en0.length<=9,on=!!get(m);

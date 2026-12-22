@@ -106,3 +106,26 @@ b,strong,th,h1,h2,h3,h4,h5,h6,summary,legend,dt{font-weight:500}
 .buybar .bb-mail{width:var(--btn-h-sm)}
 @media(max-width:700px){.buybar div{min-width:0}.buybar b.rq{white-space:normal;font-size:14px}}
 @media(max-width:380px){.buybar .bb-go{padding:0 10px}.buybar .bb-go:after{display:none}}
+
+/* About timeline: years on a dark panel (phones too) */
+.ab-story .ab-story-r{align-self:stretch;box-sizing:border-box;padding:clamp(24px,3.6vh,48px) clamp(24px,3vw,48px);background:#231f20d9;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;box-shadow:inset 0 0 0 1px #ffffff1a}
+.ab-story-r h3{margin:0 0 clamp(12px,2vh,20px);color:#fff}
+.ab-story-r ol,.ab-story-r ul{margin:0;padding:0;list-style:none}
+.ab-story-r ol>li{display:grid;grid-template-columns:104px minmax(0,1fr);padding:clamp(9px,1.7vh,18px) 0;border-top:1px solid #ffffff26}
+.ab-story-r strong{font:300 clamp(30px,4.2vh,40px)/1 'DM Sans',sans-serif;letter-spacing:-.04em}
+.ab-story-r ul li{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:baseline;padding:0 0 clamp(4px,1vh,10px)}
+.ab-story-r ul li:last-child{padding:0}
+.ab-tl-d{font:500 12px/1.3 'DM Sans',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#bdb9ba}
+.ab-story-r b{font:400 clamp(14px,1.9vh,17px)/1.3 'DM Sans',sans-serif}
+.ab-story-r .hi .ab-tl-d{color:#8db8ff}
+.ab-story-r .hi b:before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;background:#1770ff;transform:rotate(45deg);vertical-align:1px}
+@media(max-width:999px){.ab-story .ab-story-r{margin:0 16px;padding:28px 20px}}
+@media(max-width:480px){.ab-story-r ol>li{grid-template-columns:84px minmax(0,1fr)}}
+
+/* configurator: square controls with the cut corner */
+.cfg .visual-modes,.cfg .stage-expand,.cfg .cfg-x,.tab-count{border-radius:0;box-shadow:none;--k:8px;clip-path:polygon(0 0,calc(100% - var(--k)) 0,100% var(--k),100% 100%,0 100%)}
+.tab-count{--k:4px}
+.spark-ar-dialog,.inquiry-dialog{clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,0 100%)}
+/* summary step: three buttons and the price fit in one row */
+.cfg.step-4 .dock-actions{gap:6px}.cfg.step-4 .dock-actions .btn{padding-left:12px;padding-right:12px;gap:8px}
+@media(max-width:380px){.cfg.step-4 .dock-actions .btn:after{display:none}}
