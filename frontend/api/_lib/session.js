@@ -77,3 +77,14 @@ export function destination(to, env) {
   if (to === 'brand') return https(env.BRAND_URL) || BRAND_HUB;
   return '/admin';
 }
+
+// The brand hub on Cloudflare opens only with a pass from here: signed (Ed25519), one minute, one use.
+// BRAND_PASS_KEY = private key (PKCS#8, base64), a server setting; the hub holds only the public key.
+export async function brandLink(email, env, now = Date.now()) {
+  const hub = https(env.BRAND_URL);
+  if (!hub || !env.BRAND_PASS_KEY) return destination('brand', env);
+  const key = await crypto.subtle.importKey('pkcs8', Buffer.from(env.BRAND_PASS_KEY, 'base64'), { name: 'Ed25519' }, false, ['sign']);
+  const p = Buffer.from(JSON.stringify({ email, aud: new URL(hub).host, exp: now + 60000, jti: crypto.randomUUID() })).toString('base64url');
+  const s = Buffer.from(await crypto.subtle.sign({ name: 'Ed25519' }, key, new TextEncoder().encode(p))).toString('base64url');
+  return new URL('/_enter?t=' + p + '.' + s, hub).href;
+}

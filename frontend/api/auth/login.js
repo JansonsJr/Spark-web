@@ -1,12 +1,14 @@
 // GET /api/auth/login?to=site|crm|brand: CRM has its own users, so it goes straight to the CRM's /login.
 // Already signed in: straight to the place. Otherwise starts Google sign-in; state, nonce and the place
 // go in a short signed cookie. No address is written in the public pages.
-import { sign, cookie, STATE_COOKIE, DESTS, currentUser, destination } from '../_lib/session.js';
+import { sign, cookie, STATE_COOKIE, DESTS, currentUser, destination, brandLink } from '../_lib/session.js';
 
 export default async function handler(req, res) {
   let to = 'site'; try { const t = new URL(req.url || '/', 'https://x').searchParams.get('to'); if (DESTS.includes(t)) to = t; } catch {}
   res.setHeader('Cache-Control', 'no-store');
-  if (to === 'crm' || await currentUser(req.headers.cookie, process.env).catch(() => null)) return res.redirect(302, destination(to, process.env));
+  if (to === 'crm') return res.redirect(302, destination(to, process.env));
+  const u = await currentUser(req.headers.cookie, process.env).catch(() => null);
+  if (u) return res.redirect(302, to === 'brand' ? await brandLink(u.email, process.env) : destination(to, process.env));
   const { GOOGLE_CLIENT_ID, SESSION_SECRET } = process.env;
   if (!GOOGLE_CLIENT_ID || !SESSION_SECRET) return res.status(500).send('Sign-in is not configured');
   const host = req.headers['x-forwarded-host'] || req.headers.host;
