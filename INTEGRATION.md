@@ -38,6 +38,7 @@ Nothing is connected yet. No public API exists in the CRM. The showroom uses its
 - After `valid_until` (Riga date) the page shows no price or client, unless the offer was accepted.
 - "Save as PDF" prints the page itself (brandbook A4). `/offers/<token>/pdf` passes the CRM's own PDF through our server; it is not linked yet.
 - **Client's answers.** The page POSTs `{event, revision, comment}` to its own address, the server passes it to `POST .../offers/{token}/events` (scope `offers:event`). `viewed`: once per version in a tab, from a visible page in a real browser; not for `/offers/<token>?preview`, so the seller's own look does not count if the CRM links there. `changes_requested` ("Vēlos izmaiņas", comment required, also on a requested offer) and `rejected` ("Nē, paldies", comment optional, confirmed offers only).
+- `changes_requested_at` (cleared by the seller's next revision) or status `changes_requested`: the page says that the request was received; the buttons stay.
 - `409 stale_revision` reloads the page and keeps the client's text. Anything not delivered is shown as not sent, with the same words ready to e-mail.
 - `accepted` = the button "Vēlos pasūtīt" / "I want to order" (comment optional, confirmed offers only). Decided by Jansons 2026-12-22: a non-binding wish, only the contract binds. The page says so and never uses the word "accept".
 - Tests: `node tools/crm-offers.test.mjs`.

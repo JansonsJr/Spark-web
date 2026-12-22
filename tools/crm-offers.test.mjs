@@ -153,6 +153,9 @@ test('answer buttons are there only while the offer can be answered', async () =
 test('a change request already sent is mentioned after a reload, the buttons stay', async () => {
   const sent = 'Jūsu lūgums par izmaiņām ir saņemts', page = async status => (await open(json(offer({ status, indicative: false })))).body;
   assert.ok((await page('changes_requested')).includes(sent) && !(await page('updated')).includes(sent));
+  const at = async x => (await open(json(offer({ changes_requested_at: '2026-12-22T20:30:00+02:00', ...x })))).body;
+  const est = await at({ status: 'requested', indicative: true }); assert.ok(est.includes(sent) && est.includes('data-answer="changes_requested"')); // an unchecked request keeps its status
+  assert.ok(!(await at({ status: 'accepted' })).includes(sent)); // the later answer is the one that counts
 });
 test('the CRM decides what is indicative, also for a status the site does not know', async () => {
   assert.ok(!(await open(json(offer({ status: 'something_new', indicative: false })))).body.includes('Orientējoši kopā'));
