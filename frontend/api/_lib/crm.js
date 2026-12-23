@@ -6,7 +6,7 @@ import { pickFields } from './fields.js';
 export const TOKEN = /^[A-Za-z0-9]{40}$/; // case-sensitive
 const CONFIRMED = ['online', 'updated', 'changes_requested', 'accepted', 'rejected']; // only for a CRM that does not send `indicative`
 // What the page may tell the CRM. "accepted" = "I want to order", a non-binding wish (Jansons 2026-12-22): only the contract binds.
-const EVENTS = ['viewed', 'accepted', 'changes_requested', 'rejected'];
+const EVENTS = ['viewed', 'accepted', 'changes_requested', 'rejected', 'comment'];
 
 // -> Response of the CRM; null = the CRM says there is no such offer. Everything else throws: the page then says "temporarily unavailable".
 async function call(path, accept, ms, fetcher, body, method = 'POST') {
@@ -34,7 +34,7 @@ export async function crmOffer(token, fetcher = fetch) {
 // The client's answer or "viewed" -> [status, body] for the browser.
 export async function crmEvent(token, b, fetcher = fetch) {
   const comment = b?.comment ?? '';
-  if (!EVENTS.includes(b?.event) || !Number.isInteger(b.revision) || b.revision < 1 || typeof comment !== 'string' || comment.trim().length > 2000 || b.event === 'changes_requested' && !comment.trim()) return [400, { error: 'bad_request' }];
+  if (!EVENTS.includes(b?.event) || !Number.isInteger(b.revision) || b.revision < 1 || typeof comment !== 'string' || comment.trim().length > 2000 || ['changes_requested', 'comment'].includes(b.event) && !comment.trim()) return [400, { error: 'bad_request' }];
   const r = await call(token + '/events', 'application/json', 8000, fetcher, { event: b.event, revision: b.revision, ...(comment.trim() && { comment: comment.trim() }) });
   if (!r) return [404, { error: 'not_found' }];
   const j = await r.json();

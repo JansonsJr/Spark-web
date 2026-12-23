@@ -132,8 +132,11 @@ test('the client\'s answer goes to the CRM with revision and comment, the key st
   assert.deepEqual(JSON.parse((await say({ event: 'accepted', revision: 2 })).calls[0][1].body), { event: 'accepted', revision: 2 });
   assert.deepEqual(JSON.parse((await say({ event: 'viewed', revision: 2 })).calls[0][1].body), { event: 'viewed', revision: 2 });
 });
+test('a comment is its own event: it decides nothing in the CRM', async () => {
+  assert.deepEqual(JSON.parse((await say({ event: 'comment', revision: 2, comment: ' Kad? ' }, json({ ok: true }))).calls[0][1].body), { event: 'comment', revision: 2, comment: 'Kad?' });
+});
 test('bad input never reaches the CRM', async () => {
-  for (const b of [{ event: 'accepted' }, { event: 'toString', revision: 2 }, { event: 'rejected' }, { event: 'changes_requested', revision: 2 }, { event: 'changes_requested', revision: 2, comment: ' ' }, { event: 'rejected', revision: '2' }, { event: 'rejected', revision: 0 }, { event: 'rejected', revision: 2, comment: 'x'.repeat(2001) }, { event: 'rejected', revision: 2, comment: {} }, null, 'x'])
+  for (const b of [{ event: 'comment', revision: 2 }, { event: 'comment', revision: 2, comment: ' ' }, { event: 'accepted' }, { event: 'toString', revision: 2 }, { event: 'rejected' }, { event: 'changes_requested', revision: 2 }, { event: 'changes_requested', revision: 2, comment: ' ' }, { event: 'rejected', revision: '2' }, { event: 'rejected', revision: 0 }, { event: 'rejected', revision: 2, comment: 'x'.repeat(2001) }, { event: 'rejected', revision: 2, comment: {} }, null, 'x'])
     { const r = await say(b); assert.equal(r.code, 400, JSON.stringify(b)); assert.equal(r.calls.length, 0); }
   assert.equal((await open(json({}), { method: 'POST', id: 'x', body: { event: 'viewed', revision: 1 } })).calls.length, 0);
 });
@@ -143,18 +146,24 @@ test('an answer the CRM refuses is never reported as sent', async () => {
   for (const f of [json({}, 422), json({}, 500), json({ code: 'x' }, 409), json({ hi: 1 }), () => { throw new TypeError('x'); }]) { const r = await say({ event: 'changes_requested', revision: 1, comment: 'x' }, f); assert.equal(r.code, 503); assert.deepEqual(r.body, { error: 'unavailable' }); }
 });
 test('answer buttons are there only while the offer can be answered', async () => {
-  const has = b => ['accepted', 'changes_requested', 'rejected'].map(x => b.includes(`data-answer="${x}"`)), page = async x => (await open(json(offer(x)))).body;
+  const has = b => ['data-answer="accepted"', 'data-answer="comment"', 'id="hold"'].map(x => b.includes(x)), page = async x => (await open(json(offer(x)))).body;
   assert.deepEqual(has(await page({})), [true, true, true]); assert.deepEqual(has(await page({ status: 'changes_requested', indicative: false })), [true, true, true]);
-  assert.deepEqual(has(await page({ status: 'requested', indicative: true })), [false, true, false]); // an unchecked offer cannot be ordered or declined, but the client can say what to change
+  assert.deepEqual(has(await page({ status: 'requested', indicative: true })), [false, true, false]); // an unchecked offer cannot be ordered or declined, but the client can comment
   const no = await page({ status: 'rejected' }); assert.deepEqual(has(no), [false, false, false]); assert.ok(no.includes('Jūs šo piedāvājumu noraidījāt'));
   assert.deepEqual(has(await page({ status: 'accepted' })), [false, false, false]);
   assert.ok((await page({})).includes('data-revision="2"'));
+});
+test('buttons stand in pairs: order | no, change | comment, copy | PDF', async () => {
+  const order = b => [...b.slice(b.indexOf('<div class="act">')).split('</div>')[0].matchAll(/>([^<>]+)<\/(?:button|a)>/g)].map(m => m[1]), page = async x => order((await open(json(offer(x)))).body);
+  assert.deepEqual(await page({}), ['Vēlos pasūtīt', 'Nē, paldies', 'Mainīt konfigurāciju', 'Pievienot komentāru', 'Kopēt saiti', 'Saglabāt PDF']);
+  assert.deepEqual(await page({ locale: 'en' }), ['I want to order', 'No, thank you', 'Edit configuration', 'Add comment', 'Copy link', 'Save as PDF']);
+  assert.deepEqual(await page({ status: 'requested', indicative: true }), ['Mainīt konfigurāciju', 'Pievienot komentāru', 'Kopēt saiti', 'Saglabāt PDF']);
 });
 test('a change request already sent is mentioned after a reload, the buttons stay', async () => {
   const sent = 'Jūsu lūgums par izmaiņām ir saņemts', page = async status => (await open(json(offer({ status, indicative: false })))).body;
   assert.ok((await page('changes_requested')).includes(sent) && !(await page('updated')).includes(sent));
   const at = async x => (await open(json(offer({ changes_requested_at: '2026-12-22T20:30:00+02:00', ...x })))).body;
-  const est = await at({ status: 'requested', indicative: true }); assert.ok(est.includes(sent) && est.includes('data-answer="changes_requested"')); // an unchecked request keeps its status
+  const est = await at({ status: 'requested', indicative: true }); assert.ok(est.includes(sent) && est.includes('data-answer="comment"')); // an unchecked request keeps its status
   assert.ok(!(await at({ status: 'accepted' })).includes(sent)); // the later answer is the one that counts
 });
 test('the CRM decides what is indicative, also for a status the site does not know', async () => {

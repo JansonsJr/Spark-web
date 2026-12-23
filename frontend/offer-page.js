@@ -31,7 +31,7 @@ $('pdf')?.addEventListener('click',()=>print());
 const ask=$('ask');if(ask){
   const box=$('say'),note=$('askn'),btns=[...document.querySelectorAll('[data-answer]')],revision=+ask.dataset.revision,key='spark-offer-draft';let event='';
   const post=b=>fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,...b})});
-  const pick=v=>{event=v;const e=$('aske');if(e)e.hidden=v!=='changes_requested';ask.hidden=!v;btns.forEach(b=>{const on=b.dataset.answer===v;b.setAttribute('aria-expanded',on);if(on)$('askl').textContent=b.textContent});if(v){box.required=v==='changes_requested';box.placeholder=box.required?box.dataset.required:box.dataset.optional;box.focus()}};
+  const pick=v=>{event=v;ask.hidden=!v;btns.forEach(b=>{const on=b.dataset.answer===v;b.setAttribute('aria-expanded',on);if(on)$('askl').textContent=b.textContent});if(v){box.required=v==='comment';box.placeholder=box.required?box.dataset.required:box.dataset.optional;box.focus()}};
   const keep={get:()=>{try{return JSON.parse(sessionStorage.getItem(key))}catch{return null}},set:v=>{try{v?sessionStorage.setItem(key,JSON.stringify(v)):sessionStorage.removeItem(key)}catch{}}};
   btns.forEach(b=>b.addEventListener('click',()=>{note.textContent='';pick(b.dataset.answer===event?'':b.dataset.answer)}));
   $('askx').addEventListener('click',()=>pick(''));
@@ -41,18 +41,38 @@ const ask=$('ask');if(ask){
   document.querySelectorAll('[data-edit]').forEach(a=>a.addEventListener('click',()=>{const c=saved();try{sessionStorage.setItem(CH,JSON.stringify({path:location.pathname,no:a.dataset.no,est:!!a.dataset.est,revision,comment:box.value||c?.comment||'',mail:ask.dataset.mail,late:!!c?.draft}))}catch{return}
     if(c?.draft)a.href=a.getAttribute('href').split('#')[0]+c.draft}));
   const back=saved();if(back?.done){try{sessionStorage.removeItem(CH)}catch{}
-    if(back.lost){pick('changes_requested');box.value=back.comment}
-    note.textContent=(back.done==='updated'?tr('Your configuration is updated. SPARK will check it and confirm the price.','Jūsu konfigurācija ir atjaunota. SPARK to pārbaudīs un apstiprinās cenu.'):tr('Thank you. SPARK has received your changed configuration and will contact you.','Paldies. SPARK ir saņēmis jūsu mainīto konfigurāciju un sazināsies ar jums.'))+(back.lost?' '+tr('Your comment was not sent. Please send it again.','Komentārs netika nosūtīts. Lūdzu, nosūtiet to vēlreiz.'):'');note.scrollIntoView({block:'center'})}
-  const old=keep.get();if(old&&old.path===location.pathname){keep.set(null);pick(old.event);box.value=old.comment;note.textContent=tr('The offer has just been updated. Look at the new version and send your answer again.','Piedāvājums tikko atjaunots. Apskatiet jauno versiju un nosūtiet atbildi vēlreiz.')}
-  ask.addEventListener('submit',async ev=>{ev.preventDefault();const send=ask.querySelector('[type=submit]'),comment=box.value.trim(),label=$('askl').textContent;if(box.required&&!comment){note.textContent=tr('Please write what to change.','Lūdzu, uzrakstiet, ko mainīt.');box.focus();return}send.disabled=true;note.textContent='';
+    if(back.lost){pick('comment');box.value=back.comment}
+    note.textContent=(back.done==='comment'?tr('Thank you. SPARK has received your comment.','Paldies. SPARK ir saņēmis jūsu komentāru.'):back.done==='updated'?tr('Your configuration is updated. SPARK will check it and confirm the price.','Jūsu konfigurācija ir atjaunota. SPARK to pārbaudīs un apstiprinās cenu.'):tr('Thank you. SPARK has received your changed configuration and will contact you.','Paldies. SPARK ir saņēmis jūsu mainīto konfigurāciju un sazināsies ar jums.'))+(back.lost?' '+tr('Your comment was not sent. Please send it again.','Komentārs netika nosūtīts. Lūdzu, nosūtiet to vēlreiz.'):'');note.scrollIntoView({block:'center'})}
+  const old=keep.get();if(old&&old.path===location.pathname){keep.set(null);if(old.event==='rejected')$('nosay')&&($('nosay').value=old.comment);else{pick(old.event);box.value=old.comment}note.textContent=tr('The offer has just been updated. Look at the new version and send your answer again.','Piedāvājums tikko atjaunots. Apskatiet jauno versiju un nosūtiet atbildi vēlreiz.')}
+  const send=async(event,comment,label,button,note)=>{button.disabled=true;note.textContent='';
     let error='unavailable';try{const r=await post({event,comment});error=r.ok?'':(await r.json()).error}catch{}
-    send.disabled=false;
+    button.disabled=false;
     if(error==='stale_revision'){keep.set({path:location.pathname,event,comment});location.reload();return}
     if(error==='already_answered'||error==='not_published'){location.reload();return}
-    if(!error){const done=event;pick('');box.value='';if(done!=='changes_requested')btns.forEach(b=>b.remove());note.textContent=done==='accepted'?tr('Thank you. SPARK has received your order request and will contact you. It is not binding.','Paldies. SPARK ir saņēmis jūsu pasūtījuma vēlmi un sazināsies ar jums. Tā nav saistoša.'):done==='rejected'?tr('Thank you. SPARK has received your answer.','Paldies. SPARK ir saņēmis jūsu atbildi.'):tr('Thank you. SPARK has received your request and will contact you.','Paldies. SPARK ir saņēmis jūsu lūgumu un sazināsies ar jums.');return}
+    if(!error)return true;
     // Not delivered: say so and let the client send the same words by e-mail.
     const a=document.createElement('a');a.href=ask.dataset.mail+'&body='+encodeURIComponent(label+(comment?'\n\n'+comment:''));a.textContent=tr('Send by e-mail','Nosūtīt e-pastā');
-    note.textContent=tr('Your answer was not sent. Try again, or: ','Atbilde netika nosūtīta. Mēģiniet vēlreiz vai: ');note.append(a)});
+    note.textContent=tr('Your answer was not sent. Try again, or: ','Atbilde netika nosūtīta. Mēģiniet vēlreiz vai: ');note.append(a)};
+  const hold=$('hold'),dlg=$('no');
+  const answered=text=>{pick('');box.value='';btns.forEach(b=>b.remove());hold?.remove();document.querySelectorAll('[data-edit]').forEach(a=>a.remove());note.textContent=text};
+  ask.addEventListener('submit',async ev=>{ev.preventDefault();const comment=box.value.trim(),was=event;if(box.required&&!comment){note.textContent=tr('Please write your comment.','Lūdzu, uzrakstiet komentāru.');box.focus();return}
+    if(!await send(was,comment,$('askl').textContent,ask.querySelector('[type=submit]'),note))return;
+    if(was==='accepted')answered(tr('Thank you. SPARK has received your order request and will contact you. It is not binding.','Paldies. SPARK ir saņēmis jūsu pasūtījuma vēlmi un sazināsies ar jums. Tā nav saistoša.'));
+    else{pick('');box.value='';note.textContent=tr('Thank you. SPARK has received your comment.','Paldies. SPARK ir saņēmis jūsu komentāru.')}});
+  // "No, thank you" is final: hold for a second (finger, mouse, Space or Enter), then confirm. A short press only says to hold.
+  if(hold){const name=hold.textContent;let timer=0,back=0;
+    const ask1=()=>{stop();hold.textContent=name;pick('');note.textContent='';$('non').textContent='';dlg.showModal();$('nox').focus()};
+    const stop=()=>{clearTimeout(timer);timer=0;hold.classList.remove('on')};
+    const start=()=>{if(timer)return;clearTimeout(back);hold.textContent=hold.dataset.hint;hold.classList.add('on');timer=setTimeout(ask1,1000)};
+    const early=()=>{if(!timer)return;stop();back=setTimeout(()=>{hold.textContent=name},1500)};
+    hold.addEventListener('pointerdown',e=>{if(e.button===0)start()});['pointerup','pointerleave','pointercancel','blur'].forEach(t=>hold.addEventListener(t,early));
+    hold.addEventListener('contextmenu',e=>e.preventDefault());
+    const key=e=>e.key===' '||e.key==='Enter';hold.addEventListener('keydown',e=>{if(key(e)){e.preventDefault();if(!e.repeat)start()}});hold.addEventListener('keyup',e=>{if(key(e)){e.preventDefault();early()}});
+    hold.addEventListener('click',e=>{if(e.detail===0&&!timer)ask1()}); // a screen reader or voice control cannot hold; the window still asks
+    dlg.addEventListener('keydown',e=>{if(e.repeat&&e.key==='Enter'&&e.target.tagName==='BUTTON')e.preventDefault()}); // the key is still down from holding
+    $('nox').addEventListener('click',()=>dlg.close());
+    $('noy').addEventListener('click',async()=>{if(await send('rejected',$('nosay').value.trim(),name,$('noy'),$('non'))){dlg.close();answered(tr('Thank you. SPARK has received your answer.','Paldies. SPARK ir saņēmis jūsu atbildi.'))}});
+  }
 }
 // "Viewed": once per version in a tab, only from a visible page in a real browser. The seller's own look, …?preview, does not count.
 const rev=document.querySelector('[data-seen]')?.dataset.seen;if(rev&&!/[?&]preview\b/.test(location.search)){
