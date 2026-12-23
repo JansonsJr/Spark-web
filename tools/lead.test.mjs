@@ -25,7 +25,7 @@ assert.deepEqual(first, { url: 'https://crm.eu/api/public/v1/leads', auth: 'Bear
 await call('POST', base); assert.equal(sent.idem, idem); // the same enquiry again
 await call('POST', { ...base, message: 'Other' }); assert.notEqual(sent.idem, idem);
 const T = 'Ab3xY'.repeat(8);
-for (const [r, body] of [[{ ok: true, offer_token: T }, { ok: true, offer_token: T }], [{ ok: true, offer_token: '../x' }, { ok: true }], [{ ok: true, offer_token: 5 }, { ok: true }], ['<html>', { ok: true }]]) {
+for (const [r, body] of [[{ ok: true, offer_token: T }, { ok: true, offer_token: T }], [{ ok: true, offer_token: '../x' }, { ok: true }], [{ ok: true, offer_token: 5 }, { ok: true }], [{ ok: true, offer_token: T, emailed: true }, { ok: true, offer_token: T, emailed: true }], [{ ok: true, emailed: 'x' }, { ok: true }], ['<html>', { ok: true }]]) {
   reply = typeof r === 'string' ? r : JSON.stringify(r); const a = await call('POST', base);
   assert.equal(a.code, 201); assert.deepEqual(a.body, body);
 }

@@ -35,7 +35,7 @@ export default async function handler(req, res, deps = {}) {
   try { lead = makeLead(req.body || {}, host); } catch (e) { return res.status(400).json({ error: 'bad_field', field: e.field }); }
   const body = JSON.stringify(lead);
   const r = await toCrm(url, body, deps);
-  if (r.ok) return res.status(201).json(r.token ? { ok: true, offer_token: r.token } : { ok: true });
+  if (r.ok) return res.status(201).json({ ok: true, ...(r.token && { offer_token: r.token }), ...(r.emailed && { emailed: true }) });
   if (r.down && queueOn()) try { return res.status(202).json({ ok: true, link: await queuePut(body, deps) }); } catch (e) { console.error('queue failed:', e.name, e.message); }
   return res.status(502).json({ error: 'crm' }); // the form then offers the same message ready in the visitor's email app
 }
@@ -47,8 +47,8 @@ async function toCrm(url, body, deps) {
       'idempotency-key': createHash('sha256').update(body).digest('hex') }, body, redirect: 'error', signal: AbortSignal.timeout(8000) });
     if (r.status === 201) {
       console.log('CRM lead accepted, limit per minute:', r.headers.get('x-ratelimit-limit')); // 300 = CRM_KEY recognised, 10 = not
-      const t = (await r.json().catch(() => null))?.offer_token; // only with a recognised key; the lead is saved either way
-      return { ok: true, token: /^[A-Za-z0-9]{40}$/.test(t || '') ? t : null };
+      const x = await r.json().catch(() => null), t = x?.offer_token; // only with a recognised key; the lead is saved either way
+      return { ok: true, token: /^[A-Za-z0-9]{40}$/.test(t || '') ? t : null, emailed: x?.emailed === true }; // emailed = the CRM's letter to the client was accepted by the mail server
     }
     console.error('CRM lead refused:', r.status); // status only, no personal data in logs
     return { down: r.status >= 500 || r.status === 429 };
