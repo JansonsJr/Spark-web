@@ -1,9 +1,11 @@
 // The page a client opens (rewrite in vercel.json). Anyone with the link can open it, the key is random.
 //   /offers/<40 letters and digits>      offer in the CRM, read on every opening; + /pdf = the CRM's PDF through our server;
 //                                        POST { event, revision, comment } = viewed or the client's answer -> CRM
+//   /offers/p-<40 hex>                   enquiry that waited for the CRM (_lib/queue.js): "being prepared", then goes to the CRM offer
 //   /offers/<number>-<32 hex>            offer stored by the website (/admin)
 import { blobStore } from './_lib/blob.js';
 import { ID, today, state, offerPage, gonePage } from './_lib/offer.js';
+import { QUEUE_ID, queueGet } from './_lib/queue.js';
 import { TOKEN, crmOffer, crmPdf, crmEvent } from './_lib/crm.js';
 
 export default async function handler(req, res, deps = {}) {
@@ -28,6 +30,12 @@ export default async function handler(req, res, deps = {}) {
     if (!o) return send(404, gonePage('none', visitor));
     return o.validUntil && today(deps.now) > o.validUntil && !o.accepted && !o.estimate ? send(410, gonePage('expired', o)) : send(200, offerPage(o));
   } catch (e) { fail(e); res.setHeader('Retry-After', '60'); return send(503, gonePage('down', visitor)); }
+  if (QUEUE_ID.test(id)) try {
+    const q = await queueGet(id, deps);
+    if (!q) return send(404, gonePage('none', visitor));
+    if (q.token) { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Referrer-Policy', 'no-referrer'); return res.redirect(302, '/offers/' + q.token); }
+    res.setHeader('Refresh', '60'); return send(200, gonePage('wait', visitor));
+  } catch (e) { fail(e); return send(503, gonePage('down', visitor)); }
   if (!ID.test(id)) return send(404, gonePage('none'));
   try {
     const o = await (deps.store || blobStore(req)).read(`offers/${id}.json`);

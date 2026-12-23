@@ -83,9 +83,13 @@ export function destination(to, env) {
 // only the public half (GET /api/auth/me?brand_key). Changing SESSION_SECRET changes it: then update the hub's PASS_KEY.
 export const brandOn = env => !!(https(env.BRAND_URL) && env.SESSION_SECRET);
 const PKCS8_ED25519 = Uint8Array.from([0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20]);
-async function brandKey(env) {
+export async function derive(env, label) { // 32 bytes from SESSION_SECRET, different for every label
   const ikm = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.SESSION_SECRET), 'HKDF', false, ['deriveBits']);
-  const seed = new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode('spark-brand-pass-v1') }, ikm, 256));
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode(label) }, ikm, 256));
+}
+const brandKey = env => signingKey(env, 'spark-brand-pass-v1');
+export async function signingKey(env, label) {
+  const seed = await derive(env, label);
   const der = new Uint8Array(48); der.set(PKCS8_ED25519); der.set(seed, 16);
   return crypto.subtle.importKey('pkcs8', der, { name: 'Ed25519' }, true, ['sign']);
 }
