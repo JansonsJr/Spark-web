@@ -24,19 +24,25 @@ export function client(c = cfg(), fetchImpl = fetch) {
   // Draft head. Creates the draft branch from the base branch the first time, and moves it to the base
   // again once everything on it is published (so new edits start from what is live).
   async function head() {
+    // Two requests of one page can do this at the same time; the slower one gets a refusal from GitHub.
+    // That is fine if the draft is already where it should be, so read it again before failing.
     const baseSha = async () => (await gh(`${R}/git/ref/heads/${c.base}`)).object.sha;
+    const draftSha = async () => (await gh(`${R}/git/ref/heads/${c.branch}`)).object.sha;
+    const moved = async (want, e) => { if (e.status >= 500 || await draftSha().catch(() => null) !== want) throw e; return want; };
     let sha;
-    try { sha = (await gh(`${R}/git/ref/heads/${c.branch}`)).object.sha; }
+    try { sha = await draftSha(); }
     catch (e) {
       if (e.status !== 404) throw e;
       sha = await baseSha();
-      await gh(`${R}/git/refs`, { method: 'POST', body: JSON.stringify({ ref: `refs/heads/${c.branch}`, sha }) });
+      try { await gh(`${R}/git/refs`, { method: 'POST', body: JSON.stringify({ ref: `refs/heads/${c.branch}`, sha }) }); }
+      catch (e2) { return moved(sha, e2); }
       return sha;
     }
     const cmp = await compare();
     if (cmp.ahead_by === 0 && cmp.behind_by > 0) {
       const b = await baseSha();
-      await gh(`${R}/git/refs/heads/${c.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: b, force: true }) });
+      try { await gh(`${R}/git/refs/heads/${c.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: b, force: true }) }); }
+      catch (e) { return moved(b, e); }
       return b;
     }
     return sha;
@@ -48,8 +54,15 @@ export function client(c = cfg(), fetchImpl = fetch) {
     cfg: c, head,
     // { ahead, files } of unpublished changes on the draft.
     async pending() {
-      try { const d = await compare(); return { ahead: d.ahead_by, files: (d.files || []).map(f => f.filename.startsWith(DIR) ? f.filename.slice(DIR.length) : f.filename) }; }
-      catch (e) { if (e.status === 404) return { ahead: 0, files: [] }; throw e; }
+      try { const d = await compare(); return { ahead: d.ahead_by, files: (d.files || []).map(f => f.filename.startsWith(DIR) ? f.filename.slice(DIR.length) : f.filename),
+        commits: (d.commits || []).map(x => ({ sha: x.sha, message: x.commit.message, by: x.commit.author?.email || x.commit.author?.name || '', at: x.commit.author?.date || '' })).reverse() }; }
+      catch (e) { if (e.status === 404) return { ahead: 0, files: [], commits: [] }; throw e; }
+    },
+    // Discard every unpublished change: the draft starts again from the live branch.
+    async discard() {
+      const b = (await gh(`${R}/git/ref/heads/${c.base}`)).object.sha;
+      await gh(`${R}/git/refs/heads/${c.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: b, force: true }) });
+      return b;
     },
     // Publish: merge the draft into the base branch (a merge commit; 409 if they conflict).
     async publish(message) {
