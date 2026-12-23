@@ -22,8 +22,8 @@ export function catalogue() {
   return cat = JSON.parse(JSON.stringify(box.window.SPARK));
 }
 
-// Two-colour decks are pictured in SPARK caramel and black. softNonskidCustom: only in offers sent before 2026-12-23.
-export const ownDesign = ids => ids.includes('softNonskidSignature') ? { id: 'own', hex: '#b0783f', en: 'SPARK Signature', lv: 'SPARK Signature' } : ids.includes('softNonskidCustom') ? { id: 'own', hex: '#b0783f', en: 'Own design', lv: 'Savs dizains' } : null;
+// A two-colour deck is always pictured in SPARK caramel and black (hex), whatever colours are chosen.
+export const ownDesign = ids => ids.includes('softNonskidCustom') ? { id: 'own', hex: '#b0783f', en: 'Own design', lv: 'Savs dizains' } : null;
 
 // Accepts any configurator or offer link of the site. Same defaults as readRoute() in explore.html.
 export function readLink(link, d = catalogue()) {
@@ -37,16 +37,14 @@ export function readLink(link, d = catalogue()) {
   if (!Array.isArray(ids) || ids.some(i => !d.options.some(o => o.id === i))) throw bad('link');
   ids = [...new Set(ids)];
   if (ids.filter(i => d.deckOptions.includes(i)).length > 1) throw bad('link');
-  // Decks no longer offered: own design -> SPARK Signature, black -> dark grey. Paid light grey = the included one.
-  ids = ids.map(i => i === 'softNonskidCustom' ? 'softNonskidSignature' : i);
-  const wanted = p.get('deck') === 'black' ? 'dark-grey' : p.get('deck');
-  if (wanted !== 'dark-grey') ids = ids.filter(i => i !== 'softNonskidStandard');
+  if (!['dark-grey', 'black'].includes(p.get('deck'))) ids = ids.filter(i => i !== 'softNonskidStandard'); // light grey is included, not a paid option
   const customHull = ids.includes('hullCustomColour'), ownDeck = ownDesign(ids);
   const custom = /^[0-9a-f]{6}$/i.test(p.get('custom') || '') ? '#' + p.get('custom').toLowerCase() : null;
   if (customHull && !custom) throw bad('link');
   const hull = d.colours.find(c => c.id === p.get('colour')) || d.colours[0];
-  const deck = ids.includes('softNonskidStandard') && d.deckColours.find(c => c.id === wanted) || d.deckColours[0];
-  return { ids, customHull, ownDeck, hull: customHull ? { id: null, hex: custom, en: 'Custom colour', lv: 'Individuāla krāsa' } : hull,
+  const deck = ids.includes('softNonskidStandard') && d.deckColours.find(c => c.id === p.get('deck')) || d.deckColours[0];
+  const layers = ids.includes('softNonskidCustom') ? Object.fromEntries(['top', 'bottom', 'logo'].filter(k => (k === 'logo' ? /^(spark|own)$/ : /^[0-9a-f]{6}$/i).test(p.get(k) || '')).map(k => [k, p.get(k).toLowerCase()])) : {};
+  return { ids, layers, customHull, ownDeck, hull: customHull ? { id: null, hex: custom, en: 'Custom colour', lv: 'Individuāla krāsa' } : hull,
     deck: ownDeck || deck };
 }
 
@@ -72,6 +70,7 @@ export function makeOffer(b, user, now = Date.now()) {
   const edit = new URLSearchParams({ lang, config: c.ids.join(',') });
   if (c.hull.id) edit.set('colour', c.hull.id); else edit.set('custom', c.hull.hex.slice(1));
   if (c.ids.includes('softNonskidStandard')) edit.set('deck', c.deck.id);
+  for (const [k, v] of Object.entries(c.layers)) edit.set(k, v);
   return {
     v: 1, id: `${no.toLowerCase()}-${randomBytes(16).toString('hex')}`, no, lang, model: 'ST330', client: text(b.client, 'client', 80),
     created: day, validUntil, delivery: text(b.delivery, 'delivery', 80, false), contact: { name: text(b.contact, 'contact', 80), phone, email }, by: user.email, revoked: null,

@@ -29,10 +29,11 @@ for (const [r, body] of [[{ ok: true, offer_token: T }, { ok: true, offer_token:
   reply = typeof r === 'string' ? r : JSON.stringify(r); const a = await call('POST', base);
   assert.equal(a.code, 201); assert.deepEqual(a.body, body);
 }
-const deck = { deck_design: 'signature', deck_colors: ['#b0783f', '#1c1e20'] };
+const deck = { deck_design: 'custom', deck_colors: ['#aabbcc', '#112233'], deck_logo: 'own' };
 await call('POST', { ...base, ...deck }); for (const k in deck) assert.deepEqual(sent.body[k], deck[k]);
+await call('POST', { ...base, deck_design: 'standard', deck_colors: ['#b8bcbc'], deck_logo: 'own' }); assert.equal(sent.body.deck_logo, undefined);
 await call('POST', { ...base, website: 'spam' }); assert.equal(sent.body.website, 'spam'); // the CRM drops it
-for (const bad of [{ email: 'x' }, { name: ' ' }, { name: 5 }, { message: 'x'.repeat(5001) }, { phone: '1'.repeat(51) }, { options: 'x' }, { options: Array(31).fill('x') }, { options: [{}] }, { option_codes: 'x' }, { gelcoat_hex: 'red' }, { deck_design: 'x' }, { deck_design: 'signature' }, { deck_design: 'signature', deck_colors: ['#aabbcc'] }, { deck_design: 'signature', deck_colors: ['#aabbcc', 'red'] }, { gelcoat_hex: ['#aabbcc', 1] }, { configuration_url: 'https://evil.eu/' }, { configuration_url: 'javascript://h.eu/x' }, { configuration_url: 'x' }]) {
+for (const bad of [{ email: 'x' }, { name: ' ' }, { name: 5 }, { message: 'x'.repeat(5001) }, { phone: '1'.repeat(51) }, { options: 'x' }, { options: Array(31).fill('x') }, { options: [{}] }, { option_codes: 'x' }, { gelcoat_hex: 'red' }, { deck_design: 'x' }, { deck_design: 'custom', deck_colors: ['#aabbcc'], deck_logo: 'own' }, { deck_design: 'custom', deck_colors: ['#aabbcc', 'red'], deck_logo: 'own' }, { deck_design: 'custom', deck_colors: ['#aabbcc', '#112233'] }, { gelcoat_hex: ['#aabbcc', 1] }, { configuration_url: 'https://evil.eu/' }, { configuration_url: 'javascript://h.eu/x' }, { configuration_url: 'x' }]) {
   assert.equal((await call('POST', { ...base, ...bad })).code, 400, JSON.stringify(bad).slice(0, 60)); assert.equal(sent, null);
 }
 assert.equal((await call('POST', base, 'https://evil.eu')).code, 403);

@@ -66,6 +66,7 @@ function view(j) {
   if (model && c && (hull || hex)) {
     const ids = codes.filter(i => d.options.some(o => o.id === i)); if (!hull && !ids.includes('hullCustomColour')) ids.push('hullCustomColour');
     const q = new URLSearchParams({ lang, ...(model === 'ST270' && { model: 'st270' }), config: ids.join(','), ...(hull ? { colour: hull.id } : { custom: hex.slice(1) }), ...(ids.includes('softNonskidStandard') && deck && { deck: deck.id }) });
+    if (ids.includes('softNonskidCustom')) { const l = c.deck_colors; if (Array.isArray(l) && l.length === 2 && l.every(x => /^#[0-9a-f]{6}$/i.test(x))) { q.set('top', l[0].slice(1)); q.set('bottom', l[1].slice(1)); } if (/^(spark|own)$/.test(c.deck_logo)) q.set('logo', c.deck_logo); }
     edit = (lang === 'lv' ? '/lv' : '') + '/explore#configurator?' + String(q).replace(/%2C/g, ',');
   }
   const s = j.seller, revised = j.revised_at || j.updated_at; // updated_at: CRM versions before revised_at

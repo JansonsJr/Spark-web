@@ -63,11 +63,11 @@ const o2 = await open((await call('POST', { ...own, pics: { main: px, side: px }
 ok(o2.body.includes('34\u00a0690\u00a0€') && o2.body.includes('no 890') && o2.body.includes('lang="lv"') && o2.body.includes('/lv/explore#configurator?') && o2.body.includes('custom=aa3300'), 'LV');
 ok((await call('GET')).body.offers.length === 2, 'list');
 
-// decks no longer offered: old links open as the nearest one offered
+// light grey is included: an old link with it as the paid option loses the option
 const { readLink } = await import(new URL('../frontend/api/_lib/offer.js', import.meta.url));
-const old = q => { const x = readLink(L + q); return [x.ids.join(), x.deck.id, x.deck.en].join('|'); };
-ok(old('config=softNonskidCustom') === 'softNonskidSignature|own|SPARK Signature', 'own design'); ok(old('config=softNonskidStandard&deck=black') === 'softNonskidStandard|dark-grey|Dark grey', 'black');
-ok(old('config=softNonskidStandard&deck=light-grey') === '|light-grey|Light grey', 'light grey is included');
+const old = q => { const x = readLink(L + q); return [x.ids.join(), x.deck.id].join('|'); };
+ok(old('config=softNonskidStandard&deck=light-grey') === '|light-grey', 'light grey'); ok(old('config=softNonskidStandard&deck=black') === 'softNonskidStandard|black', 'black');
+const lay = readLink(L + 'config=softNonskidCustom&top=24465F&bottom=x&logo=own').layers; ok(lay.top === '24465f' && !('bottom' in lay) && lay.logo === 'own', 'deck layers');
 
 // 7. no store connected
 delete process.env.BLOB_READ_WRITE_TOKEN; const q = mkres(); await page({ method: 'GET', url: '/offers/' + id, headers: {} }, q, {}); ok(q.code === 503, 'no store');
