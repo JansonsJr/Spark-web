@@ -1,6 +1,7 @@
 // Client offers that live in the CRM (contract offer.v1: INTEGRATION.md). The website keeps nothing: every opening reads the CRM.
-// Env CRM_URL + CRM_KEY (scopes offers:read, offers:event), server only.
+// Env CRM_URL + CRM_KEY (scopes offers:read, offers:event, offers:configure), server only.
 import { catalogue, facts, ownDesign } from './offer.js';
+import { pickFields } from './fields.js';
 
 export const TOKEN = /^[A-Za-z0-9]{40}$/; // case-sensitive
 const CONFIRMED = ['online', 'updated', 'changes_requested', 'accepted', 'rejected']; // only for a CRM that does not send `indicative`
@@ -8,10 +9,10 @@ const CONFIRMED = ['online', 'updated', 'changes_requested', 'accepted', 'reject
 const EVENTS = ['viewed', 'accepted', 'changes_requested', 'rejected'];
 
 // -> Response of the CRM; null = the CRM says there is no such offer. Everything else throws: the page then says "temporarily unavailable".
-async function call(path, accept, ms, fetcher, body) {
+async function call(path, accept, ms, fetcher, body, method = 'POST') {
   const u = new URL(process.env.CRM_URL), key = process.env.CRM_KEY;
   if (u.protocol !== 'https:' || !key) throw new Error('off');
-  const r = await fetcher(new URL('/api/integration/v1/offers/' + path, u).href, { ...(body && { method: 'POST', body: JSON.stringify(body) }), headers: { accept, authorization: 'Bearer ' + key, ...(body && { 'content-type': 'application/json' }) }, redirect: 'error', signal: AbortSignal.timeout(ms) });
+  const r = await fetcher(new URL('/api/integration/v1/offers/' + path, u).href, { ...(body && { method, body: JSON.stringify(body) }), headers: { accept, authorization: 'Bearer ' + key, ...(body && { 'content-type': 'application/json' }) }, redirect: 'error', signal: AbortSignal.timeout(ms) });
   if (r.status === 404 && /json/.test(r.headers.get('content-type') || '')) return null; // an HTML 404 is not the CRM's answer
   if (!r.ok && !(body && r.status === 409)) throw new Error('status ' + r.status);
   return r;
@@ -42,6 +43,25 @@ export async function crmEvent(token, b, fetcher = fetch) {
   return [200, { ok: true }];
 }
 
+// A configuration the client changed in the configurator -> the same offer. The CRM decides what it means: "updated" = nobody has checked
+// the enquiry yet, so it is replaced (revision + 1); "requested" = the seller's offer stays and gets the client's wish. The comment follows as its own event.
+export async function crmConfigure(token, b, host, fetcher = fetch) {
+  const comment = b?.comment ?? ''; let fields;
+  if (!Number.isInteger(b?.revision) || b.revision < 1 || typeof comment !== 'string' || comment.trim().length > 2000) return [400, { error: 'bad_request' }];
+  try { fields = pickFields({ ...b, options: [] }, host, { gelcoat: 50, decking: 50, configuration_url: 500 }); } catch { return [400, { error: 'bad_request' }]; }
+  const r = await call(token + '/configuration', 'application/json', 8000, fetcher, { revision: b.revision, ...fields }, 'PUT');
+  if (!r) return [404, { error: 'not_found' }];
+  const j = await r.json();
+  if (r.status === 409 && ['stale_revision', 'already_answered'].includes(j.code)) return [409, { error: j.code }];
+  if (r.status === 409 || !['updated', 'requested'].includes(j.result)) throw new Error('configuration ' + r.status);
+  const out = { ok: true, result: j.result };
+  if (comment.trim()) { // the configuration is already saved, so a lost comment is told apart from "not sent"
+    const [code] = await crmEvent(token, { event: 'changes_requested', revision: j.revision, comment }, fetcher).catch(() => [503]);
+    if (code !== 200) out.comment = false;
+  }
+  return [200, out];
+}
+
 const day = s => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Riga' }).format(new Date(s));
 
 // The CRM answer as the record offerPage() draws. Prices only from the CRM; pictures, colour names and technical data from the site's catalogue.
@@ -65,13 +85,13 @@ function view(j) {
   let edit = null;
   if (model && c && (hull || hex)) {
     const ids = codes.filter(i => d.options.some(o => o.id === i)); if (!hull && !ids.includes('hullCustomColour')) ids.push('hullCustomColour');
-    const q = new URLSearchParams({ lang, ...(model === 'ST270' && { model: 'st270' }), config: ids.join(','), ...(hull ? { colour: hull.id } : { custom: hex.slice(1) }), ...(ids.includes('softNonskidStandard') && deck && { deck: deck.id }) });
+    const q = new URLSearchParams({ lang, for: j.number, ...(model === 'ST270' && { model: 'st270' }), config: ids.join(','), ...(hull ? { colour: hull.id } : { custom: hex.slice(1) }), ...(ids.includes('softNonskidStandard') && deck && { deck: deck.id }) });
     if (ids.includes('softNonskidCustom')) { const l = c.deck_colors; if (Array.isArray(l) && l.length === 2 && l.every(x => /^#[0-9a-f]{6}$/i.test(x))) { q.set('top', l[0].slice(1)); q.set('bottom', l[1].slice(1)); } if (/^(spark|own)$/.test(c.deck_logo)) q.set('logo', c.deck_logo); }
     edit = (lang === 'lv' ? '/lv' : '') + '/explore#configurator?' + String(q).replace(/%2C/g, ',');
   }
   const s = j.seller, revised = j.revised_at || j.updated_at; // updated_at: CRM versions before revised_at
   return {
-    crm: true, no: String(j.number), lang, model, estimate: typeof j.indicative === 'boolean' ? j.indicative : !CONFIRMED.includes(j.status), accepted: j.status === 'accepted', rejected: j.status === 'rejected', changes: !!j.changes_requested_at || j.status === 'changes_requested', revision: num(j.revision), updated: day(revised),
+    crm: true, no: String(j.number), lang, model, estimate: typeof j.indicative === 'boolean' ? j.indicative : !CONFIRMED.includes(j.status), accepted: j.status === 'accepted', rejected: j.status === 'rejected', changes: !!j.changes_requested_at || j.status === 'changes_requested', pending: !!j.change_pending_at, revision: num(j.revision), updated: day(revised),
     client: j.customer?.name || '', created: day(j.published_at || revised), validUntil: j.valid_until || null,
     contact: s?.name && s.phone && s.email ? { name: s.name, phone: s.phone, email: s.email } : null,
     hull: c && hullName ? { id: hull?.id, hex, name: hullName } : null, deck: c && deckName ? { id: deck?.id, hex: deck?.hex, name: deckName } : null,

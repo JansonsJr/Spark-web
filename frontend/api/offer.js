@@ -1,12 +1,13 @@
 // The page a client opens (rewrite in vercel.json). Anyone with the link can open it, the key is random.
 //   /offers/<40 letters and digits>      offer in the CRM, read on every opening; + /pdf = the CRM's PDF through our server;
 //                                        POST { event, revision, comment } = viewed or the client's answer -> CRM
+//                                        POST { event: 'configuration', revision, comment, gelcoat, ... } = the client changed the boat in the configurator
 //   /offers/p-<40 hex>                   enquiry that waited for the CRM (_lib/queue.js): "being prepared", then goes to the CRM offer
 //   /offers/<number>-<32 hex>            offer stored by the website (/admin)
 import { blobStore } from './_lib/blob.js';
 import { ID, today, state, offerPage, gonePage } from './_lib/offer.js';
 import { QUEUE_ID, queueGet } from './_lib/queue.js';
-import { TOKEN, crmOffer, crmPdf, crmEvent } from './_lib/crm.js';
+import { TOKEN, crmOffer, crmPdf, crmEvent, crmConfigure } from './_lib/crm.js';
 
 export default async function handler(req, res, deps = {}) {
   const u = new URL(req.url, 'https://x');
@@ -20,7 +21,9 @@ export default async function handler(req, res, deps = {}) {
   };
   if (req.method === 'POST' && TOKEN.test(raw)) { // no login or cookie: whoever has the link may answer, as with a paper offer
     res.setHeader('Cache-Control', 'no-store');
-    let out; try { out = await crmEvent(raw, req.body, deps.fetch); } catch (e) { fail(e); out = [503, { error: 'unavailable' }]; }
+    const event = req.body?.event;
+    let out; try { out = event === 'configuration' ? await crmConfigure(raw, req.body, req.headers?.['x-forwarded-host'] || req.headers?.host, deps.fetch) : await crmEvent(raw, req.body, deps.fetch); } catch (e) { fail(e); out = [503, { error: 'unavailable' }]; }
+    if (out[0] !== 400) console.log('CRM offer answer:', event, out[0], out[1].error || out[1].result || '', out[1].comment === false ? 'comment lost' : ''); // no token or client data
     return res.status(out[0]).json(out[1]);
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, gonePage('none'));

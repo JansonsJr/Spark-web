@@ -31,10 +31,18 @@ $('pdf')?.addEventListener('click',()=>print());
 const ask=$('ask');if(ask){
   const box=$('say'),note=$('askn'),btns=[...document.querySelectorAll('[data-answer]')],revision=+ask.dataset.revision,key='spark-offer-draft';let event='';
   const post=b=>fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,...b})});
-  const pick=v=>{event=v;ask.hidden=!v;btns.forEach(b=>{const on=b.dataset.answer===v;b.setAttribute('aria-expanded',on);if(on)$('askl').textContent=b.textContent});if(v){box.required=v==='changes_requested';box.placeholder=box.required?box.dataset.required:box.dataset.optional;box.focus()}};
+  const pick=v=>{event=v;const e=$('aske');if(e)e.hidden=v!=='changes_requested';ask.hidden=!v;btns.forEach(b=>{const on=b.dataset.answer===v;b.setAttribute('aria-expanded',on);if(on)$('askl').textContent=b.textContent});if(v){box.required=v==='changes_requested';box.placeholder=box.required?box.dataset.required:box.dataset.optional;box.focus()}};
   const keep={get:()=>{try{return JSON.parse(sessionStorage.getItem(key))}catch{return null}},set:v=>{try{v?sessionStorage.setItem(key,JSON.stringify(v)):sessionStorage.removeItem(key)}catch{}}};
   btns.forEach(b=>b.addEventListener('click',()=>{note.textContent='';pick(b.dataset.answer===event?'':b.dataset.answer)}));
   $('askx').addEventListener('click',()=>pick(''));
+  // "Edit configuration": the configurator sends the change to this same offer. It finds the offer in this tab's storage, so the link itself carries no key.
+  // draft = the build of a client whose change came too late (the offer had a new version).
+  const CH='spark-offer-change',saved=()=>{try{const c=JSON.parse(sessionStorage.getItem(CH));return c&&c.path===location.pathname?c:null}catch{return null}};
+  document.querySelectorAll('[data-edit]').forEach(a=>a.addEventListener('click',()=>{const c=saved();try{sessionStorage.setItem(CH,JSON.stringify({path:location.pathname,no:a.dataset.no,est:!!a.dataset.est,revision,comment:box.value||c?.comment||'',mail:ask.dataset.mail,late:!!c?.draft}))}catch{return}
+    if(c?.draft)a.href=a.getAttribute('href').split('#')[0]+c.draft}));
+  const back=saved();if(back?.done){try{sessionStorage.removeItem(CH)}catch{}
+    if(back.lost){pick('changes_requested');box.value=back.comment}
+    note.textContent=(back.done==='updated'?tr('Your configuration is updated. SPARK will check it and confirm the price.','Jūsu konfigurācija ir atjaunota. SPARK to pārbaudīs un apstiprinās cenu.'):tr('Thank you. SPARK has received your changed configuration and will contact you.','Paldies. SPARK ir saņēmis jūsu mainīto konfigurāciju un sazināsies ar jums.'))+(back.lost?' '+tr('Your comment was not sent. Please send it again.','Komentārs netika nosūtīts. Lūdzu, nosūtiet to vēlreiz.'):'');note.scrollIntoView({block:'center'})}
   const old=keep.get();if(old&&old.path===location.pathname){keep.set(null);pick(old.event);box.value=old.comment;note.textContent=tr('The offer has just been updated. Look at the new version and send your answer again.','Piedāvājums tikko atjaunots. Apskatiet jauno versiju un nosūtiet atbildi vēlreiz.')}
   ask.addEventListener('submit',async ev=>{ev.preventDefault();const send=ask.querySelector('[type=submit]'),comment=box.value.trim(),label=$('askl').textContent;if(box.required&&!comment){note.textContent=tr('Please write what to change.','Lūdzu, uzrakstiet, ko mainīt.');box.focus();return}send.disabled=true;note.textContent='';
     let error='unavailable';try{const r=await post({event,comment});error=r.ok?'':(await r.json()).error}catch{}
