@@ -91,6 +91,7 @@ test('after the last day (Riga) there is no price or client, unless it was accep
 test('404 from the CRM is "not found"', async () => {
   const r = await open(json({ message: '' }, 404)); assert.equal(r.code, 404); assert.ok(r.body.includes('Offer not found'));
   assert.ok((await open(json({}, 404), { headers: { 'accept-language': 'lv,en;q=0.8' } })).body.includes('Piedāvājums nav atrasts'));
+  assert.ok((await open(json({}, 404), { id: TOKEN + '&lang=en', headers: { 'accept-language': 'lv' } })).body.includes('Offer not found')); // the page the client came from wins over the browser
 });
 test('everything else that goes wrong is "temporarily unavailable", never "not found"', async () => {
   const bad = { down: () => { throw new TypeError('x'); }, 401: json({}, 401), 403: json({}, 403), 429: json({}, 429), 500: json({}, 500), 'html 404 of a dead tunnel': () => new Response('<html>', { status: 404, headers: { 'content-type': 'text/html' } }),

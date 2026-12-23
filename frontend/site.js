@@ -137,7 +137,7 @@ const send=async(f,st,lead,mail)=>{const b=f.querySelector('[type=submit]');if(b
   if(mailed)st.append(el('span',st270?w('We have also sent a confirmation to your email.','Apstiprinājumu nosūtījām arī uz jūsu e-pastu.'):w('We have also sent the link to your email.','Saiti nosūtījām arī uz jūsu e-pastu.')));
   if(st270)later=offer=null;
   if(later)st.append(el('span',w('Your offer is being prepared. It will open at your personal link, so please save it.','Piedāvājums tiek gatavots. Tas atvērsies jūsu personīgajā saitē, tāpēc saglabājiet to.')));
-  if(offer)st.append(el('a',later?w('Open my link','Atvērt manu saiti'):w('View your indicative offer','Skatīt indikatīvo piedāvājumu'),{href:'/offers/'+offer,className:b.className}));
+  if(offer)st.append(el('a',later?w('Open my link','Atvērt manu saiti'):w('View your indicative offer','Skatīt indikatīvo piedāvājumu'),{href:'/offers/'+offer+'?lang='+w('en','lv'),className:b.className}));
   if(d){st.append(el('button',w('Close','Aizvērt'),{type:'button',className:'btn secondary',onclick:()=>d.close()}));d.scrollTop=0;d.addEventListener('close',()=>{f.classList.remove('is-sent');st.classList.remove('sent');st.replaceChildren()},{once:true})}
   else f.scrollIntoView({block:'center'});return true}
  // Not sent: the same message, ready in the visitor's email app. A link, because a browser may block opening the app this long after the click.
