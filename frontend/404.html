@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 | SPARK</title><meta name="robots" content="noindex"><meta name="theme-color" content="#231F20">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icons/favicon-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/fonts.css"><style>
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#231F20;color:#fff;font:400 18px/1.5 "DM Sans",Arial,sans-serif;display:flex;flex-direction:column;padding:20px 26px 40px}
+.logo img{height:32px;width:auto;display:block}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:760px}
+.eyebrow{font-weight:500;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#8DB8FF;margin:0 0 24px}
+h1{font-weight:300;font-size:clamp(44px,8vw,96px);line-height:1.04;letter-spacing:-.03em;font-optical-sizing:none;margin:0}
+h1 b{font-weight:300;color:#1770FF}
+p.t{color:#BDB9BA;margin:24px 0 0;max-width:520px}
+.btns{display:flex;flex-wrap:wrap;gap:16px;margin-top:40px}
+.btns a{--cut:12px;display:inline-flex;align-items:center;min-height:54px;padding:0 24px;color:#fff;text-decoration:none;font-weight:500;font-size:14px;border:1px solid rgba(255,255,255,.55);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%);background:linear-gradient(to bottom left,transparent 50%,rgba(255,255,255,.55) 50% calc(50% + 1px),transparent calc(50% + 1px)) top right/var(--cut) var(--cut) no-repeat;transition:background-color .2s,color .2s}
+.btns a:hover{background-color:#fff;color:#231F20}
+.btns a:focus-visible{outline:2px solid #438CF5;outline-offset:3px}
+[hidden]{display:none!important}
+@media(max-width:700px){body{padding:16px 22px 32px}.btns a{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<a class="logo" href="/" aria-label="SPARK"><img src="/media/spark-logo-white.png" alt="SPARK" width="444" height="105"></a>
+<main>
+<div data-l="en"><p class="eyebrow">Error 404</p><h1>Page not found<b>.</b></h1><p class="t">The address is wrong or the page has moved.</p><div class="btns"><a href="/">Back to home</a><a href="/st-series#st330">SPARK ST330</a><a href="/about#contact">Contact</a></div></div>
+<div data-l="lv" hidden><p class="eyebrow">Kļūda 404</p><h1>Lapa nav atrasta<b>.</b></h1><p class="t">Adrese ir nepareiza vai lapa ir pārvietota.</p><div class="btns"><a href="/lv">Uz sākumlapu</a><a href="/lv/st-series#st330">SPARK ST330</a><a href="/lv/about#contact">Kontakti</a></div></div>
+</main>
+<script>(function(){var l="en";try{l=localStorage.getItem("sparkLang")||"en"}catch(e){}if(/^\/lv(\/|$)/.test(location.pathname))l="lv";if(l!=="lv")l="en";document.documentElement.lang=l;document.querySelectorAll("[data-l]").forEach(function(e){e.hidden=e.getAttribute("data-l")!==l})})();</script>
+</body></html>
