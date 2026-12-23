@@ -127,13 +127,15 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 /* Enquiry forms: when /api/lead is connected to the CRM they send there (window.sparkLead); otherwise each form keeps opening the email app. */
 (()=>{const forms=document.querySelectorAll('#lpForm,#abForm');if(!forms.length&&!window.SPARK)return;
 const w=(en,lv)=>document.documentElement.lang==='lv'?lv:en;
-const send=async(f,st,lead,mail)=>{const b=f.querySelector('[type=submit]');if(b.disabled)return;const label=b.innerHTML;b.disabled=true;b.textContent=w('Sending…','Sūta…');let ok=false,offer,later=false,mailed=false;
+const send=async(f,st,lead,mail)=>{const b=f.querySelector('[type=submit]');if(b.disabled)return;const label=b.innerHTML;b.disabled=true;b.textContent=w('Sending…','Sūta…');let ok=false,offer,later=false,mailed=false;const st270=lead.model==='ST270'; // not for sale yet: a place in the queue, never an offer
  try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...lead,website:f.elements.website.value,locale:w('en','lv')})});ok=r.status===201||r.status===202;if(ok){const x=await r.json();later=!!x.link;mailed=x.emailed===true;offer=x.offer_token||x.link}}catch{}
  b.disabled=false;b.innerHTML=label;const el=(tag,text,o)=>Object.assign(document.createElement(tag),{textContent:text},o);
  // Sent: the confirmation takes the place of the fields (.is-sent in ds.css), because on a phone the line under the button is out of view.
  if(ok){const d=f.closest('dialog');if(!d)f.style.minHeight=f.offsetHeight+'px';f.reset();f.classList.add('is-sent');st.classList.add('sent');
-  st.replaceChildren(el('strong',w('Enquiry sent.','Pieprasījums nosūtīts.')),el('span',w('Thank you. We have received your enquiry.','Paldies! Esam saņēmuši jūsu pieprasījumu.')));
-  if(mailed)st.append(el('span',w('We have also sent the link to your email.','Saiti nosūtījām arī uz jūsu e-pastu.')));
+  st.replaceChildren(...st270?[el('strong',w('You are on the list.','Esat pieteikušies rindā.')),el('span',w('Thank you for your interest in the SPARK ST270. We have added you to the queue for information and will contact you soon.','Paldies par interesi par SPARK ST270! Esat rindā uz informācijas saņemšanu, un drīzumā ar jums sazināsimies.')),el('span',w('This model is not available yet. We plan to offer it from June 2027.','Šis modelis vēl nav pieejams. Plānojam, ka tas būs pieejams no 2027. gada jūnija.'))]
+   :[el('strong',w('Enquiry sent.','Pieprasījums nosūtīts.')),el('span',w('Thank you. We have received your enquiry.','Paldies! Esam saņēmuši jūsu pieprasījumu.'))]);
+  if(mailed)st.append(el('span',st270?w('We have also sent a confirmation to your email.','Apstiprinājumu nosūtījām arī uz jūsu e-pastu.'):w('We have also sent the link to your email.','Saiti nosūtījām arī uz jūsu e-pastu.')));
+  if(st270)later=offer=null;
   if(later)st.append(el('span',w('Your offer is being prepared. It will open at your personal link, so please save it.','Piedāvājums tiek gatavots. Tas atvērsies jūsu personīgajā saitē, tāpēc saglabājiet to.')));
   if(offer)st.append(el('a',later?w('Open my link','Atvērt manu saiti'):w('View your indicative offer','Skatīt indikatīvo piedāvājumu'),{href:'/offers/'+offer,className:b.className}));
   if(d){st.append(el('button',w('Close','Aizvērt'),{type:'button',className:'btn secondary',onclick:()=>d.close()}));d.scrollTop=0;d.addEventListener('close',()=>{f.classList.remove('is-sent');st.classList.remove('sent');st.replaceChildren()},{once:true})}

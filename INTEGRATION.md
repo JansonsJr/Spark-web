@@ -52,3 +52,8 @@ Sent: `name`, `email`, `phone`, `interest`, `message`, `model`, `gelcoat` and `d
 - `409 stale_revision` reloads the page and keeps the client's text. Anything not delivered is shown as not sent, with the same words ready to e-mail.
 - `accepted` = the button "Vēlos pasūtīt" / "I want to order" (comment optional, confirmed offers only). Decided by Jansons 2026-12-22: a non-binding wish, only the contract binds. The page says so and never uses the word "accept".
 - Tests: `node tools/crm-offers.test.mjs`.
+
+## Confirmation after an enquiry
+
+- `"emailed": true` in the CRM's 201 answer: the form adds that the letter was also sent to the client's email. Absent = nothing is said.
+- `model` = `ST270` (all three forms send it): the visitor sees that they are in the queue for information, planned from June 2027 (`frontend/site.js`). No offer link is shown, even when the CRM returns a token.
