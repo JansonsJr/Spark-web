@@ -3,7 +3,7 @@ import { bad, pickFields } from './_lib/fields.js';
 import { queueOn, queuePut, queueNext, queueDone, queuePublicKey } from './_lib/queue.js';
 // /api/lead: website enquiries -> SPARK-CRM `POST /api/public/v1/leads` (contract: INTEGRATION.md).
 //   GET  -> { on }   is the CRM connected? When not, the forms open the visitor's email app as before.
-//   POST { name, email, phone, interest, message, model, gelcoat, gelcoat_hex, decking, deck_design, deck_colors, deck_logo, options, option_codes, configuration_url, locale, website } -> 201 { ok, offer_token? }
+//   POST { name, email, phone, interest, message, model, gelcoat, gelcoat_hex, decking, deck_design, deck_colors, deck_logo, options, option_codes, configuration_url, locale, newsletter, website } -> 201 { ok, offer_token? }
 // Env CRM_URL = the CRM tenant's https address, e.g. https://crm.example.com; CRM_KEY = its API key (scope leads:write). Either one missing = off.
 const LIMITS = { name: 255, email: 255, phone: 50, interest: 255, message: 5000, model: 50, gelcoat: 50, decking: 50, configuration_url: 500, locale: 5, website: 255 };
 
@@ -13,6 +13,10 @@ export function makeLead(b, host) {
   const x = pickFields(b, host, LIMITS);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email || '')) throw bad('email');
   if (!x.name) throw bad('name');
+  if (b.newsletter !== undefined) { // "I want to receive SPARK news": ticked or not
+    if (typeof b.newsletter !== 'boolean') throw bad('newsletter');
+    x.newsletter = b.newsletter;
+  }
   return x;
 }
 

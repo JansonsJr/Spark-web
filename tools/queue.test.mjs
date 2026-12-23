@@ -33,9 +33,9 @@ let p = await open(a.body.link); assert.equal(p.code, 200); assert.ok(p.body.inc
 assert.ok((await open(a.body.link + '&lang=en')).body.includes('We have your enquiry.')); // the page the client came from wins over the browser
 assert.deepEqual((await flush()).body, { sent: 0 }); assert.equal(count(), 1); // still down: kept
 crm = 422; await flush(); assert.equal(count(), 1); // refused: kept, not lost
-await (async () => { crm = 'down'; await post({ message: 'Otrs' }); crm = 201; sent = []; })();
+await (async () => { crm = 'down'; await post({ message: 'Otrs', newsletter: true }); crm = 201; sent = []; })();
 assert.deepEqual((await flush()).body, { sent: 2 }); assert.equal(count(), 0); // CRM back: both delivered, content gone
-assert.deepEqual(sent.map(x => x[1].message).sort(), ['Labdien', 'Otrs']); assert.notEqual(sent[0][0], sent[1][0]);
+assert.deepEqual(sent.map(x => x[1].message).sort(), ['Labdien', 'Otrs']); assert.equal(sent.find(x => x[1].message === 'Otrs')[1].newsletter, true); assert.notEqual(sent[0][0], sent[1][0]);
 const idem = sent.find(x => x[1].message === 'Labdien')[0]; sent = []; await post(); assert.equal(sent[0][0], idem); // same key as a direct send: the CRM keeps one
 p = await open(a.body.link); assert.equal(p.code, 302); assert.equal(p.to, '/offers/' + T);
 assert.equal((await open(a.body.link + '&lang=en')).to, '/offers/' + T + '?lang=en');
