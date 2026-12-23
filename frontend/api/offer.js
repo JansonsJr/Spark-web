@@ -12,7 +12,8 @@ import { TOKEN, crmOffer, crmPdf, crmEvent, crmConfigure } from './_lib/crm.js';
 export default async function handler(req, res, deps = {}) {
   const u = new URL(req.url, 'https://x');
   const raw = String(req.query?.id ?? u.searchParams.get('id') ?? u.pathname.split('/').pop()), id = raw.toLowerCase(), pdf = req.query?.pdf ?? u.searchParams.get('pdf');
-  const visitor = { lang: /^lv\b/i.test(req.headers?.['accept-language'] || '') ? 'lv' : 'en' }; // only for pages that do not know the offer's language
+  const from = String(req.query?.lang ?? u.searchParams.get('lang') ?? ''), known = /^(lv|en)$/.test(from); // ?lang = the language of the page the client came from
+  const visitor = { lang: known ? from : /^lv\b/i.test(req.headers?.['accept-language'] || '') ? 'lv' : 'en' }; // only for pages that do not know the offer's language
   const fail = e => console.error('CRM offer failed:', e.name, e.message, e.cause?.code || e.cause?.message || ''); // no token or client data in logs
   const send = (code, body, type = 'text/html; charset=utf-8') => {
     for (const [k, v] of Object.entries({ 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow, noarchive', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff',
@@ -26,7 +27,7 @@ export default async function handler(req, res, deps = {}) {
     if (out[0] !== 400) console.log('CRM offer answer:', event, out[0], out[1].error || out[1].result || '', out[1].comment === false ? 'comment lost' : ''); // no token or client data
     return res.status(out[0]).json(out[1]);
   }
-  if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, gonePage('none'));
+  if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, gonePage('none', visitor));
   if (TOKEN.test(raw)) try {
     if (pdf) { const b = await crmPdf(raw, deps.fetch); return b ? send(200, b, 'application/pdf') : send(404, gonePage('none', visitor)); }
     const o = await crmOffer(raw, deps.fetch);
@@ -36,14 +37,14 @@ export default async function handler(req, res, deps = {}) {
   if (QUEUE_ID.test(id)) try {
     const q = await queueGet(id, deps);
     if (!q) return send(404, gonePage('none', visitor));
-    if (q.token) { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Referrer-Policy', 'no-referrer'); return res.redirect(302, '/offers/' + q.token); }
+    if (q.token) { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Referrer-Policy', 'no-referrer'); return res.redirect(302, '/offers/' + q.token + (known ? '?lang=' + from : '')); }
     res.setHeader('Refresh', '60'); return send(200, gonePage('wait', visitor));
   } catch (e) { fail(e); return send(503, gonePage('down', visitor)); }
-  if (!ID.test(id)) return send(404, gonePage('none'));
+  if (!ID.test(id)) return send(404, gonePage('none', visitor));
   try {
     const o = await (deps.store || blobStore(req)).read(`offers/${id}.json`);
-    if (!o) return send(404, gonePage('none'));
+    if (!o) return send(404, gonePage('none', visitor));
     const s = state(o, deps.now);
     return s === 'live' ? send(200, offerPage(o)) : send(410, gonePage(s, o));
-  } catch { return send(503, gonePage('none')); }
+  } catch { return send(503, gonePage('none', visitor)); }
 }
