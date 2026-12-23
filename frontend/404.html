@@ -7,7 +7,7 @@ body{margin:0;background:#231F20;color:#fff;font:400 18px/1.5 "DM Sans",Arial,sa
 .logo img{height:32px;width:auto;display:block}
 main{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:760px}
 .eyebrow{font-weight:500;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#8DB8FF;margin:0 0 24px}
-h1{font-weight:300;font-size:clamp(44px,8vw,96px);line-height:1.04;letter-spacing:-.03em;margin:0}
+h1{font-weight:300;font-size:clamp(44px,8vw,96px);line-height:1.04;letter-spacing:-.03em;font-optical-sizing:none;margin:0}
 h1 b{font-weight:300;color:#1770FF}
 p.t{color:#BDB9BA;margin:24px 0 0;max-width:520px}
 .btns{display:flex;flex-wrap:wrap;gap:16px;margin-top:40px}
@@ -20,8 +20,8 @@ p.t{color:#BDB9BA;margin:24px 0 0;max-width:520px}
 </style></head><body>
 <a class="logo" href="/" aria-label="SPARK"><img src="/media/spark-logo-white.png" alt="SPARK" width="444" height="105"></a>
 <main>
-<div data-l="en"><p class="eyebrow">Error 404</p><h1>Page not found<b>.</b></h1><p class="t">The address is wrong or the page has moved.</p><div class="btns"><a href="/">Back to home</a><a href="/st330">SPARK ST330</a><a href="/contact">Contact</a></div></div>
-<div data-l="lv" hidden><p class="eyebrow">Kļūda 404</p><h1>Lapa nav atrasta<b>.</b></h1><p class="t">Adrese ir nepareiza vai lapa ir pārvietota.</p><div class="btns"><a href="/">Uz sākumlapu</a><a href="/st330">SPARK ST330</a><a href="/contact">Kontakti</a></div></div>
+<div data-l="en"><p class="eyebrow">Error 404</p><h1>Page not found<b>.</b></h1><p class="t">The address is wrong or the page has moved.</p><div class="btns"><a href="/">Back to home</a><a href="/st-series#st330">SPARK ST330</a><a href="/about#contact">Contact</a></div></div>
+<div data-l="lv" hidden><p class="eyebrow">Kļūda 404</p><h1>Lapa nav atrasta<b>.</b></h1><p class="t">Adrese ir nepareiza vai lapa ir pārvietota.</p><div class="btns"><a href="/lv">Uz sākumlapu</a><a href="/lv/st-series#st330">SPARK ST330</a><a href="/lv/about#contact">Kontakti</a></div></div>
 </main>
-<script>(function(){var l="en";try{l=localStorage.getItem("sparkLang")||"en"}catch(e){}if(l!=="lv")l="en";document.documentElement.lang=l;document.querySelectorAll("[data-l]").forEach(function(e){e.hidden=e.getAttribute("data-l")!==l})})();</script>
+<script>(function(){var l="en";try{l=localStorage.getItem("sparkLang")||"en"}catch(e){}if(/^\/lv(\/|$)/.test(location.pathname))l="lv";if(l!=="lv")l="en";document.documentElement.lang=l;document.querySelectorAll("[data-l]").forEach(function(e){e.hidden=e.getAttribute("data-l")!==l})})();</script>
 </body></html>
