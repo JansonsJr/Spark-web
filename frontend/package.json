@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "SPARK site. Static pages plus the /admin sign-in functions in api/ and middleware.js. No build step, no dependencies."
+}

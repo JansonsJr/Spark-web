@@ -45,7 +45,7 @@ if(own){let l=new URLSearchParams(location.search).get('lang');if(!l)l=html.data
  own.addEventListener('change',()=>{html.lang=own.value;history.replaceState(null,'','?lang='+own.value+location.hash)})}
 new MutationObserver(label).observe(html,{attributes:true,attributeFilter:['lang']});label();
 /* Saved configurator build (explore.html writes spark-build-<model>): buttons say Continue, ST technical pictures show the build */
-{const get=m=>{try{return JSON.parse(localStorage.getItem('spark-build-'+m)||'null')}catch(e){return null}},last=()=>{try{return localStorage.getItem('spark-build-last')||'st330'}catch(e){return 'st330'}};
+{const get=m=>{try{return JSON.parse((localStorage.getItem('spark-build-'+m)||'null').replaceAll('"//media','"/media'))}catch(e){return null}},last=()=>{try{return localStorage.getItem('spark-build-last')||'st330'}catch(e){return 'st330'}};
  const ctas=[...document.querySelectorAll('a[href*="explore#configurator"]')].filter(a=>!/config=|colour=/.test(a.getAttribute('href'))&&!a.children.length&&a.dataset.en&&!a.closest('.pk-acts'));
  ctas.forEach(a=>{a.dataset.en0=a.dataset.en;a.dataset.lv0=a.dataset.lv});
  const cta=()=>ctas.forEach(a=>{const m=/model=st270/.test(a.getAttribute('href'))?'st270':last(),M=m.toUpperCase(),hd=a.classList.contains('sh-cta'),short=hd||a.closest('.lp-bar,.sb-bar,.sx-bar')||a.dataset.en0.length<=9,on=!!get(m);
@@ -124,3 +124,21 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
  const top=id==='top'?0:Math.max(0,el.getBoundingClientRect().top+scrollY);h.style.scrollSnapType='none';scrollTo({top,behavior:'smooth'});
  let last=-1,n=0;const done=()=>{h.style.scrollSnapType='';if(history.replaceState)history.replaceState(null,'','#'+id)};
  const tick=()=>{const y=scrollY;if(Math.abs(y-top)<2||n>90||(y===last&&n>10)){done();return}last=y;n++;requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+/* Enquiry forms: when /api/lead is connected to the CRM they send there (window.sparkLead); otherwise each form keeps opening the email app. */
+(()=>{const forms=document.querySelectorAll('#lpForm,#abForm');if(!forms.length&&!window.SPARK)return;
+const w=(en,lv)=>document.documentElement.lang==='lv'?lv:en;
+const send=async(f,st,lead,mail)=>{const b=f.querySelector('[type=submit]');if(b.disabled)return;const label=b.innerHTML;b.disabled=true;b.textContent=w('Sending…','Sūta…');let ok=false,offer,later=false;
+ try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...lead,website:f.elements.website.value,locale:w('en','lv')})});ok=r.status===201||r.status===202;if(ok){const x=await r.json();later=!!x.link;offer=x.offer_token||x.link}}catch{}
+ b.disabled=false;b.innerHTML=label;const el=(tag,text,o)=>Object.assign(document.createElement(tag),{textContent:text},o);
+ // Sent: the confirmation takes the place of the fields (.is-sent in ds.css), because on a phone the line under the button is out of view.
+ if(ok){const d=f.closest('dialog');if(!d)f.style.minHeight=f.offsetHeight+'px';f.reset();f.classList.add('is-sent');st.classList.add('sent');
+  st.replaceChildren(el('strong',w('Enquiry sent.','Pieprasījums nosūtīts.')),el('span',w('Thank you. We have received your enquiry.','Paldies! Esam saņēmuši jūsu pieprasījumu.')));
+  if(later)st.append(el('span',w('Your offer is being prepared. It will open at your personal link, so please save it.','Piedāvājums tiek gatavots. Tas atvērsies jūsu personīgajā saitē, tāpēc saglabājiet to.')));
+  if(offer)st.append(el('a',later?w('Open my link','Atvērt manu saiti'):w('View your indicative offer','Skatīt indikatīvo piedāvājumu'),{href:'/offers/'+offer,className:b.className}));
+  if(d){st.append(el('button',w('Close','Aizvērt'),{type:'button',className:'btn secondary',onclick:()=>d.close()}));d.scrollTop=0;d.addEventListener('close',()=>{f.classList.remove('is-sent');st.classList.remove('sent');st.replaceChildren()},{once:true})}
+  else f.scrollIntoView({block:'center'});return true}
+ // Not sent: the same message, ready in the visitor's email app. A link, because a browser may block opening the app this long after the click.
+ st.replaceChildren(el('span',w('We could not send it automatically. Please send the same message by email.','Automātiski nosūtīt neizdevās. Lūdzu, nosūtiet to pašu ziņu e-pastā.')),el('a',w('Open the ready email','Atvērt gatavu e-pastu'),{href:mail,className:'btn secondary',style:'display:flex;margin-top:12px'}));st.scrollIntoView({block:'center'})};
+fetch('/api/lead').then(r=>r.ok?r.json():{}).then(x=>{if(!x.on)return;window.sparkLead=send;
+ forms.forEach(f=>{const s=f.querySelector('small');s.setAttribute('role','status');s.dataset.en='Your enquiry goes straight to the SPARK team.';s.dataset.lv='Pieprasījums nonāks tieši pie SPARK komandas.';s.textContent=w(s.dataset.en,s.dataset.lv)});
+ dispatchEvent(new Event('sparklead'))}).catch(()=>{})})();

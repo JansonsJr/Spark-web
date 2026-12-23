@@ -1,6 +1,14 @@
 {
   "framework": null,
   "cleanUrls": true,
+  "functions": {
+    "api/offer.js": {
+      "includeFiles": "explore.html"
+    },
+    "api/offers.js": {
+      "includeFiles": "explore.html"
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",
@@ -87,9 +95,38 @@
           "value": "noindex, nofollow"
         }
       ]
+    },
+    {
+      "source": "/admin(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/offers/:id/pdf",
+      "destination": "/api/offer?id=:id&pdf=1"
+    },
+    {
+      "source": "/offers/:id",
+      "destination": "/api/offer?id=:id"
+    },
     {
       "source": "/CRM",
       "destination": "/crm-entry.html"
