@@ -160,6 +160,42 @@ test('a change request already sent is mentioned after a reload, the buttons sta
 test('the CRM decides what is indicative, also for a status the site does not know', async () => {
   assert.ok(!(await open(json(offer({ status: 'something_new', indicative: false })))).body.includes('Orientējoši kopā'));
 });
+const build = { gelcoat: 'jurmala-white', decking: '', deck_design: 'custom', deck_colors: ['#aabbcc', '#112233'], deck_logo: 'own', option_codes: ['softNonskidCustom', 'usbCharger'], configuration_url: 'https://h.eu/explore#offer?config=a' };
+const change = (body, ...answers) => open(() => answers.shift()(), { method: 'POST', headers: { host: 'h.eu' }, body: { event: 'configuration', revision: 2, ...build, ...body } });
+const done = (result, revision) => json({ result, revision });
+test('a changed configuration goes to the same offer with PUT, only the fields the CRM takes', async () => {
+  const r = await change({ name: 'x', email: 'a@b.eu', options: ['Krāsa'], price: 1 }, done('requested', 2)), [url, init] = r.calls[0];
+  assert.equal(r.code, 200); assert.deepEqual(r.body, { ok: true, result: 'requested' }); assert.equal(r.calls.length, 1);
+  assert.equal(url, `https://crm.example/api/integration/v1/offers/${TOKEN}/configuration`); assert.equal(init.method, 'PUT'); assert.equal(init.headers.authorization, 'Bearer ' + KEY);
+  const { decking, ...want } = build; assert.deepEqual(JSON.parse(init.body), { revision: 2, ...want });
+});
+test('the comment follows the configuration, with the revision the CRM answered', async () => {
+  for (const [result, revision] of [['requested', 2], ['updated', 3]]) {
+    const r = await change({ comment: ' Zilu ' }, done(result, revision), json({ ok: true })); assert.deepEqual(r.body, { ok: true, result });
+    assert.ok(r.calls[1][0].endsWith('/events')); assert.deepEqual(JSON.parse(r.calls[1][1].body), { event: 'changes_requested', revision, comment: 'Zilu' });
+  }
+});
+test('a configuration that arrived without its comment is said so', async () => {
+  for (const f of [json({}, 500), json({ code: 'stale_revision' }, 409), () => { throw new TypeError('x'); }]) { const r = await change({ comment: 'Zilu' }, done('requested', 2), f); assert.equal(r.code, 200); assert.deepEqual(r.body, { ok: true, result: 'requested', comment: false }); }
+});
+test('a configuration the CRM refuses is never reported as sent, and the comment is not sent either', async () => {
+  for (const code of ['stale_revision', 'already_answered']) { const r = await change({ comment: 'x' }, json({ code }, 409)); assert.equal(r.code, 409); assert.deepEqual(r.body, { error: code }); assert.equal(r.calls.length, 1); }
+  assert.equal((await change({}, json({}, 404))).code, 404);
+  for (const f of [json({}, 403), json({}, 422), json({ code: 'too_many' }, 429), json({}, 500), json({ hi: 1 }), json({ code: 'x' }, 409), () => { throw new TypeError('x'); }]) { const r = await change({}, f); assert.equal(r.code, 503); assert.deepEqual(r.body, { error: 'unavailable' }); }
+});
+test('a bad configuration never reaches the CRM', async () => {
+  for (const b of [{ revision: 0 }, { revision: '2' }, { option_codes: 'x' }, { gelcoat_hex: 'red' }, { deck_colors: ['red'] }, { configuration_url: 'https://evil.eu/' }, { comment: 'x'.repeat(2001) }, { comment: {} }]) { const r = await change(b); assert.equal(r.code, 400, JSON.stringify(b)); assert.equal(r.calls.length, 0); }
+});
+test('"Edit configuration" keeps the offer: the link names it, and an answered offer has no such link', async () => {
+  const page = async x => (await open(json(offer(x)))).body;
+  const b = await page({}); assert.ok(b.includes('for=P-2026-001') && b.includes('data-edit') && !/data-edit[^>]*_blank/.test(b));
+  assert.ok((await page({ status: 'requested', indicative: true })).includes('for=P-2026-001'));
+  for (const status of ['accepted', 'rejected']) assert.ok(!(await page({ status })).includes('/explore#configurator'));
+});
+test('a changed configuration that waits for the seller is mentioned on the page', async () => {
+  const at = async x => (await open(json(offer({ change_pending_at: '2026-12-23T10:00:00+02:00', ...x })))).body, said = 'Jūsu konfigurācijas izmaiņas ir saņemtas';
+  assert.ok((await at({})).includes(said) && !(await at({ change_pending_at: null })).includes(said) && !(await at({ status: 'rejected' })).includes(said));
+});
 const pdf = (b = '%PDF-1.7 x', type = 'application/pdf') => () => new Response(b, { headers: { 'content-type': type } });
 test('PDF comes through our server', async () => {
   const r = await open(pdf(), { pdf: true });
