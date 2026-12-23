@@ -25,7 +25,7 @@ const open = id => call(offer, { method: 'GET', url: '/api/offer?id=' + id, head
 const count = () => db.prepare('SELECT COUNT(*) n FROM lead WHERE data IS NOT NULL').get().n;
 
 env.PASS_KEY = JSON.stringify((await call(lead, { method: 'GET', url: '/api/lead?queue_key', headers: {} })).body);
-const a = await post(); // CRM down: stored, the client gets a link
+let tick; const a = await post(); // CRM down: stored, the client gets a link
 assert.equal(a.code, 202); assert.match(a.body.link, /^p-[0-9a-f]{40}$/); assert.equal(count(), 1);
 const row = JSON.stringify(db.prepare('SELECT * FROM lead').get()); assert.ok(!/anna|Labdien/i.test(row) && !/anna|Labdien/i.test(last[1].body)); // encrypted
 assert.equal((await post()).body.link, a.body.link); assert.equal(count(), 1); // pressed twice = one
@@ -33,9 +33,9 @@ let p = await open(a.body.link); assert.equal(p.code, 200); assert.ok(p.body.inc
 assert.ok((await open(a.body.link + '&lang=en')).body.includes('We have your enquiry.')); // the page the client came from wins over the browser
 assert.deepEqual((await flush()).body, { sent: 0 }); assert.equal(count(), 1); // still down: kept
 crm = 422; await flush(); assert.equal(count(), 1); // refused: kept, not lost
-await (async () => { crm = 'down'; await post({ message: 'Otrs', newsletter: true }); crm = 201; sent = []; })();
+await (async () => { crm = 'down'; await post({ message: 'Otrs', newsletter: true }); const n = count(); await new Promise(r => setTimeout(r, 1100)); tick = Date.now(); await post({ message: 'Otrs', newsletter: true }); assert.equal(count(), n); crm = 201; sent = []; })();
 assert.deepEqual((await flush()).body, { sent: 2 }); assert.equal(count(), 0); // CRM back: both delivered, content gone
-assert.deepEqual(sent.map(x => x[1].message).sort(), ['Labdien', 'Otrs']); assert.equal(sent.find(x => x[1].message === 'Otrs')[1].newsletter, true); assert.notEqual(sent[0][0], sent[1][0]);
+assert.deepEqual(sent.map(x => x[1].message).sort(), ['Labdien', 'Otrs']); assert.equal(sent.find(x => x[1].message === 'Otrs')[1].newsletter, true); assert.ok(Date.parse(sent.find(x => x[1].message === 'Otrs')[1].newsletter_at) <= tick - 1000); // the first press, not the delivery assert.notEqual(sent[0][0], sent[1][0]);
 const idem = sent.find(x => x[1].message === 'Labdien')[0]; sent = []; await post(); assert.equal(sent[0][0], idem); // same key as a direct send: the CRM keeps one
 p = await open(a.body.link); assert.equal(p.code, 302); assert.equal(p.to, '/offers/' + T);
 assert.equal((await open(a.body.link + '&lang=en')).to, '/offers/' + T + '?lang=en');

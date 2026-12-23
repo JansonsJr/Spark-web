@@ -58,7 +58,7 @@ Sent: `name`, `email`, `phone`, `interest`, `message`, `model`, `gelcoat` and `d
 
 ## News checkbox
 
-`newsletter` (`true` | `false`): the visitor's own choice at "I want to receive SPARK news", never ticked in advance. Kept through the buffer. It is not `consent`, which the website never sends. A missing field = no.
+`newsletter` (`true` | `false`): the visitor's own choice at "I want to receive SPARK news", never ticked in advance. Kept through the buffer. It is not `consent`, which the website never sends. A missing field = no. `newsletter_at` (only with `true`): the time our server received the tick, ISO 8601 in UTC (`2026-12-23T12:36:00+00:00`), unchanged when the buffer delivers later. It is left out of the `Idempotency-Key`, so a repeated enquiry is still the same one.
 
 ## Confirmation after an enquiry
 
