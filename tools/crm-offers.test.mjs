@@ -132,8 +132,11 @@ test('the client\'s answer goes to the CRM with revision and comment, the key st
   assert.deepEqual(JSON.parse((await say({ event: 'accepted', revision: 2 })).calls[0][1].body), { event: 'accepted', revision: 2 });
   assert.deepEqual(JSON.parse((await say({ event: 'viewed', revision: 2 })).calls[0][1].body), { event: 'viewed', revision: 2 });
 });
+test('a comment is its own event: it decides nothing in the CRM', async () => {
+  assert.deepEqual(JSON.parse((await say({ event: 'comment', revision: 2, comment: ' Kad? ' }, json({ ok: true }))).calls[0][1].body), { event: 'comment', revision: 2, comment: 'Kad?' });
+});
 test('bad input never reaches the CRM', async () => {
-  for (const b of [{ event: 'accepted' }, { event: 'toString', revision: 2 }, { event: 'rejected' }, { event: 'changes_requested', revision: 2 }, { event: 'changes_requested', revision: 2, comment: ' ' }, { event: 'rejected', revision: '2' }, { event: 'rejected', revision: 0 }, { event: 'rejected', revision: 2, comment: 'x'.repeat(2001) }, { event: 'rejected', revision: 2, comment: {} }, null, 'x'])
+  for (const b of [{ event: 'comment', revision: 2 }, { event: 'comment', revision: 2, comment: ' ' }, { event: 'accepted' }, { event: 'toString', revision: 2 }, { event: 'rejected' }, { event: 'changes_requested', revision: 2 }, { event: 'changes_requested', revision: 2, comment: ' ' }, { event: 'rejected', revision: '2' }, { event: 'rejected', revision: 0 }, { event: 'rejected', revision: 2, comment: 'x'.repeat(2001) }, { event: 'rejected', revision: 2, comment: {} }, null, 'x'])
     { const r = await say(b); assert.equal(r.code, 400, JSON.stringify(b)); assert.equal(r.calls.length, 0); }
   assert.equal((await open(json({}), { method: 'POST', id: 'x', body: { event: 'viewed', revision: 1 } })).calls.length, 0);
 });
@@ -143,22 +146,64 @@ test('an answer the CRM refuses is never reported as sent', async () => {
   for (const f of [json({}, 422), json({}, 500), json({ code: 'x' }, 409), json({ hi: 1 }), () => { throw new TypeError('x'); }]) { const r = await say({ event: 'changes_requested', revision: 1, comment: 'x' }, f); assert.equal(r.code, 503); assert.deepEqual(r.body, { error: 'unavailable' }); }
 });
 test('answer buttons are there only while the offer can be answered', async () => {
-  const has = b => ['accepted', 'changes_requested', 'rejected'].map(x => b.includes(`data-answer="${x}"`)), page = async x => (await open(json(offer(x)))).body;
+  const has = b => ['data-answer="accepted"', 'data-answer="comment"', 'id="hold"'].map(x => b.includes(x)), page = async x => (await open(json(offer(x)))).body;
   assert.deepEqual(has(await page({})), [true, true, true]); assert.deepEqual(has(await page({ status: 'changes_requested', indicative: false })), [true, true, true]);
-  assert.deepEqual(has(await page({ status: 'requested', indicative: true })), [false, true, false]); // an unchecked offer cannot be ordered or declined, but the client can say what to change
+  assert.deepEqual(has(await page({ status: 'requested', indicative: true })), [false, true, false]); // an unchecked offer cannot be ordered or declined, but the client can comment
   const no = await page({ status: 'rejected' }); assert.deepEqual(has(no), [false, false, false]); assert.ok(no.includes('Jūs šo piedāvājumu noraidījāt'));
   assert.deepEqual(has(await page({ status: 'accepted' })), [false, false, false]);
   assert.ok((await page({})).includes('data-revision="2"'));
+});
+test('buttons stand in pairs: order | no, change | comment, copy | PDF', async () => {
+  const order = b => [...b.slice(b.indexOf('<div class="act">')).split('</div>')[0].matchAll(/>([^<>]+)<\/(?:button|a)>/g)].map(m => m[1]), page = async x => order((await open(json(offer(x)))).body);
+  assert.deepEqual(await page({}), ['Vēlos pasūtīt', 'Nē, paldies', 'Mainīt konfigurāciju', 'Pievienot komentāru', 'Kopēt saiti', 'Saglabāt PDF']);
+  assert.deepEqual(await page({ locale: 'en' }), ['I want to order', 'No, thank you', 'Edit configuration', 'Add comment', 'Copy link', 'Save as PDF']);
+  assert.deepEqual(await page({ status: 'requested', indicative: true }), ['Mainīt konfigurāciju', 'Pievienot komentāru', 'Kopēt saiti', 'Saglabāt PDF']);
 });
 test('a change request already sent is mentioned after a reload, the buttons stay', async () => {
   const sent = 'Jūsu lūgums par izmaiņām ir saņemts', page = async status => (await open(json(offer({ status, indicative: false })))).body;
   assert.ok((await page('changes_requested')).includes(sent) && !(await page('updated')).includes(sent));
   const at = async x => (await open(json(offer({ changes_requested_at: '2026-12-22T20:30:00+02:00', ...x })))).body;
-  const est = await at({ status: 'requested', indicative: true }); assert.ok(est.includes(sent) && est.includes('data-answer="changes_requested"')); // an unchecked request keeps its status
+  const est = await at({ status: 'requested', indicative: true }); assert.ok(est.includes(sent) && est.includes('data-answer="comment"')); // an unchecked request keeps its status
   assert.ok(!(await at({ status: 'accepted' })).includes(sent)); // the later answer is the one that counts
 });
 test('the CRM decides what is indicative, also for a status the site does not know', async () => {
   assert.ok(!(await open(json(offer({ status: 'something_new', indicative: false })))).body.includes('Orientējoši kopā'));
+});
+const build = { gelcoat: 'jurmala-white', decking: '', deck_design: 'custom', deck_colors: ['#aabbcc', '#112233'], deck_logo: 'own', option_codes: ['softNonskidCustom', 'usbCharger'], configuration_url: 'https://h.eu/explore#offer?config=a' };
+const change = (body, ...answers) => open(() => answers.shift()(), { method: 'POST', headers: { host: 'h.eu' }, body: { event: 'configuration', revision: 2, ...build, ...body } });
+const done = (result, revision) => json({ result, revision });
+test('a changed configuration goes to the same offer with PUT, only the fields the CRM takes', async () => {
+  const r = await change({ name: 'x', email: 'a@b.eu', options: ['Krāsa'], price: 1 }, done('requested', 2)), [url, init] = r.calls[0];
+  assert.equal(r.code, 200); assert.deepEqual(r.body, { ok: true, result: 'requested' }); assert.equal(r.calls.length, 1);
+  assert.equal(url, `https://crm.example/api/integration/v1/offers/${TOKEN}/configuration`); assert.equal(init.method, 'PUT'); assert.equal(init.headers.authorization, 'Bearer ' + KEY);
+  const { decking, ...want } = build; assert.deepEqual(JSON.parse(init.body), { revision: 2, ...want });
+});
+test('the comment follows the configuration, with the revision the CRM answered', async () => {
+  for (const [result, revision] of [['requested', 2], ['updated', 3]]) {
+    const r = await change({ comment: ' Zilu ' }, done(result, revision), json({ ok: true })); assert.deepEqual(r.body, { ok: true, result });
+    assert.ok(r.calls[1][0].endsWith('/events')); assert.deepEqual(JSON.parse(r.calls[1][1].body), { event: 'changes_requested', revision, comment: 'Zilu' });
+  }
+});
+test('a configuration that arrived without its comment is said so', async () => {
+  for (const f of [json({}, 500), json({ code: 'stale_revision' }, 409), () => { throw new TypeError('x'); }]) { const r = await change({ comment: 'Zilu' }, done('requested', 2), f); assert.equal(r.code, 200); assert.deepEqual(r.body, { ok: true, result: 'requested', comment: false }); }
+});
+test('a configuration the CRM refuses is never reported as sent, and the comment is not sent either', async () => {
+  for (const code of ['stale_revision', 'already_answered']) { const r = await change({ comment: 'x' }, json({ code }, 409)); assert.equal(r.code, 409); assert.deepEqual(r.body, { error: code }); assert.equal(r.calls.length, 1); }
+  assert.equal((await change({}, json({}, 404))).code, 404);
+  for (const f of [json({}, 403), json({}, 422), json({ code: 'too_many' }, 429), json({}, 500), json({ hi: 1 }), json({ code: 'x' }, 409), () => { throw new TypeError('x'); }]) { const r = await change({}, f); assert.equal(r.code, 503); assert.deepEqual(r.body, { error: 'unavailable' }); }
+});
+test('a bad configuration never reaches the CRM', async () => {
+  for (const b of [{ revision: 0 }, { revision: '2' }, { option_codes: 'x' }, { gelcoat_hex: 'red' }, { deck_colors: ['red'] }, { configuration_url: 'https://evil.eu/' }, { comment: 'x'.repeat(2001) }, { comment: {} }]) { const r = await change(b); assert.equal(r.code, 400, JSON.stringify(b)); assert.equal(r.calls.length, 0); }
+});
+test('"Edit configuration" keeps the offer: the link names it, and an answered offer has no such link', async () => {
+  const page = async x => (await open(json(offer(x)))).body;
+  const b = await page({}); assert.ok(b.includes('for=P-2026-001') && b.includes('data-edit') && !/data-edit[^>]*_blank/.test(b));
+  assert.ok((await page({ status: 'requested', indicative: true })).includes('for=P-2026-001'));
+  for (const status of ['accepted', 'rejected']) assert.ok(!(await page({ status })).includes('/explore#configurator'));
+});
+test('a changed configuration that waits for the seller is mentioned on the page', async () => {
+  const at = async x => (await open(json(offer({ change_pending_at: '2026-12-23T10:00:00+02:00', ...x })))).body, said = 'Jūsu konfigurācijas izmaiņas ir saņemtas';
+  assert.ok((await at({})).includes(said) && !(await at({ change_pending_at: null })).includes(said) && !(await at({ status: 'rejected' })).includes(said));
 });
 const pdf = (b = '%PDF-1.7 x', type = 'application/pdf') => () => new Response(b, { headers: { 'content-type': type } });
 test('PDF comes through our server', async () => {
