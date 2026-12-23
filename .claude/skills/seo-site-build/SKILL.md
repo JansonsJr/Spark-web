@@ -14,6 +14,10 @@ Short version:
    ranking claims. No link-exchange schemes.
 5. Push to the dev branch; deploy and merge only after the owner's yes; verify live (status 200,
    hreflang, sitemap, images). Give Search Console steps as plain links.
-6. Answer in the owner's language, short; report changed / verified / blocked.
+6. Add FAQ, cookie policy, terms, company details; GTM/GA only after consent; Vercel Web Analytics is the
+   cookie-free option; self-host fonts. Check indexing with URL Inspection. Use CSV for keyword volumes,
+   say when demand is small; off-page (Business Profile, directories) beats jargon. One analytics
+   property per site.
+7. Answer in the owner's language, short; report changed / verified / blocked.
 
 To use in another repo, copy `.claude/skills/seo-site-build/` and `docs/SEO-PLAYBOOK.md` into it.

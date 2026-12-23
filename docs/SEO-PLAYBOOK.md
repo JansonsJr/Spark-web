@@ -66,9 +66,36 @@ screenshots, and click-test menus. Menus must not overflow the screen on phones.
 2. Sitemaps: submit `sitemap.xml` (resubmit after adding pages).
 3. URL Inspection: request indexing for the homepage and each new page (daily limit).
 4. After a few days: Performance > Queries screenshot. Then pick phrases from real data.
-Google Analytics is not needed for indexing. It is optional visitor counting; in the EU it may need
-consent. Check the site actually has it before assuming.
+5. Check indexing: URL Inspection on a key URL ("URL is on Google"?), later `site:domain` in Google.
+Google Analytics is not needed for indexing. It is optional visitor counting; in the EU it needs consent
+(see section 9).
 
 ## 7. Report format
 What changed, how verified (commands/screenshots), what is blocked or unverified, one next step.
 Short answers in the owner's language.
+
+## 8. Legal and trust pages (add early)
+FAQ page (FAQPage JSON-LD must match the visible text), cookie policy, terms, company details in the footer
+(legal name, reg. no., address). Facts only from the owner. Say plainly that legal texts are not lawyer-reviewed.
+
+## 9. Analytics and consent
+- Cookie banner first. Load Google Tag Manager / GA only after "Accept"; "Necessary only" loads nothing.
+  Withdrawing consent clears `_ga*` cookies. The cookie policy must name what loads and when.
+- Verify: no request to googletagmanager before consent; Analytics Realtime shows a visit after Accept.
+  Do not assume the GTM container has a published tag: ask the owner to check.
+- Vercel Web Analytics: no cookies, one script line (`/_vercel/insights/script.js`), enable it in the project
+  first. Mention it in the cookie policy. Simplest way to see visits; data is minutes late, not real time.
+- Self-host fonts (no requests to Google Fonts).
+
+## 10. Reality check on demand
+Use Keyword Planner CSV exports (the API needs Basic access, so do not build on it). Small markets have small
+volumes (e.g. "website creation" about 260 searches/month in Latvia): say so, do not promise traffic.
+Niche phrases with no data are "too few searches", not zero.
+
+## 11. Off-page matters more than jargon
+A new domain with 0 clicks usually lacks links and mentions, not schema. Do: Google Business Profile,
+local directories, partner links, real mentions. Do not chase buzzwords (entity stacking, OBLs, semantic
+triples) or paid listicle/press tricks without a measured effect.
+
+## 12. Two sites, one owner
+Each site gets its own GA property and GTM container. Never share them, data would mix.
