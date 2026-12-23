@@ -30,6 +30,17 @@ body{color:#fff;font:400 14px/1.4 'DM Sans',sans-serif;display:flex;flex-directi
 .stage.m iframe{width:390px;max-width:100%;border-left:1px solid #474747;border-right:1px solid #474747}
 .tip{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#fff;color:#231F20;padding:10px 16px;font-size:13px;box-shadow:0 4px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
 .tip[hidden]{display:none}.tip.bad{background:#FFE3E3}
+.bt b{margin-left:6px;font-weight:500;color:#8DB8FF}
+.tip button{all:unset;cursor:pointer;margin-left:12px;text-decoration:underline;font-weight:500}
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:#231F20;border-left:1px solid #474747;display:flex;flex-direction:column;z-index:5}
+.dr[hidden]{display:none}
+.dr header{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #474747}
+.dr h2{margin:0;font:400 18px/1.2 'DM Sans',sans-serif;flex:1}
+.dr .lst{flex:1;overflow:auto;padding:4px 16px}
+.dr .row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #383435}
+.dr .row div{flex:1;min-width:0}.dr .row small{display:block;color:#BDB9BA;font-size:12px;margin-top:2px}
+.dr .note{color:#BDB9BA;font-size:13px;padding:12px 0}
+.dr footer{padding:14px 16px;border-top:1px solid #474747;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 @media(max-width:760px){.top{padding:8px 12px}.hide-m{display:none}.stage.m iframe{border:0}}
 </style>
 </head>
@@ -41,10 +52,16 @@ body{color:#fff;font:400 14px/1.4 'DM Sans',sans-serif;display:flex;flex-directi
   <div class="seg hide-m" role="group" aria-label="Ekrāns"><button type="button" data-d="d" aria-pressed="true">Dators</button><button type="button" data-d="m" aria-pressed="false">Telefons</button></div>
   <span class="sp"></span>
   <span class="st" id="st" aria-live="polite"></span>
+  <button class="bt" type="button" id="drafts" aria-controls="dr">Melnraksti<b id="dn"></b></button>
   <button class="bt" type="button" id="undo" disabled>Atcelt</button>
   <button class="bt pri" type="button" id="save" disabled>Saglabāt melnrakstu</button>
 </div>
 <div class="stage" id="stage"><iframe id="fr" title="Lapa labošanai"></iframe></div>
+<aside class="dr" id="dr" hidden aria-label="Melnraksti">
+  <header><h2>Melnraksti</h2><button class="bt" type="button" id="drx">Aizvērt</button></header>
+  <div class="lst" id="drl"></div>
+  <footer><span class="st">Saglabāts, bet vēl nav vietnē. Vietne nemainās, kamēr nepublicē.</span><button class="bt" type="button" id="drd" hidden>Atmest visus</button></footer>
+</aside>
 <div class="tip" id="tip" role="status">Uzspied uz jebkura teksta un raksti. Enter beidz, Esc atceļ.</div>
 <script src="/admin/labot.js"></script>
 </body>

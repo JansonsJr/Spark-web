@@ -110,6 +110,22 @@ ok(r.code === 200 && mc.files[nn] && !mc.files['index.html'].includes(pic) && mc
   ok(await gh.head() === 'merged' && refs['cms-draft'] === 'merged', 'after publish draft restarts from main');
   const pub = (await import(new URL('api/publish.js', F))).default;
   let r = mkres(); await pub(await req('POST', { url: '/api/publish', email: 'sales@sparkboats.eu' }), r, { gh }); ok(r.code === 403, 'viewer cannot publish');
+  // two loads at once after main moved: the slower move is refused by GitHub, but the draft is already right
+  refs.main = 'm2'; let refuse = true; const f2 = async (url, opt = {}) => {
+    if ((opt.method === 'PATCH' || opt.method === 'POST' && url.endsWith('/git/refs')) && refuse) { refuse = false; const out = await fetchImpl(url, opt); return { ...out, ok: false, status: 422 }; }
+    return fetchImpl(url, opt); };
+  const gh2 = G.client({ token: 't', repo: 'o/r', branch: 'cms-draft', base: 'main' }, f2);
+  ok(await gh2.head() === 'm2', 'refused move is fine when the draft is already moved');
+  refs.main = 'm3'; refuse = true; const f3 = async (url, opt = {}) => (opt.method === 'PATCH' && refuse) ? (refuse = false, { ok: false, status: 422, json: async () => ({}) }) : fetchImpl(url, opt);
+  let err; try { await G.client({ token: 't', repo: 'o/r', branch: 'cms-draft', base: 'main' }, f3).head(); } catch (e) { err = e; } ok(err && err.status === 422, 'refused move that did not happen still fails');
+  delete refs['cms-draft']; refuse = true; ok(await gh2.head() === 'm3', 'refused create is fine when the branch exists');
+  // drafts list and discard
+  ahead = 1; const fc = async (url, opt = {}) => url.includes('/compare/') ? { ok: true, status: 200, json: async () => ({ ahead_by: 1, behind_by: 0, files: [], commits: [{ sha: 'a', commit: { message: 'Admin: 1 text(s) on index.html', author: { email: 'oto@sparkboats.eu', date: '2026-12-23T09:00:00Z' } } }] }) } : fetchImpl(url, opt);
+  const gh3 = G.client({ token: 't', repo: 'o/r', branch: 'cms-draft', base: 'main' }, fc);
+  r = mkres(); await pub(await req('GET', { url: '/api/publish' }), r, { gh: gh3 }); ok(r.code === 200 && r.body.commits[0].by === 'oto@sparkboats.eu' && r.body.commits[0].message.includes('index.html'), 'GET lists drafts');
+  r = mkres(); await pub(await req('DELETE', { url: '/api/publish', email: 'sales@sparkboats.eu' }), r, { gh: gh3 }); ok(r.code === 403, 'viewer cannot discard');
+  r = mkres(); await pub(await req('DELETE', { url: '/api/publish', hdr: null }), r, { gh: gh3 }); ok(r.code === 403, 'discard needs the admin header');
+  refs['cms-draft'] = 'c9'; r = mkres(); await pub(await req('DELETE', { url: '/api/publish' }), r, { gh: gh3 }); ok(r.code === 200 && refs['cms-draft'] === refs.main, 'discard moves draft back to live');
 }
 // 7. draft preview
 {
