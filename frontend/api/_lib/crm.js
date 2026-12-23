@@ -1,6 +1,6 @@
 // Client offers that live in the CRM (contract offer.v1: INTEGRATION.md). The website keeps nothing: every opening reads the CRM.
 // Env CRM_URL + CRM_KEY (scopes offers:read, offers:event), server only.
-import { catalogue, facts } from './offer.js';
+import { catalogue, facts, ownDesign } from './offer.js';
 
 export const TOKEN = /^[A-Za-z0-9]{40}$/; // case-sensitive
 const CONFIRMED = ['online', 'updated', 'changes_requested', 'accepted', 'rejected']; // only for a CRM that does not send `indicative`
@@ -50,8 +50,8 @@ function view(j) {
   if (!j?.number || !Array.isArray(j.lines)) throw new Error('shape');
   const d = catalogue(), lang = j.locale === 'en' ? 'en' : 'lv', c = j.configuration, code = j.model?.code;
   const model = /^ST(330|270)$/.test(code) ? code : null, codes = c?.options || [];
-  const hull = d.colours.find(x => x.id === c?.gelcoat), own = codes.includes('softNonskidCustom');
-  const deck = own ? { id: 'own', hex: '#b0783f', en: 'Own design', lv: 'Savs dizains' } : d.deckColours.find(x => x.id === (c?.decking || 'light-grey'));
+  const hull = d.colours.find(x => x.id === c?.gelcoat), own = ownDesign(codes);
+  const deck = own || d.deckColours.find(x => x.id === (c?.decking || 'light-grey'));
   const hex = hull?.hex || (/^#[0-9a-f]{6}$/i.test(c?.gelcoat_hex) ? c.gelcoat_hex.toLowerCase() : null);
   // A colour without a public code: the CRM's own words, "Korpusa krāsa: RAL 3020" -> "RAL 3020".
   const said = (key, note) => note || j.lines.find(l => l.key === key)?.name.replace(/^[^:]*:\s*/, '');
@@ -66,6 +66,7 @@ function view(j) {
   if (model && c && (hull || hex)) {
     const ids = codes.filter(i => d.options.some(o => o.id === i)); if (!hull && !ids.includes('hullCustomColour')) ids.push('hullCustomColour');
     const q = new URLSearchParams({ lang, ...(model === 'ST270' && { model: 'st270' }), config: ids.join(','), ...(hull ? { colour: hull.id } : { custom: hex.slice(1) }), ...(ids.includes('softNonskidStandard') && deck && { deck: deck.id }) });
+    if (ids.includes('softNonskidCustom')) { const l = c.deck_colors; if (Array.isArray(l) && l.length === 2 && l.every(x => /^#[0-9a-f]{6}$/i.test(x))) { q.set('top', l[0].slice(1)); q.set('bottom', l[1].slice(1)); } if (/^(spark|own)$/.test(c.deck_logo)) q.set('logo', c.deck_logo); }
     edit = (lang === 'lv' ? '/lv' : '') + '/explore#configurator?' + String(q).replace(/%2C/g, ',');
   }
   const s = j.seller, revised = j.revised_at || j.updated_at; // updated_at: CRM versions before revised_at

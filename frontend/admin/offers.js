@@ -19,7 +19,7 @@ async function pics(link){
   let p;try{p=new URLSearchParams(new URL(link).hash.split('?')[1]||'')}catch{return null}
   const cfg=p.get('config')||'',hex=p.get('custom');
   if(!cfg.includes('hullCustomColour')||!/^[0-9a-f]{6}$/i.test(hex||''))return null;
-  const own=cfg.includes('softNonskidCustom'),deck=own?'#b0783f':cfg.includes('softNonskidStandard')&&{'dark-grey':'#4a4f53',black:'#1c1e20'}[p.get('deck')]||'#b8bcbc';
+  const own=cfg.includes('softNonskidCustom')||cfg.includes('softNonskidSignature'),deck=own?'#b0783f':cfg.includes('softNonskidStandard')&&{'dark-grey':'#4a4f53',black:'#1c1e20'}[p.get('deck')]||'#b8bcbc';
   if(!window.boat3d)await script('/boat-3d.js?v=3');
   try{return await boat3dPics({hull:'#'+hex.toLowerCase(),deck,own,wheels:cfg.includes('railblazaBeachWheel'),bags:cfg.includes('meshBagsSet')})}catch{throw new Error(FIELD.pics)}
 }

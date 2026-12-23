@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { queueOn, queuePut, queueNext, queueDone, queuePublicKey } from './_lib/queue.js';
 // /api/lead: website enquiries -> SPARK-CRM `POST /api/public/v1/leads` (contract: INTEGRATION.md).
 //   GET  -> { on }   is the CRM connected? When not, the forms open the visitor's email app as before.
-//   POST { name, email, phone, interest, message, model, gelcoat, gelcoat_hex, decking, options, option_codes, configuration_url, locale, website } -> 201 { ok, offer_token? }
+//   POST { name, email, phone, interest, message, model, gelcoat, gelcoat_hex, decking, deck_design, deck_colors, deck_logo, options, option_codes, configuration_url, locale, website } -> 201 { ok, offer_token? }
 // Env CRM_URL = the CRM tenant's https address, e.g. https://crm.example.com; CRM_KEY = its API key (scope leads:write). Either one missing = off.
 const LIMITS = { name: 255, email: 255, phone: 50, interest: 255, message: 5000, model: 50, gelcoat: 50, decking: 50, configuration_url: 500, locale: 5, website: 255 };
 
@@ -26,6 +26,13 @@ export function makeLead(b, host) {
   if (b.gelcoat_hex) {
     if (!/^#[0-9a-f]{6}$/i.test(b.gelcoat_hex)) throw bad('gelcoat_hex');
     x.gelcoat_hex = b.gelcoat_hex;
+  }
+  if (b.deck_design) {
+    if (!['standard', 'signature', 'custom'].includes(b.deck_design)) throw bad('deck_design');
+    const c = b.deck_colors ?? [], n = b.deck_design === 'standard' ? 1 : 2;
+    if (!Array.isArray(c) || c.length !== n || c.some(s => typeof s !== 'string' || !/^#[0-9a-f]{6}$/i.test(s))) throw bad('deck_colors');
+    if (n === 2 && !['spark', 'own'].includes(b.deck_logo)) throw bad('deck_logo');
+    Object.assign(x, { deck_design: b.deck_design, deck_colors: c, ...(n === 2 && { deck_logo: b.deck_logo }) });
   }
   if (x.configuration_url) {
     let u; try { u = new URL(x.configuration_url); } catch {}
