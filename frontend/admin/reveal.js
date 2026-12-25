@@ -1,8 +1,7 @@
 'use strict';
 // The SPARK login reveal, the same as in SPARK CRM (resources/js/Components/LoginReveal.vue): the next screen opens with the old one still on top,
 // and the old one is swept off along 45 degrees from the top right corner, 650 ms, with a 2 px blue edge. Reduced motion: no movement.
-// Load it first in <body>. Before leaving a page: REVEAL.keep(screen). The brand hub has its own copy (brand-hub/parnese.js in the SPARK repo).
-window.REVEAL={keep(el){try{sessionStorage.sparkReveal='<style>*{box-sizing:border-box}</style>'+document.querySelector('style').outerHTML+el.outerHTML}catch{}}};
+// Used from sign-in to the choice of system: admin-login.html stores its screen (sessionStorage.sparkReveal), this file runs first in <body> of /admin.
 (()=>{
   let html='';try{html=sessionStorage.sparkReveal||'';sessionStorage.removeItem('sparkReveal')}catch{}
   if(!html||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
