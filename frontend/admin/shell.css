@@ -21,8 +21,8 @@ h2{font-weight:400;font-size:20px;line-height:1.25;letter-spacing:-.01em}
 .side nav{display:grid;gap:16px}.side nav div{display:grid;justify-items:start}
 .eb{font-weight:500;font-size:11px;line-height:1.4;letter-spacing:.18em;text-transform:uppercase;color:var(--quiet);margin-bottom:4px}
 .side nav a{display:inline-flex;gap:8px;align-items:center;color:var(--mute);padding:6px 0 4px;border-bottom:2px solid transparent}
-.side nav a .i{width:16px;height:16px}
 .side nav a:hover{color:#fff}.side nav a.on{color:#fff;border-color:var(--acc)}
+.side .sys{display:flex;flex:none}.side .sys>*{flex:1}
 .side .me{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
 .side .me>a{margin-right:-12px}
 .topm,.bf{display:none}

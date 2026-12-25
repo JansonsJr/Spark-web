@@ -7,7 +7,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const svg=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 // from the SPARK icon set
 const IC={external:svg('<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>'),close:svg('<path d="M6 6l12 12M18 6L6 18"/>'),edit:svg('<path d="M4 20h4L19 9l-4-4L4 16z M12.5 7.5l4 4"/>'),out:svg('<path d="M14 4H5v16h9M10 12h10m-3-3 3 3-3 3"/>'),warn:svg('<path d="M12 3l9.5 17h-19z M12 9.5v5M12 16.5v1.5"/>')};
-const NAV=[['',[['home','/admin','Sākums']]],['Vietne',[['lapas','/admin/labot','Lapas'],['mediji','/admin/vietne#mediji','Mediji']]],['Klientiem',[['piedavajumi','/admin/vietne#piedavajumi','Piedāvājumi']]],['Sistēmas',[['zimols','/api/auth/login?to=brand','Zīmols']]]];
+const NAV=[['',[['home','/admin/sakums','Sākums']]],['Saturs',[['lapas','/admin/labot','Lapas'],['mediji','/admin/vietne#mediji','Mediji']]],['Klientiem',[['piedavajumi','/admin/vietne#piedavajumi','Piedāvājumi']]]];
 const PAGES={'index.html':'Sākumlapa','st-series.html':'ST sērija','about.html':'Par mums','explore.html':'Konfigurators'};
 const app=$('#app');let on='',pend=null,menu=false;
 
@@ -15,10 +15,10 @@ app.insertAdjacentHTML('afterbegin','<aside class="side"></aside>');
 $('main').insertAdjacentHTML('beforebegin','<div class="topm"><img src="/media/spark-logo.png" alt="SPARK" width="444" height="105"></div>');
 {const w=document.createElement('div');$('.topm').before(w);w.append($('.topm'),$('main'))}
 app.insertAdjacentHTML('beforeend','<div class="bf"><button class="btn primary" type="button" hidden></button><nav class="bb" aria-label="Ātrā izvēlne"></nav></div>');
-const link=([k,h,t])=>`<a href="${h}" ${k==='zimols'?'target="_blank" rel="noopener"':''} class="${k===on?'on':''}" ${k===on?'aria-current="page"':''}>${t}${k==='zimols'?IC.external:''}</a>`;
+const link=([k,h,t])=>`<a href="${h}" class="${k===on?'on':''}" ${k===on?'aria-current="page"':''}>${t}</a>`;
 let who='';
 function draw(){
-  $('.side').innerHTML=`<a href="/admin" aria-label="Sākums"><img class="lg" src="/media/spark-logo.png" alt="SPARK" width="444" height="105"></a><nav aria-label="Izvēlne">${NAV.map(([g,x])=>`<div>${g?`<span class="eb">${g}</span>`:''}${x.map(link).join('')}</div>`).join('')}</nav><div class="me"><span>${esc(who)}</span><a class="ib" href="/api/auth/logout" title="Iziet" aria-label="Iziet">${IC.out}</a></div>`;
+  $('.side').innerHTML=`<a href="/admin/sakums" aria-label="Sākums"><img class="lg" src="/media/spark-logo.png" alt="SPARK" width="444" height="105"></a><div class="seg sys" role="group" aria-label="Sistēma"><a href="/admin/sakums" aria-current="true">Vietne</a><a href="/api/auth/login?to=brand">Zīmols</a></div><nav aria-label="Izvēlne">${NAV.map(([g,x])=>`<div>${g?`<span class="eb">${g}</span>`:''}${x.map(link).join('')}</div>`).join('')}</nav><div class="me"><span>${esc(who)}</span><a class="ib" href="/api/auth/logout" title="Iziet" aria-label="Iziet">${IC.out}</a></div>`;
   $('.bb').innerHTML=NAV.flatMap(g=>g[1]).slice(0,4).map(([k,h,t])=>`<a href="${h}" class="${k===on&&!menu?'on':''}" ${k===on?'aria-current="page"':''}>${t}</a>`).join('')+`<button type="button" class="${menu?'on':''}" aria-expanded="${menu}">${menu?'Aizvērt':'Izvēlne'}</button>`;
   $('.bb button').onclick=()=>{menu=!menu;app.classList.toggle('open',menu);draw();mirror()};
 }

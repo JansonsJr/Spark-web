@@ -117,7 +117,8 @@ Jansons 2026-12-22: klienta piedāvājums turpmāk dzīvo CRM. Lapa `/offers/<40
 
 ## Vienotais izskats, moduļi un mediji lapā (Jansons 2026-12-25: "taisām optimizeto versiju")
 - Visām /admin lapām viena izvēlne un izskats (`admin/shell.js`, `admin/shell.css`), kā "SPARK zīmola pārvaldība". Līdz 900 px: apakšējā josla un virs tās lapas galvenā poga (`data-main`). Neuzbūvētās sadaļas izvēlnē nerāda, plāns ir tabulā augstāk.
-- **Sākums**: "Gaida Jūs" rāda tikai melnrakstus vai bojātu savienojumu. "Pārskatīt un publicēt" ir visur, kur ir melnraksti.
+- **Vietne / Zīmols** (Jansons 2026-12-25): `/admin` pēc pieteikšanās ir izvēle, katra puse atver savu sistēmu. Tālāk pārslēdz izvēlnes augšā, tajā pašā logā. Zīmola pusē to pašu slēdzi rāda zīmola pārvaldība (`/_site` ved uz `/admin/sakums`).
+- **Sākums** (`/admin/sakums`): "Gaida Jūs" rāda tikai melnrakstus vai bojātu savienojumu. "Pārskatīt un publicēt" ir visur, kur ir melnraksti.
 - **Lapas**: trīs skati. Lapā (`labot.html`): uzspiež uz teksta, attēla vai video. Moduļi: sadaļu slēdži. Saraksts (`vietne.html#lapas`): visi teksti EN/LV.
 - **Moduļi**: izslēgtai `<section>` pieliek `data-off`, `site.css` to paslēpj. Saitēm uz tās `id` visās lapās (arī privātuma un noteikumu) arī pieliek `data-off`. Izslēgtam BUJ nav FAQ datu Google. Teksts paliek HTML. Pirmo ekrānu, pieprasījuma formu (`.lp-ask`) un `#model270` izslēgt nevar. `api/content.js` POST `modules`.
 - **Video**: `api/media.js` POST `video`. Viens MP4 aizstāj visus šī video izmērus un formātus visās lapās, kopā ar pirmo kadru. No ierīces līdz 3 MB, no Zīmola līdz 25 MB.
@@ -126,7 +127,8 @@ Jansons 2026-12-22: klienta piedāvājums turpmāk dzīvo CRM. Lapa `/offers/<40
 
 ## Faili
 
-- `frontend/admin/index.html`: sākums (Vietne / CRM / Brends).
+- `frontend/admin/index.html`: izvēle Vietne / Zīmols pēc pieteikšanās.
+- `frontend/admin/sakums.html`: vietnes sākums.
 - `frontend/admin/shell.js`, `shell.css`: izvēlne, telefona josla, melnraksti, publicēšana, izskats.
 - `frontend/admin/labot.html`, `labot.js`: Lapas > Lapā un Moduļi.
 - `frontend/admin/vietne.html`: Lapas > Saraksts, Mediji, Piedāvājumi.

@@ -217,6 +217,6 @@ console.log('passed', n);
   r = res(); await home({ headers: { cookie: '__Host-spark_admin=' + encodeURIComponent(s) }, url: '/api/home' }, r);
   ok(r.c === 200 && r.b.status.crm === true && !JSON.stringify(r.b).includes('trycloudflare'), 'home shows status, no address');
   const idx = fs.readFileSync(new URL('admin/index.html', F), 'utf8');
-  ok(idx.includes('/api/auth/login?to=brand') && !idx.includes('to=crm') && !idx.includes('trycloudflare'), 'start screen links via login');
+  ok(idx.includes('href="/admin/sakums"') && idx.includes('/api/auth/login?to=brand') && !idx.includes('to=crm') && !idx.includes('trycloudflare'), 'start screen links via login');
   console.log('start screen ok');
 }
