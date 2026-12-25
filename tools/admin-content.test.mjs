@@ -15,7 +15,7 @@ const rd = f => fs.readFileSync(new URL(f, F), 'utf8');
 const sess = async e => '__Host-spark_admin=' + encodeURIComponent(await S.sign({ email: e, exp: Date.now() + 1e6 }, SECRET));
 const mkres = () => { const r = { h: {}, code: 200 }; r.setHeader = (k, v) => r.h[k.toLowerCase()] = v; r.status = c => (r.code = c, r); r.json = b => (r.body = b, r); return r; };
 const fakeGh = () => { const g = { commits: [], headSha: 'h1',
-  head: async () => g.headSha, read: async f => rd(f), list: async () => fs.readdirSync(new URL('media/', F)).map(p => ({ path: 'media/' + p, size: 1 })),
+  head: async () => g.headSha, read: async f => rd(f), list: async (d = 'media') => fs.readdirSync(new URL(d + '/', F)).map(p => ({ path: d + '/' + p, size: 1 })),
   commit: async (files, msg, user, parent) => { if (parent !== g.headSha) throw Object.assign(new Error(), { status: 409 }); g.commits.push({ files, msg, user }); return g.headSha = 'h' + (g.commits.length + 1); } }; return g; };
 const req = async (method, { url = '/api/content', body, email = 'oto@sparkboats.eu', origin = 'https://sparkboats.vercel.app', hdr = '1' } = {}) =>
   ({ method, url, body, headers: { host: 'sparkboats.vercel.app', origin, 'x-spark-admin': hdr, cookie: email ? await sess(email) : '' } });
@@ -82,6 +82,56 @@ ok(r.code === 200 && mc.files[nn] && !mc.files['index.html'].includes(pic) && mc
   ok(r.code === 200 && ['index.html', 'st-series.html', 'explore.html', 'about.html', 'st270.html'].every(p => fl[p].includes('data-en="Foot EN"')) && fl['lv/about.html'].includes('>Kāja LV<'), 'shared edit on all pages');
   r = mkres(); await content(await req('POST', { body: { head: 'h2', page: 'shared', edits: [{ n: it.n, old: { en: it.en, lv: it.lv }, en: 'a', lv: 'b' }] } }), r, { gh });
   ok(r.code === 400, 'page item not accepted as shared');
+}
+// 5b. modules: a section off, the links to it off on every page, and back
+{
+  const src = Object.fromEntries([...B.SOURCES, 'privacy-policy.html', 'terms-and-conditions.html'].map(f => [f, rd(f)]));
+  const back = Object.fromEntries(Object.entries(C.syncLinks({ ...src, 'about.html': C.applyModules(C.applyModules(src['about.html'], [{ k: 'section#faq', off: true }]), [{ k: 'section#faq', off: false }]) })));
+  ok(Object.keys(src).every(f => back[f] === src[f]), 'off and on again changes nothing');
+  assert.throws(() => C.applyModules(src['index.html'], [{ k: 'section#top', off: true }]), e => e.code === 'locked'); n++;
+  assert.throws(() => C.applyModules(src['index.html'], [{ k: 'section#nope', off: true }]), e => e.code === 'conflict'); n++;
+  const gh = fakeGh(); let r = mkres();
+  await content(await req('GET', { url: '/api/content?page=index.html' }), r, { gh });
+  ok(r.body.modules.length === 7 && r.body.modules[0].locked === 'first' && r.body.modules.every(m => !m.off), 'module list');
+  r = mkres(); await content(await req('POST', { body: { head: 'h1', page: 'about.html', modules: [{ k: 'section#faq', off: true }] } }), r, { gh });
+  const f = gh.commits[0].files, off = (h, href) => (h.match(new RegExp(`<a [^>]*href="${href}"[^>]*>`, 'g')) || []).map(a => / data-off>/.test(a));
+  ok(r.code === 200 && /<section[^>]*id="faq"[^>]* data-off>/.test(f['about.html']) && !f['about.html'].includes('id="faq-ld"') && !f['lv/about.html'].includes('id="faq-ld"'), 'FAQ off, also its search data');
+  ok(['index.html', 'privacy-policy.html', 'terms-and-conditions.html', 'explore.html'].every(p => off(f[p], '/about#faq').length && off(f[p], '/about#faq').every(Boolean)) && off(f['lv/index.html'], '/lv/about#faq').every(Boolean), 'links to it off everywhere');
+  ok(off(f['index.html'], '/about#contact').every(x => !x), 'other links stay');
+  r = mkres(); await content(await req('POST', { body: { head: 'h2', page: 'about.html', modules: [{ k: 'section#faq', off: true }] }, email: 'sales@sparkboats.eu' }), r, { gh }); ok(r.code === 403, 'viewer cannot switch');
+  r = mkres(); await content(await req('POST', { body: { head: 'h2', page: 'index.html', modules: [{ k: 'section.lp-ask', off: true }] } }), r, { gh }); ok(r.code === 400 && r.body.error === 'locked', 'enquiry form stays');
+  ok(B.build(p => p === 'st-series.html' ? C.applyModules(src[p], [{ k: 'section#specifications', off: true }]) : rd(p), '2026-01-01')['st270.html'], 'ST270 page still builds');
+}
+// 5c. video: from the brand hub or sent directly
+{
+  const mp4 = Buffer.concat([Buffer.alloc(4), Buffer.from('ftypisom')]), jpg = Buffer.from([0xff, 0xd8, 0xff]).toString('base64');
+  const hub = { items: async () => [{ id: 'st330-a', type: 'video' }], file: async () => ({ type: 'video/mp4', buf: mp4 }) };
+  const post = async (gh, body, brand) => { const r = mkres(); await media.default(await req('POST', { url: '/api/media', body: { head: 'h1', poster: jpg, ...body } }), r, { gh, brand }); return r; };
+  let gh = fakeGh(), r = await post(gh, { video: 'media/hull-wide-v2.mp4', brand: 'st330-a' }, hub), f = gh.commits[0].files, nn = r.body.done[0].new;
+  const v = f['index.html'].match(/<video class="hx-bg"[\s\S]*?<\/video>/)[0];
+  ok(r.code === 200 && f[nn] && v.split(nn).length === 5 && !/av01|hull-wide|hull-tall/.test(v) && v.includes(nn.replace('.mp4', '.jpg')) && f['lv/index.html'].includes('/' + nn), 'first screen video: every version and the poster');
+  gh = fakeGh(); r = await post(gh, { video: 'media/about-helm.mp4', base64: mp4.toString('base64') }); f = gh.commits[0].files; nn = r.body.done[0].new;
+  ok(['about.html', 'st-series.html', 'st270.html'].every(p => f[p].includes(nn) && !f[p].includes('media/about-helm.mp4')), 'same video on two pages');
+  gh = fakeGh(); r = await post(gh, { video: 'media/everyday-fin-1440-v2.mp4', base64: mp4.toString('base64') }); f = gh.commits[0].files;
+  ok(!/everyday-fin(-tall|-1440)?(-v2)?\.(jpg|mp4)/.test(f['index.html']), 'poster set by the page script too');
+  ok((await post(fakeGh(), { video: 'media/hull-wide-v2.mp4', base64: jpg })).code === 400, 'not a video');
+  ok((await post(fakeGh(), { video: 'media/nope.mp4', base64: mp4.toString('base64') })).code === 400, 'video not used');
+  ok((await post(fakeGh(), { video: 'media/hull-wide-v2.mp4', brand: 'x' })).body.error === 'no_brand', 'no key: says so');
+  r = mkres(); await media.default(await req('GET', { url: '/api/media?brand=1' }), r, { brand: hub }); ok(r.body.items.length === 1, 'brand list');
+  const { brand } = await import(new URL('api/_lib/brand.js', F)); let seen;
+  const b = brand({ BRAND_KEY: 'k' }, async (u, o) => { seen = [u, o.headers.Authorization]; return new Response(new Uint8Array(10), { headers: { 'content-type': 'image/jpeg' } }); });
+  await b.file('st330-a', 'thumb', 100); ok(seen[0].endsWith('/api/web/thumb/st330-a') && seen[1] === 'Bearer k', 'key only in the header');
+  await assert.rejects(b.file('../x', 'file', 100), e => e.code === 'bad_file'); await assert.rejects(b.file('a', 'file', 5), e => e.code === 'too_big'); n += 2;
+}
+// 5d. preview: saved files come from the draft
+{
+  const preview = (await import(new URL('api/preview.js', F))).default, gh = { ...fakeGh(), cfg: { repo: 'a/b', branch: 'cms-draft' }, bytes: async () => Buffer.from('x') };
+  gh.read = async f => rd(f).replace('media/st330-angle-900.webp', 'media/st330-angle-900-r2612251200.webp');
+  const go = async url => { const r = mkres(); r.send = b => (r.body = b, r); r.redirect = (c, l) => (r.code = c, r.to = l, r); await preview(await req('GET', { url }), r, { gh }); return r; };
+  let r = await go('/api/preview?page=index.html'); ok(r.body.includes('/api/preview?file=media/st330-angle-900-r2612251200.webp 900w'), 'draft picture address');
+  r = await go('/api/preview?file=media/st330-angle-900-r2612251200.webp'); ok(r.code === 200 && r.h['content-type'] === 'image/webp', 'draft picture');
+  ok((await go('/api/preview?file=media/x-r2612251200.mp4')).code === 302, 'draft video');
+  ok((await go('/api/preview?file=api/media.js')).code === 400 && (await go('/api/preview?file=media/../x-r2612251200.jpg')).code === 400, 'nothing else');
 }
 // 6. GitHub client: draft branch life cycle against a fake GitHub API
 {
@@ -167,6 +217,6 @@ console.log('passed', n);
   r = res(); await home({ headers: { cookie: '__Host-spark_admin=' + encodeURIComponent(s) }, url: '/api/home' }, r);
   ok(r.c === 200 && r.b.status.crm === true && !JSON.stringify(r.b).includes('trycloudflare'), 'home shows status, no address');
   const idx = fs.readFileSync(new URL('admin/index.html', F), 'utf8');
-  ok(idx.includes('/api/auth/login?to=brand') && !idx.includes('to=crm') && !idx.includes('trycloudflare'), 'start screen links via login');
+  ok(idx.includes('href="/admin/sakums"') && idx.includes('/api/auth/login?to=brand') && !idx.includes('to=crm') && !idx.includes('trycloudflare'), 'start screen links via login');
   console.log('start screen ok');
 }

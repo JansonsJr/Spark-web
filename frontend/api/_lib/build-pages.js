@@ -57,7 +57,7 @@ function hreflang(s, path) {
 function faqLd(s, lang) {
   s = s.replace(/<script type="application\/ld\+json" id="faq-ld">[\s\S]*?<\/script>/g, '');
   const i = s.indexOf('id="faq"');
-  if (i < 0) return s;
+  if (i < 0 || / data-off(?=[\s>])/.test(s.slice(s.lastIndexOf('<', i), s.indexOf('>', i) + 1))) return s; // no FAQ, or switched off in /admin
   let j = s.indexOf('</section>', i); if (j < 0) j = s.length - 1;
   const part = s.slice(i, j);
   const qa = [...part.matchAll(/<summary data-en="([^"]*)" data-lv="([^"]*)">[\s\S]*?<\/summary><p data-en="([^"]*)" data-lv="([^"]*)">/g)].map((m) => m.slice(1));
