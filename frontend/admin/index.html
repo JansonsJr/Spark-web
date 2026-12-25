@@ -13,22 +13,23 @@
 /* The screen after sign-in: same split as admin-login.html, each half opens one system. */
 body{margin:0;background:#231F20}
 .two{position:relative;background:#231F20;display:grid;grid-template-columns:1fr 1fr;min-height:100vh;min-height:100dvh}
-.two>a{position:relative;isolation:isolate;transition:color .35s;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:36px 40px;color:#fff;text-decoration:none}
+.two>a{position:relative;isolation:isolate;transition:color .35s;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:16px 24px 36px;color:#fff;text-decoration:none}
 .two>a+a{background:#fff;color:#231F20}
 /* The chosen half fills like a website button (ds.css), then its system opens */
 .two>a::before{content:"";position:absolute;inset:0;z-index:-1;background:#1770FF;transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.7,0,.2,1)}
 .two>.on::before{transform:none}.two .logo{transition:filter .2s}.two>.on .logo{filter:brightness(0) invert(1)} /* all white on blue */
 .two>a.on,.two>a.on p,.two>a+.on~.me a{color:#fff}
-.two .logo{height:36px;width:auto;align-self:flex-start;margin-bottom:auto}
+.two .logo{height:28px;width:auto;align-self:flex-start;margin-bottom:auto}
 .two h1,.two h2{display:flex;justify-content:space-between;align-items:center;gap:24px;margin:0;font-weight:300;font-size:clamp(40px,5vw,72px);line-height:1.05;letter-spacing:-.03em}
 .two svg{width:.75em;height:.75em;flex:none;fill:none;stroke:currentColor;stroke-width:1.2;transition:transform .15s}
 .two p{margin:0;font-size:15px;color:#BDB9BA;transition:color .35s}.two a+a p{color:#474747}
 .two>a:hover svg,.two>.on svg{transform:translateX(8px)}
 .two>a:focus-visible{outline:2px solid #1770FF;outline-offset:-8px}
-.me{position:absolute;top:32px;right:40px;font-size:13px}
+.me{position:absolute;top:8px;right:24px;font-size:13px}
 .me a{color:#231F20;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
-@media(max-width:760px){.two{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.two>a{padding:24px;gap:8px}.two>a+a{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
-.me{top:20px;right:24px}.me a{color:#fff}}
+@media(max-width:900px){.two>a{padding:16px 16px 24px}.two .logo{height:24px}.me{top:6px;right:16px}} /* logo: size and place as in shell.css */
+@media(max-width:760px){.two{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.two>a{gap:8px}.two>a+a{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.me a{color:#fff}}
 @media(prefers-reduced-motion:reduce){.two svg,.two>a::before{transition:none}}
 </style>
 </head>
