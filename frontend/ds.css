@@ -49,9 +49,6 @@
 b,strong,th,h1,h2,h3,h4,h5,h6,summary,legend,dt{font-weight:500}
 
 /* ---------- page fixes ---------- */
-/* phone/iPad header: solid fade over text sections so the logo never sits on text */
-@media(max-width:1080px){.hd-fade{display:block}}
-.hd-solid .hd-fade:before{opacity:1}
 /* sticky next-step bar: desktop has the header button, so no bar there */
 @media(min-width:1081px){.lp-bar.lp-bar.lp-bar{display:none!important}}
 /* home "Make it yours": show the picture until the 3D model is ready */
