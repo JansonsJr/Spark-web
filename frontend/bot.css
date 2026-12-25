@@ -364,7 +364,7 @@ body.sbot{--night:#231f20;--hull:#231f20;--steel:#474747;--mist:#bdb9ba;--line:#
 
 .hl-z dl{margin:0}.hl-z dl div{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line)}.hl-z dt{color:var(--mist)}.hl-z dd{margin:0;font-weight:500}.hl-z .lg span:before{content:"";display:inline-block;width:12px;height:12px;margin-right:9px;background:var(--signal)}.hl-z .lg .t:before{background:var(--mist)}.hl-z .lg{display:flex;flex-wrap:wrap;gap:6px 26px}
 
-.one{padding-bottom:0}.sh.tac.scrolled,.sh.tac.solid{background:transparent!important;border-color:transparent}
+.one{padding-bottom:0}@media(min-width:1081px){.sh.tac.scrolled:before{display:none}}
 .hl-s{height:100svh;min-height:620px;box-sizing:border-box;padding:84px 0 22px;display:flex;flex-direction:column;margin-top:clamp(56px,7vw,100px)}
 .hl-s header{margin-bottom:10px}.hl-s header h2{font-size:clamp(30px,3.4vw,54px)}
 .hl-c{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr 1fr;align-items:stretch}
