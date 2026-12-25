@@ -72,6 +72,11 @@ details.card>summary::after{content:"";margin-left:auto;margin-right:4px;width:7
 .mcard{border:1px solid var(--line);padding:0 16px 16px;overflow:hidden}.mcard>img,.mph{width:calc(100% + 32px);max-width:none;margin:0 -16px 8px;background:#DDDBDB;color:#474747}
 .mthumbs img{background:#DDDBDB}
 
+/* Arriving from the choice of system: bar, menu and content follow the login reveal */
+@keyframes build{from{opacity:0;transform:translateY(8px)}}
+.en :is(.topm,.side){animation:build .3s cubic-bezier(.2,.8,.2,1) backwards}.en main{animation:build .3s cubic-bezier(.2,.8,.2,1) .06s backwards}.en .bf{animation:build .3s cubic-bezier(.2,.8,.2,1) .12s backwards}
+@media(prefers-reduced-motion:reduce){@keyframes build{from{opacity:0}}}
+
 /* side panel and the message at the bottom */
 .dr{position:fixed;inset:0 0 0 auto;width:min(440px,100%);background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;z-index:40}
 .dr header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 8px 24px;border-bottom:1px solid var(--line)}

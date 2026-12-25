@@ -12,7 +12,7 @@
 <style>
 /* The screen after sign-in: same split as admin-login.html, each half opens one system. */
 body{margin:0;background:#231F20}
-.two{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:100vh;min-height:100dvh}
+.two{position:relative;background:#231F20;display:grid;grid-template-columns:1fr 1fr;min-height:100vh;min-height:100dvh}
 .two>a{display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:36px 40px;color:#fff;text-decoration:none}
 .two>a+a{background:#fff;color:#231F20}
 .two .logo{height:36px;width:auto;align-self:flex-start;margin-bottom:auto}
@@ -26,8 +26,17 @@ body{margin:0;background:#231F20}
 .two:has(>a+a:hover) .me,.two:has(>a+a:hover) .me a{color:#fff}
 @media(max-width:760px){.two{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.two>a{padding:24px;gap:8px}.two>a+a{padding-bottom:calc(24px + env(safe-area-inset-bottom))}.two .logo{height:28px}
 .me{top:16px;right:24px;color:#BDB9BA}.me a{color:#fff}}
-@media(prefers-reduced-motion:reduce){.two svg{transition:none}}
+/* The app login reveal (brand: motion, login_reveal): opens from the top right corner along 45 degrees, blue edge first.
+   Once per session for this screen, and as the way out when a system is chosen; the next screen then builds up (shell.css, the hub's style.css). */
+@keyframes rev{from{clip-path:polygon(100% 0,100% 0,100% 0)}to{clip-path:polygon(calc(100% - 100vw - 100vh) 0,100% 0,100% calc(100vw + 100vh))}}
+.first body::before,.go body::before,.go body::after{content:"";position:fixed;inset:0;background:#1770FF;animation:rev .65s cubic-bezier(.7,0,.2,1) both}
+.first .two{animation:rev .65s cubic-bezier(.7,0,.2,1) .025s both}
+.go body::before,.go body::after{z-index:2}.go body::after{background:#231F20;animation-delay:.025s}
+.two>.on svg{transform:translateX(8px)}
+.ld{position:fixed;inset:0 auto auto 0;z-index:3;width:100%;height:2px;background:#1770FF;transform-origin:0 0;transform:scaleX(0)}.go .ld{animation:ld 1.2s cubic-bezier(.2,.8,.2,1) .9s forwards}@keyframes ld{to{transform:scaleX(.7)}}
+@media(prefers-reduced-motion:reduce){.two svg,.two>.on svg{transition:none;transform:none}@keyframes rev{from{opacity:0}to{opacity:1}}.first body::before,.go body::before{display:none}.first .two,.go body::after{animation-duration:.15s;animation-delay:0s}}
 </style>
+<script>try{if(!sessionStorage.sparkIn)document.documentElement.className='first';sessionStorage.sparkIn=1}catch{}</script>
 </head>
 <body>
 <main class="two">
@@ -35,6 +44,14 @@ body{margin:0;background:#231F20}
   <a href="/api/auth/login?to=brand"><h2>Zīmols <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></h2><p>Veidnes, e-pasti, klienti, noteikumi</p></a>
   <div class="me"><span id="who"></span><a href="/api/auth/logout">Iziet</a></div>
 </main>
-<script>fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(u=>{document.querySelector('#who').textContent=u.name||u.email}).catch(s=>{if(s===401)location.href='/admin-login'})</script>
+<div class="ld" aria-hidden="true"></div>
+<script>
+const H=document.documentElement;
+document.querySelectorAll('.two>a').forEach(a=>a.onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(H.className==='go')return;
+  a.classList.add('on');H.className='go';setTimeout(()=>location.href=a.href,matchMedia('(prefers-reduced-motion:reduce)').matches?150:680)});
+addEventListener('pageshow',e=>{if(e.persisted){H.className='';document.querySelector('.on')?.classList.remove('on')}}); // back button
+fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(u=>{document.querySelector('#who').textContent=u.name||u.email}).catch(s=>{if(s===401)location.href='/admin-login'});
+</script>
 </body>
 </html>
