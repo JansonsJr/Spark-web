@@ -19,39 +19,26 @@ body{margin:0;background:#231F20}
 .two h1,.two h2{display:flex;justify-content:space-between;align-items:center;gap:24px;margin:0;font-weight:300;font-size:clamp(40px,5vw,72px);line-height:1.05;letter-spacing:-.03em}
 .two svg{width:.75em;height:.75em;flex:none;fill:none;stroke:currentColor;stroke-width:1.2;transition:transform .15s}
 .two p{margin:0;font-size:15px;color:#BDB9BA}.two a+a p{color:#474747}
-.two>a:hover,.two>a:active{background:#1770FF;color:#fff}.two>a:hover p,.two>a:active p{color:#fff}.two>a:hover svg{transform:translateX(8px)}
+.two>a:hover svg,.two>.on svg{transform:translateX(8px)}
 .two>a:focus-visible{outline:2px solid #1770FF;outline-offset:-8px}
-.me{position:absolute;top:32px;right:40px;display:flex;gap:16px;align-items:center;font-size:13px;color:#474747;pointer-events:none}
-.me a{pointer-events:auto;color:#231F20;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
-.two:has(>a+a:hover) .me,.two:has(>a+a:hover) .me a{color:#fff}
+.me{position:absolute;top:32px;right:40px;font-size:13px}
+.me a{color:#231F20;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:760px){.two{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.two>a{padding:24px;gap:8px}.two>a+a{padding-bottom:calc(24px + env(safe-area-inset-bottom))}.two .logo{height:28px}
-.me{top:16px;right:24px;color:#BDB9BA}.me a{color:#fff}}
-/* The app login reveal (brand: motion, login_reveal): opens from the top right corner along 45 degrees, blue edge first.
-   Once per session for this screen, and as the way out when a system is chosen; the next screen then builds up (shell.css, the hub's style.css). */
-@keyframes rev{from{clip-path:polygon(100% 0,100% 0,100% 0)}to{clip-path:polygon(calc(100% - 100vw - 100vh) 0,100% 0,100% calc(100vw + 100vh))}}
-.first body::before,.go body::before,.go body::after{content:"";position:fixed;inset:0;background:#1770FF;animation:rev .65s cubic-bezier(.7,0,.2,1) both}
-.first .two{animation:rev .65s cubic-bezier(.7,0,.2,1) .025s both}
-.go body::before,.go body::after{z-index:2}.go body::after{background:#231F20;animation-delay:.025s}
-.two>.on svg{transform:translateX(8px)}
-.ld{position:fixed;inset:0 auto auto 0;z-index:3;width:100%;height:2px;background:#1770FF;transform-origin:0 0;transform:scaleX(0)}.go .ld{animation:ld 1.2s cubic-bezier(.2,.8,.2,1) .9s forwards}@keyframes ld{to{transform:scaleX(.7)}}
-@media(prefers-reduced-motion:reduce){.two svg,.two>.on svg{transition:none;transform:none}@keyframes rev{from{opacity:0}to{opacity:1}}.first body::before,.go body::before{display:none}.first .two,.go body::after{animation-duration:.15s;animation-delay:0s}}
+.me{top:16px;right:24px}.me a{color:#fff}}
+@media(prefers-reduced-motion:reduce){.two svg{transition:none}}
 </style>
-<script>try{if(!sessionStorage.sparkIn)document.documentElement.className='first';sessionStorage.sparkIn=1}catch{}</script>
 </head>
 <body>
+<script src="/admin/reveal.js"></script>
 <main class="two">
   <a href="/admin/sakums"><img class="logo" src="/media/spark-logo.png" alt="SPARK" width="444" height="105"><h1>Vietne <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></h1><p>Lapas, moduļi, mediji, piedāvājumi</p></a>
   <a href="/api/auth/login?to=brand"><h2>Zīmols <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></h2><p>Veidnes, e-pasti, klienti, noteikumi</p></a>
-  <div class="me"><span id="who"></span><a href="/api/auth/logout">Iziet</a></div>
+  <div class="me"><a href="/api/auth/logout">Iziet</a></div>
 </main>
-<div class="ld" aria-hidden="true"></div>
 <script>
-const H=document.documentElement;
-document.querySelectorAll('.two>a').forEach(a=>a.onclick=e=>{
-  if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(H.className==='go')return;
-  a.classList.add('on');H.className='go';setTimeout(()=>location.href=a.href,matchMedia('(prefers-reduced-motion:reduce)').matches?150:680)});
-addEventListener('pageshow',e=>{if(e.persisted){H.className='';document.querySelector('.on')?.classList.remove('on')}}); // back button
-fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(u=>{document.querySelector('#who').textContent=u.name||u.email}).catch(s=>{if(s===401)location.href='/admin-login'});
+// Same-site page: it takes this screen over and sweeps it off. The brand hub is another address and draws it itself.
+document.querySelectorAll('.two>a').forEach(a=>a.onclick=()=>{a.classList.add('on');if(a.pathname==='/admin/sakums')REVEAL.keep(document.querySelector('.two'))});
+addEventListener('pageshow',e=>{if(e.persisted)document.querySelector('.on')?.classList.remove('on')}); // back button
 </script>
 </body>
 </html>
