@@ -3,8 +3,7 @@
 .sh{--bg:#231f20;--ln:#ffffff1f;--ac:#1770ff;--act:#8db8ff;--mu:#bdb9ba;position:sticky;top:0;z-index:9500;display:flex;align-items:center;gap:28px;height:72px;padding:0 5vw;background:var(--bg);color:#fff;font:400 14px/1.2 'DM Sans',sans-serif;border-bottom:1px solid var(--ln);transition:background .4s,border-color .4s}
 .sh.tac{--bg:#231f20;--ln:#ffffff1a;--ac:#f2c230;--act:#f2c230;--mu:#bdb9ba}
 .sh.overlay{position:fixed;left:0;right:0;background:transparent;border-color:transparent}
-.sh.overlay:before{content:"";position:absolute;inset:0 0 -40px;background:linear-gradient(#231f20b3,#231f2000);pointer-events:none;transition:opacity .4s}
-.sh.overlay.solid,.sh.overlay.menu-open{background:#231f20f5;border-color:var(--ln)}.sh.overlay.solid:before{opacity:0}
+body:not(.hd-clear) .sh.overlay.solid,.sh.overlay.menu-open,.mp .sh.overlay{background:#231f20f5;border-color:var(--ln)}
 .sh-logo{position:relative;display:block;flex:none;line-height:0;background:none!important;padding:0!important;box-shadow:none!important}
 .sh-logo img{display:block;width:128px;height:auto;max-width:none}
 .sh-nav{position:relative;display:flex;align-items:stretch;align-self:stretch;margin-left:auto;gap:4px}
@@ -133,16 +132,15 @@ body.pg{margin:0;background:#fff;color:#231f20;font:16px/1.6 'DM Sans',sans-seri
 .sh-logo .lg-d{display:none}
 .sh-mob-tools{display:flex;gap:10px;align-items:center}
 @media (max-width:1080px){
- .sh,.sh.overlay,.sh.overlay.solid,.sh.overlay.menu-open{position:fixed;top:0;left:0;right:0;height:auto;padding:calc(12px + env(safe-area-inset-top)) 5vw 0;background:none;border:0;pointer-events:none}
- .sh.overlay:before{display:none}
+ .sh,.sh.overlay,body:not(.hd-clear) .sh.overlay.solid,.sh.overlay.menu-open,.mp .sh.overlay{position:fixed;top:0;left:0;right:0;height:auto;padding:calc(12px + env(safe-area-inset-top)) 5vw 0;background:none;border:0;pointer-events:none}
  .sh-logo,.sh .tb,.sh .sh-mob{pointer-events:auto}
  .sh-logo{width:110px;overflow:hidden;transition:width .45s cubic-bezier(.2,.8,.2,1)}
  .sh-logo img{width:110px;height:26px}
  .sh.scrolled:not(.mob) .sh-logo{width:23px}
- .sh.light.scrolled:not(.mob):before{content:"";position:absolute;inset:0 0 auto;height:72px;z-index:-1;background:linear-gradient(#fff 55%,#fff0);pointer-events:none}
+ .sh.light.scrolled:not(.mob):before{content:"";position:absolute;inset:0 0 auto;height:calc(env(safe-area-inset-top) + 60px);z-index:-1;background:#fff;pointer-events:none}
  .sh.light:not(.mob) .sh-logo .lg-w{display:none}.sh.light:not(.mob) .sh-logo .lg-d{display:block}
  .config-page .sh:not(.mob) .sh-logo{width:23px}
- .sh.tac.scrolled:before{content:"";position:absolute;inset:0 0 auto;height:72px;z-index:-1;background:linear-gradient(#231f20 60%,#231f2000);pointer-events:none}
+ body:not(.hd-clear) .sh.tac.scrolled:before{content:"";position:absolute;inset:0 0 auto;height:calc(env(safe-area-inset-top) + 60px);z-index:-1;background:#231f20;pointer-events:none}
  .sh.tac.scrolled:not(.mob) .sh-logo.bl{width:96px}
  .sh-tools{display:none}
  .sh-mob{padding-top:calc(58px + env(safe-area-inset-top));z-index:-1}
@@ -343,9 +341,9 @@ form select{background-image:linear-gradient(to bottom left,transparent 50%,var(
 .sh-mob .mm-item.mm-sub+.mm-item:not(.mm-sub){border-top:1px solid var(--ln)}
 .sh-mob .mm-item.mm-sub:has(+.mm-item:not(.mm-sub)){border-bottom:0!important}
 
-/* Phone: soft fade under the floating logo, dark over photos and white over light sections (body.hd-light, set in site.js) */
+/* Phones and tablets: solid bar behind the menu once the page is scrolled, none over a photo or video with no text under the menu (body.hd-clear, set in site.js). Dark over photos, otherwise the colour of the section (--hf, body.hd-light/.hd-solid, set in site.js) */
 .hd-fade{display:none}
-@media(max-width:700px){.hd-fade{display:block}.hd-fade{position:fixed;z-index:9400;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 66px);pointer-events:none;background:linear-gradient(#231f20b3,#231f2000)}.hd-fade:before{content:"";position:absolute;inset:0;background:linear-gradient(var(--hf,#fff) 62%,transparent);opacity:0;transition:opacity .25s}.hd-light .hd-fade{background:none}.hd-light .hd-fade:before{opacity:1}}
+@media(max-width:1080px){.hd-fade{display:block;position:fixed;z-index:9400;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 60px);pointer-events:none;transition:background .25s}body:where(:not(.hd-clear):has(.sh.scrolled)) .hd-fade{background:#231f20}body:is(.hd-light,.hd-solid):has(.sh) .hd-fade{background:var(--hf,#fff)}}
 /* Phones and tablets, every page except BOT: no bottom menu bar, the menu sits behind the burger */
 @media(max-width:1080px){
  body:not(.sbot):not(.tpg){--tb:0px}
