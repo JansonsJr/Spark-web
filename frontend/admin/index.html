@@ -2,75 +2,39 @@
 <html lang="lv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Sākums · SPARK</title>
 <link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/admin/brand.css">
+<link rel="stylesheet" href="/admin/shell.css">
 <link rel="icon" href="/icons/icon-192.png">
-<script>/* old deep links (/admin#lapas) go to the website panel */if(location.hash.length>1)location.replace('/admin/vietne'+location.hash)</script>
-<style>
-/* Start screen in the look of "SPARK zīmola pārvaldība" (dark, one blue accent, cut corners, no rounded shapes). */
-:root{--bg:#231F20;--line:#474747;--quiet:#8E8A8B;--soft:#BDB9BA;--acc:#1770FF;--acct:#8DB8FF;--ok:#5CD6A8;--warn:#FFC266}
-html,body{background:var(--bg)}
-body{margin:0;color:#fff;font:400 15px/1.48 'DM Sans',sans-serif;color-scheme:dark}
-a{color:inherit;text-decoration:none}
-.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
-.side{padding:32px 24px 24px;display:flex;flex-direction:column;gap:32px;position:sticky;top:0;height:100vh;box-sizing:border-box;border-right:1px solid var(--line)}
-.side .lg{height:36px;width:auto;align-self:flex-start}
-.side nav{display:grid;gap:24px}.side nav div{display:grid;justify-items:start}
-.eb{font-weight:500;font-size:11px;line-height:1.4;letter-spacing:.18em;text-transform:uppercase;color:var(--quiet);margin-bottom:4px}
-.side nav a{color:var(--soft);padding:6px 0 4px;border-bottom:2px solid transparent}
-.side nav a:hover{color:#fff}.side nav a.on{color:#fff;border-color:var(--acc)}
-.me{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--soft)}
-.me a{display:grid;place-items:center;width:44px;height:44px;color:var(--soft)}.me a:hover{color:#fff}
-main{padding:40px 40px 96px;max-width:1480px;box-sizing:border-box}
-.hd{margin-bottom:40px}.hd h1{font-weight:300;font-size:40px;line-height:1.1;letter-spacing:-.03em;margin:0}.hd p{margin:8px 0 0;color:var(--soft)}
-h2{font-weight:400;font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:0}
-.g3{display:grid;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr));max-width:1000px}
-.tile{--c:12px;position:relative;display:flex;flex-direction:column;border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%)}
-.tile:after{content:"";position:absolute;right:-1px;top:calc(var(--c) - 1px);width:calc(var(--c)*1.4142);height:1px;background:var(--line);transform-origin:100% 0;transform:rotate(45deg)}
-.tile:hover{border-color:var(--soft)}.tile:hover:after{background:var(--soft)}
-.tile .ph{aspect-ratio:16/10;background:#474747;overflow:hidden}.tile .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.tile .tx{padding:16px 24px 24px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.tile .ph.fit{background:#DDDBDB;display:grid;place-items:center;padding:16px}.tile .ph.fit img{width:52%;height:auto;object-fit:contain}
-.q{color:var(--soft);font-size:13px}
-.tile .go{margin-top:8px;color:var(--acct);font-size:13px}
-.sec{margin-top:48px}.sh{margin-bottom:16px}
-.rows{border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:16px;align-items:center;min-height:56px;padding:10px 0;border-bottom:1px solid var(--line)}
-.row small{display:block;color:var(--soft);font-size:13px}
-.dot{width:8px;height:8px;background:var(--quiet)}.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}
-.st{font-size:13px;color:var(--soft)}
-@media(max-width:900px){.app{display:block}.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:20px 16px;gap:16px}.side nav{display:flex;flex-wrap:wrap;gap:8px 20px}.side nav div{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}.side nav .eb{display:none}.me{margin:0}
-  main{padding:24px 16px 64px}.g3{grid-template-columns:minmax(0,1fr);gap:16px}.hd{margin-bottom:24px}.hd h1{font-size:32px}}
-</style>
+<script>/* old deep links (/admin#lapas) */if(location.hash.length>1)location.replace('/admin/vietne'+location.hash)</script>
 </head>
 <body>
-<div class="app">
-  <aside class="side">
-    <img class="lg" src="/media/spark-logo.png" alt="SPARK" width="444" height="105">
-    <nav aria-label="Sistēmas"><div><a class="on" href="/admin" aria-current="page">Sākums</a></div>
-      <div><span class="eb">Sistēmas</span><a href="/admin/labot">Labot lapā</a><a href="/admin/vietne">Vietnes panelis</a><a href="/api/auth/login?to=brand" target="_blank" rel="noopener">Zīmols ↗</a></div></nav>
-    <div class="me"><span id="who"></span><a href="/api/auth/logout" title="Iziet" aria-label="Iziet"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 4H5v16h9M10 12h10m-3-3 3 3-3 3"/></svg></a></div>
-  </aside>
-  <main>
-    <div class="hd"><h1>Sākums</h1><p>Vietnes un zīmola pārvaldība.</p></div>
-    <div class="g3">
-      <a class="tile" href="/admin/labot"><div class="ph"><img src="/media/st330-hero-1600.webp" alt=""></div><div class="tx"><h2>Vietne</h2><span class="q">Uzspied uz teksta pašā lapā un labo. Saglabā melnrakstu, tad publicē.</span><span class="go">Labot lapā</span></div></a>
-      <a class="tile" href="/api/auth/login?to=brand" target="_blank" rel="noopener"><div class="ph fit"><img src="/media/spark-logo-dark-v2.png" alt=""></div><div class="tx"><h2>Zīmols</h2><span class="q">Veidnes, mediji un zīmola noteikumi</span><span class="go">Atvērt ↗</span></div></a>
-    </div>
-    <section class="sec"><div class="sh"><h2>Savienojumi</h2></div><div class="rows" id="rows"><div class="row"><span class="dot"></span><div>Ielādē…</div><span></span></div></div></section>
-  </main>
-</div>
+<div id="app"><main>
+  <div class="hd"><h1>Sākums</h1><button class="btn primary" type="button" id="rev" data-main hidden>Pārskatīt un publicēt</button></div>
+  <section id="todo" hidden><h2>Gaida Jūs</h2><div class="rows"></div></section>
+  <div class="g">
+    <a class="tile" href="/admin/labot?p=index.html"><div class="ph"><img src="/media/st330-hero-1600.webp" alt=""></div><div class="t"><h2>Sākumlapa</h2><span class="q">Teksti, attēli, moduļi</span></div></a>
+    <a class="tile" href="/admin/labot?p=st-series.html"><div class="ph"><img src="/media/st330-quay.webp" alt=""></div><div class="t"><h2>ST sērija</h2><span class="q">Teksti, attēli, moduļi</span></div></a>
+    <a class="tile" href="/admin/labot?p=about.html"><div class="ph"><img src="/media/about-helm.jpg" alt=""></div><div class="t"><h2>Par mums</h2><span class="q">Teksti, video, moduļi</span></div></a>
+    <a class="tile" href="/admin/vietne#mediji"><div class="ph"><img src="/media/niedres-wide.jpg" alt=""></div><div class="t"><h2>Mediji</h2><span class="q">Visi vietnes attēli</span></div></a>
+    <a class="tile" href="/admin/vietne#piedavajumi"><div class="ph fit"><img src="/media/st330-angle-900.webp" alt=""></div><div class="t"><h2>Piedāvājumi</h2><span class="q">Klienta saite un termiņš</span></div></a>
+    <a class="tile" href="/api/auth/login?to=brand" target="_blank" rel="noopener"><div class="ph fit"><img src="/media/spark-logo-dark-v2.png" alt=""></div><div class="t"><h2>Zīmols</h2><span class="q">Veidnes, mediji, noteikumi</span></div></a>
+  </div>
+</main></div>
+<script src="/admin/shell.js"></script>
 <script>
-(()=>{const $=s=>document.querySelector(s),ROLE={admin:'Administrators',editor:'Redaktors',sales:'Pārdošana',viewer:'Skatītājs'};
-const get=u=>fetch(u,{credentials:'same-origin'}).then(r=>{if(r.status===401){location.href='/admin-login';throw 0}return r.json()});
-get('/api/auth/me').then(u=>{show(u.status);$('#who').textContent=u.name||u.email;$('#who').title=ROLE[u.role]||u.role}).catch(()=>{});
-const row=(ok,t,s,st)=>`<div class="row"><span class="dot ${ok?'ok':'warn'}"></span><div>${t}<small>${s}</small></div><span class="st">${st}</span></div>`;
-const show=h=>{$('#rows').innerHTML=
-  row(h.saving,'Vietnes satura saglabāšana',h.saving?'Labojumi tiek saglabāti melnrakstā.':'Vajag GitHub atslēgu (GITHUB_TOKEN).',h.saving?'pieslēgts':'nav pieslēgts')+
-  row(true,'Zīmols',h.brandPdf?'Atver brandbook PDF.':'Atver SPARK zīmola pārvaldību.','pieejams')};
+// "Gaida Jūs" shows only what a person can finish: drafts to publish, or a broken connection.
+(()=>{const $=s=>document.querySelector(s),{esc,IC,what,n}=SHELL;SHELL.nav('home');
+$('#rev').onclick=SHELL.review;
+addEventListener('spark:drafts',({detail:d})=>{
+  const c=d.commits.length,bad=d.error;$('#rev').hidden=!c;$('#todo').hidden=!c&&!bad;
+  $('#todo .rows').innerHTML=c?`<div class="row"><span class="warn">${IC.edit}</span><div>${n(c,'melnraksts nav publicēts','melnraksti nav publicēti')}<small>${esc([...new Set(d.commits.map(x=>what(x.message).t))].join(', '))}</small></div><button class="lk" type="button">Skatīt</button></div>`
+    :bad?`<div class="row"><span class="warn">${IC.warn}</span><div>Labojumus nevar saglabāt<small>${bad==='no_token'?'Serverim trūkst GitHub atslēgas.':bad==='github_auth'?'GitHub atslēga nav derīga.':'GitHub neatbild. Mēģiniet vēlāk.'}</small></div><span></span></div>`:'';
+  const b=$('#todo .lk');if(b)b.onclick=SHELL.review;
+});
 })();
 </script>
 </body>

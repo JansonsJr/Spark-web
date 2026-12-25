@@ -21,7 +21,8 @@ export async function guard(req, res, { write = false, roles = null } = {}) {
 export function ghError(res, e) {
   if (e.code === 'no_token') return res.status(503).json({ error: 'no_token' });
   if (e.code === 'conflict' || e.status === 409) return res.status(409).json({ error: 'conflict' });
-  if (e.code === 'bad_text' || e.code === 'bad_file') return res.status(400).json({ error: e.code, n: e.n });
+  if (['bad_text', 'bad_file', 'locked', 'not_used', 'too_big'].includes(e.code)) return res.status(400).json({ error: e.code, n: e.n });
+  if (e.code === 'no_brand' || e.code === 'brand') return res.status(503).json({ error: e.code });
   if (e.status === 401 || e.status === 403) return res.status(502).json({ error: 'github_auth' });
   return res.status(502).json({ error: 'github' });
 }

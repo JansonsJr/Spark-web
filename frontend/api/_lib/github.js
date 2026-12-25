@@ -17,7 +17,7 @@ export function client(c = cfg(), fetchImpl = fetch) {
     const r = await fetchImpl(API + path, { ...opt, headers: { Authorization: `Bearer ${c.token}`, Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'spark-admin', ...(opt.body ? { 'Content-Type': 'application/json' } : {}), ...opt.headers } });
     if (!r.ok) throw Object.assign(new Error(`GitHub ${r.status} ${path}`), { status: r.status });
-    return r.status === 204 ? null : (opt.raw ? r.text() : r.json());
+    return r.status === 204 ? null : (opt.bin ? Buffer.from(await r.arrayBuffer()) : opt.raw ? r.text() : r.json());
   };
   const R = `/repos/${c.repo}`;
 
@@ -72,6 +72,10 @@ export function client(c = cfg(), fetchImpl = fetch) {
     // Text of frontend/<name> on the draft branch.
     async read(name, ref) {
       return gh(`${R}/contents/${DIR}${name}?ref=${encodeURIComponent(ref || c.branch)}`, { raw: true, headers: { Accept: 'application/vnd.github.raw+json' } });
+    },
+    // Bytes of frontend/<name>, for a picture that is only on the draft.
+    async bytes(name, ref) {
+      return gh(`${R}/contents/${DIR}${name}?ref=${encodeURIComponent(ref || c.branch)}`, { bin: true, headers: { Accept: 'application/vnd.github.raw+json' } });
     },
     // Files under frontend/<dir>/ with sizes (one level).
     async list(dir, ref) {

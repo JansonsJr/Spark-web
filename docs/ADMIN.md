@@ -115,10 +115,21 @@ Jansons 2026-12-22: klienta piedāvājums turpmāk dzīvo CRM. Lapa `/offers/<40
 - `/admin` = sākums zīmola pārvaldības `#sakums` izskatā: sānu izvēlne, trīs kartītes, "Savienojumi" (`/api/auth/me` lauks `status`: vai iestatīts CRM_URL, GITHUB_TOKEN; adreses nedod). Panelis ir `/admin/vietne`; vecās saites `/admin#…` pārsūta uz turieni.
 - Kreisajā pusē divas rindas (Jansons 2026-12-22): "Vietnes un zīmola pārvaldība" = Google, pēc tam `/admin`; "Ražošanas un pārdošanas vadība" = CRM lietotāji, poga atver `CRM_URL/login` bez Google (paroles vietnē nevāc). Brends iet caur `/api/auth/login?to=brand`: bez pieteikšanās uz Google, pēc tās uz vai `BRAND_URL` (ja nav, zīmola pārvaldības saite). CRM adrese publiskajās lapās nav redzama. CRM ir sava pieteikšanās. PDF repo neliek, jo repo ir publisks.
 
+## Vienotais izskats, moduļi un mediji lapā (Jansons 2026-12-25: "taisām optimizeto versiju")
+- Visām /admin lapām viena izvēlne un izskats (`admin/shell.js`, `admin/shell.css`), kā "SPARK zīmola pārvaldība". Līdz 900 px: apakšējā josla un virs tās lapas galvenā poga (`data-main`). Neuzbūvētās sadaļas izvēlnē nerāda, plāns ir tabulā augstāk.
+- **Sākums**: "Gaida Jūs" rāda tikai melnrakstus vai bojātu savienojumu. "Pārskatīt un publicēt" ir visur, kur ir melnraksti.
+- **Lapas**: trīs skati. Lapā (`labot.html`): uzspiež uz teksta, attēla vai video. Moduļi: sadaļu slēdži. Saraksts (`vietne.html#lapas`): visi teksti EN/LV.
+- **Moduļi**: izslēgtai `<section>` pieliek `data-off`, `site.css` to paslēpj. Saitēm uz tās `id` visās lapās (arī privātuma un noteikumu) arī pieliek `data-off`. Izslēgtam BUJ nav FAQ datu Google. Teksts paliek HTML. Pirmo ekrānu, pieprasījuma formu (`.lp-ask`) un `#model270` izslēgt nevar. `api/content.js` POST `modules`.
+- **Video**: `api/media.js` POST `video`. Viens MP4 aizstāj visus šī video izmērus un formātus visās lapās, kopā ar pirmo kadru. No ierīces līdz 3 MB, no Zīmola līdz 25 MB.
+- **Izvēle no Zīmola**: serveris lasa zīmola pārvaldības `/api/web/*` ar atslēgu `BRAND_KEY` (Vercel vide; zīmola pusē tikai tās SHA-256 `WEB_KEY_HASH`). Bez atslēgas poga pasaka, ka nav pieslēgts.
+- **Priekšskatījums**: vēl nepublicētus attēlus rāda no melnraksta (`/api/preview?file=`), video no publiskā repo.
+
 ## Faili
 
 - `frontend/admin/index.html`: sākums (Vietne / CRM / Brends).
-- `frontend/admin/vietne.html`: vietnes panelis (izvēlne, galvene, sadaļas).
-- `frontend/admin/admin.js`: sadaļu saraksts un maršruti (`#panelis`, `#dizaineris`, …).
+- `frontend/admin/shell.js`, `shell.css`: izvēlne, telefona josla, melnraksti, publicēšana, izskats.
+- `frontend/admin/labot.html`, `labot.js`: Lapas > Lapā un Moduļi.
+- `frontend/admin/vietne.html`: Lapas > Saraksts, Mediji, Piedāvājumi.
+- `frontend/admin/admin.js`: sadaļu maršruti (`#lapas`, `#mediji`, `#piedavajumi`).
 - `frontend/admin/brand.css`: brandbook stili.
 - `frontend/vercel.json`: `/admin` saņem `noindex`, `no-store`, `X-Frame-Options: DENY`.
