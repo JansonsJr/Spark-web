@@ -12,8 +12,8 @@
 /* Same look as the start screen of "SPARK zīmola pārvaldība": dark left half with the three systems, white form on the right. */
 body{margin:0;background:#231F20}
 .login{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
-.login .l{padding:36px 40px;display:flex;flex-direction:column;justify-content:space-between;color:#8E8A8B}
-.login .l img{height:36px;width:auto;align-self:flex-start}
+.login .l{padding:16px 24px 36px;display:flex;flex-direction:column;justify-content:space-between;color:#8E8A8B}
+.login .l img{height:28px;width:auto;align-self:flex-start}
 .login .l ul{list-style:none;margin:0;padding:0;font-weight:300;font-size:clamp(30px,3.5vw,50px);line-height:1.12;letter-spacing:-.03em}
 .login .l button{all:unset;cursor:pointer;color:#8E8A8B;transition:color .15s}
 .login .l button:hover,.login .l button[aria-pressed=true]{color:#fff}
@@ -29,7 +29,8 @@ body{margin:0;background:#231F20}
 .msg{padding:12px 14px;border-inline-start:3px solid var(--bad);background:var(--bad-bg);color:var(--bad);font-size:14px}
 .msg.info{border-color:#1770FF;background:#E9F1FF;color:#231F20}
 [hidden]{display:none!important}
-@media(max-width:760px){.login{grid-template-columns:1fr;grid-template-rows:auto 1fr}.login .l{gap:48px;padding:24px}.login .l ul{font-size:30px}.login .rr{place-items:start center}}
+@media(max-width:900px){.login .l{padding:16px 16px 24px}.login .l img{height:24px}} /* logo: size and place as in admin/shell.css */
+@media(max-width:760px){.login{grid-template-columns:1fr;grid-template-rows:auto 1fr}.login .l{gap:48px}.login .l ul{font-size:30px}.login .rr{place-items:start center;padding:40px 16px}}
 </style>
 </head>
 <body>
@@ -50,6 +51,9 @@ const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
 const e=new URLSearchParams(location.search).get('e'),m=$('#msg');if(e&&M[e]){m.textContent=M[e];m.hidden=false;if(e==='out'||e==='nocrm')m.classList.add('info')}
 let to='site',signed=false;
 const L={site:'Ar uzņēmuma Google kontu (@sparkboats.eu).',crm:'Ar savu CRM lietotāju. Lietotājvārdu un paroli ievadi CRM lapā.'};
+// After sign-in /admin sweeps this screen off, as the CRM does (admin/reveal.js)
+try{sessionStorage.removeItem('sparkReveal')}catch{}
+$('#go').onclick=()=>{if(to==='site')try{sessionStorage.sparkReveal='<style>*{box-sizing:border-box}</style>'+$('style').outerHTML+$('.login').outerHTML}catch{}};
 const set=t=>{to=t;all('[data-to]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.to===t)));const c=t==='crm';$('#go').href='/api/auth/login?to='+t;$('#go').textContent=c?'Atvērt CRM pieteikšanos':signed?'Atvērt':'Ienākt ar Google';$('#lead').textContent=L[t]};
 // CRM has its own login page with the same screen: go straight there, no second button.
 all('[data-to]').forEach(b=>b.onclick=()=>b.dataset.to==='crm'?location.assign('/api/auth/login?to=crm'):set(b.dataset.to));

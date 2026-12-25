@@ -68,3 +68,49 @@ export function mapShared(refHtml, html, edits) {
   }
   return out;
 }
+
+// Modules: the <section>s of a page, switched off with a data-off attribute (site.css hides [data-off]).
+// The first section stays (every page needs its first screen), and so do sections other pages rely on.
+const LOCKED = { 'section.lp-ask': 'form', 'section#model270': 'st270' };
+const OFF = / data-off(?=[\s>])/g;
+
+// [{ k, start, open, end, off, locked }] in document order; start/end cut the whole section out of html
+function sections(html) {
+  const out = [], stack = [];
+  for (const m of html.matchAll(/<section\b[^>]*>|<\/section>/g)) {
+    if (m[0][1] === '/') { const s = stack.pop(); if (s) s.end = m.index; continue; }
+    const k = areaAt(html, m.index + m[0].length), s = { k, start: m.index, open: m[0], end: html.length, off: / data-off(?=[\s>])/.test(m[0]), locked: LOCKED[k] || null };
+    if (!stack.length) out.push(s);
+    stack.push(s);
+  }
+  if (out[0]) out[0].locked = 'first';
+  return out;
+}
+export const listModules = html => sections(html).map(({ k, off, locked }) => ({ k, off, locked }));
+
+// changes: [{ k, off }]
+export function applyModules(html, changes) {
+  const all = sections(html);
+  for (const c of [...changes].sort((a, b) => all.findIndex(s => s.k === b.k) - all.findIndex(s => s.k === a.k))) { // last first, positions stay right
+    const s = all.find(x => x.k === c.k);
+    if (!s) throw Object.assign(new Error('missing'), { code: 'conflict' });
+    if (s.locked && c.off) throw Object.assign(new Error('locked'), { code: 'locked' });
+    const open = s.open.replace(OFF, '').replace(/>$/, c.off ? ' data-off>' : '>');
+    html = html.slice(0, s.start) + open + html.slice(s.start + s.open.length);
+  }
+  return html;
+}
+
+// Links to a switched-off section are switched off too, on every page. pages: { 'index.html': html, ... } -> same keys
+export function syncLinks(pages) {
+  const path = f => '/' + f.replace(/\.html$/, '').replace(/^index$/, '');
+  const hidden = new Set();
+  for (const [f, html] of Object.entries(pages)) for (const s of sections(html)) if (s.off)
+    for (const m of html.slice(s.start, s.end).matchAll(/\sid="([^"]+)"/g)) hidden.add(path(f) + '#' + m[1]);
+  const out = {};
+  for (const [f, html] of Object.entries(pages)) out[f] = html.replace(/<a\b[^>]*>/g, a => {
+    const clean = a.replace(OFF, ''), h = /\shref="([^"#?]*)(?:\?[^"#]*)?#([^"?]+)/.exec(clean);
+    return h && hidden.has((h[1] || path(f)) + '#' + h[2]) ? clean.replace(/>$/, ' data-off>') : clean;
+  });
+  return out;
+}

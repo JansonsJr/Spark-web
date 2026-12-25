@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Sākums · SPARK</title>
+<link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/admin/brand.css">
+<link rel="stylesheet" href="/admin/shell.css">
+<link rel="icon" href="/icons/icon-192.png">
+</head>
+<body>
+<div id="app"><main>
+  <div class="hd"><h1>Sākums</h1><button class="btn primary" type="button" id="rev" data-main hidden>Pārskatīt un publicēt</button></div>
+  <section id="todo" hidden><h2>Gaida Jūs</h2><div class="rows"></div></section>
+  <div class="g">
+    <a class="tile" href="/admin/labot?p=index.html"><div class="ph"><img src="/media/st330-hero-1600.webp" alt=""></div><div class="t"><h2>Sākumlapa</h2><span class="q">Teksti, attēli, moduļi</span></div></a>
+    <a class="tile" href="/admin/labot?p=st-series.html"><div class="ph"><img src="/media/st330-quay.webp" alt=""></div><div class="t"><h2>ST sērija</h2><span class="q">Teksti, attēli, moduļi</span></div></a>
+    <a class="tile" href="/admin/labot?p=about.html"><div class="ph"><img src="/media/about-helm.jpg" alt=""></div><div class="t"><h2>Par mums</h2><span class="q">Teksti, video, moduļi</span></div></a>
+    <a class="tile" href="/admin/vietne#mediji"><div class="ph"><img src="/media/niedres-wide.jpg" alt=""></div><div class="t"><h2>Mediji</h2><span class="q">Visi vietnes attēli</span></div></a>
+    <a class="tile" href="/admin/vietne#piedavajumi"><div class="ph fit"><img src="/media/st330-angle-900.webp" alt=""></div><div class="t"><h2>Piedāvājumi</h2><span class="q">Klienta saite un termiņš</span></div></a>
+  </div>
+</main></div>
+<script src="/admin/shell.js"></script>
+<script>
+// "Gaida Jūs" shows only what a person can finish: drafts to publish, or a broken connection.
+(()=>{const $=s=>document.querySelector(s),{esc,IC,what,n}=SHELL;SHELL.nav('home');
+$('#rev').onclick=SHELL.review;
+addEventListener('spark:drafts',({detail:d})=>{
+  const c=d.commits.length,bad=d.error;$('#rev').hidden=!c;$('#todo').hidden=!c&&!bad;
+  $('#todo .rows').innerHTML=c?`<div class="row"><span class="warn">${IC.edit}</span><div>${n(c,'melnraksts nav publicēts','melnraksti nav publicēti')}<small>${esc([...new Set(d.commits.map(x=>what(x.message).t))].join(', '))}</small></div><button class="lk" type="button">Skatīt</button></div>`
+    :bad?`<div class="row"><span class="warn">${IC.warn}</span><div>Labojumus nevar saglabāt<small>${bad==='no_token'?'Serverim trūkst GitHub atslēgas.':bad==='github_auth'?'GitHub atslēga nav derīga.':'GitHub neatbild. Mēģiniet vēlāk.'}</small></div><span></span></div>`:'';
+  const b=$('#todo .lk');if(b)b.onclick=SHELL.review;
+});
+})();
+</script>
+</body>
+</html>
