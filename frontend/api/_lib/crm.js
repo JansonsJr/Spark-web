@@ -62,6 +62,31 @@ export async function crmConfigure(token, b, host, fetcher = fetch) {
   return [200, out];
 }
 
+const HISTORY = ['revised', 'configuration_updated', 'configuration_wish', 'changes_requested', 'comment'];
+const minute = s => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Riga', dateStyle: 'short', timeStyle: 'short' }).format(new Date(s));
+// What happened to the offer, newest first. Extra information only: anything unknown or broken is left out and never closes the page.
+function past(j, d, lang) {
+  const out = [];
+  for (const h of Array.isArray(j.history) ? j.history : []) {
+    if (!HISTORY.includes(h?.kind) || Number.isNaN(Date.parse(h.at))) continue;
+    const last = out.at(-1), comment = typeof h.comment === 'string' ? h.comment.trim() : '';
+    // The website sends the comment of a changed configuration right after it (crmConfigure above): one thing for the client.
+    if (h.kind === 'changes_requested' && last?.kind.startsWith('configuration_') && !last.comment && last.revision === h.revision && Date.parse(h.at) - last.time < 60e3) { last.comment = comment; continue; }
+    out.push({ kind: h.kind, time: Date.parse(h.at), at: minute(h.at), revision: h.revision, net: Number.isFinite(h.net) ? h.net : null, comment, wish: h.wish });
+  }
+  const wait = j.change_pending_at && out.findLast(h => h.kind === 'configuration_wish'); // only the waiting change can be compared with the offer on the page
+  if (wait && wait.wish && j.configuration) wait.changed = changed(j.configuration, wait.wish, d, lang);
+  return out.reverse();
+}
+function changed(c, w, d, lang) {
+  const list = x => Array.isArray(x) ? x : [], a = list(c.options), b = list(w.option_codes), low = x => String(x || '').toLowerCase();
+  const hull = x => d.colours.find(k => k.id === x.gelcoat)?.[lang] || (/^#[0-9a-f]{6}$/.test(low(x.gelcoat_hex)) ? `${lang === 'lv' ? 'Individuāla krāsa' : 'Custom colour'} ${low(x.gelcoat_hex).toUpperCase()}` : null);
+  const deck = (x, ids) => (ownDesign(ids) || d.deckColours.find(k => k.id === (x.decking || 'light-grey')))?.[lang];
+  const more = (p, q) => q.filter(i => !p.includes(i) && i !== 'hullCustomColour' && !d.deckOptions.includes(i)).map(i => d.options.find(o => o.id === i)?.[lang]).filter(Boolean);
+  const h = hull(w), k = deck(w, b);
+  return { hull: h !== hull(c) ? h : null, deck: k !== deck(c, a) ? k : null, add: more(a, b), drop: more(b, a) };
+}
+
 const day = s => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Riga' }).format(new Date(s));
 
 // The CRM answer as the record offerPage() draws. Prices only from the CRM; pictures, colour names and technical data from the site's catalogue.
@@ -97,7 +122,7 @@ function view(j) {
     hull: c && hullName ? { id: hull?.id, hex, name: hullName } : null, deck: c && deckName ? { id: deck?.id, hex: deck?.hex, name: deckName } : null,
     wheels: codes.includes('railblazaBeachWheel'), bags: codes.includes('meshBagsSet'),
     rows: j.lines.map(l => ({ name: named(l), qty: num(l.qty), total: num(l.total) })),
-    total: num(j.net), vatRate: num(j.vat_rate), vat: num(j.vat), gross: num(j.gross), note: j.note || '',
+    total: num(j.net), vatRate: num(j.vat_rate), vat: num(j.vat), gross: num(j.gross), note: j.note || '', history: past(j, d, lang),
     ...(model === 'ST330' && facts(d, lang)), edit
   };
 }
