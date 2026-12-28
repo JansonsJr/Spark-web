@@ -12,13 +12,12 @@ const PAGES={'index.html':'Sākumlapa','st-series.html':'ST sērija','about.html
 const app=$('#app');let on='',pend=null,menu=false;
 
 app.insertAdjacentHTML('afterbegin','<aside class="side"></aside>');
-$('main').insertAdjacentHTML('beforebegin','<div class="topm"><img src="/media/spark-logo.png" alt="SPARK" width="444" height="105"></div>');
+$('main').insertAdjacentHTML('beforebegin','<header class="topm"><img src="/media/spark-logo-white.png" alt="SPARK" width="484" height="112"><a class="lk" href="/" target="_blank" rel="noopener">Skatīt vietni</a></header>');
 {const w=document.createElement('div');$('.topm').before(w);w.append($('.topm'),$('main'))}
 app.insertAdjacentHTML('beforeend','<div class="bf"><button class="btn primary" type="button" hidden></button><nav class="bb" aria-label="Ātrā izvēlne"></nav></div>');
 const link=([k,h,t])=>`<a href="${h}" class="${k===on?'on':''}" ${k===on?'aria-current="page"':''}>${t}</a>`;
-let who='';
 function draw(){
-  $('.side').innerHTML=`<a href="/admin/sakums" aria-label="Sākums"><img class="lg" src="/media/spark-logo.png" alt="SPARK" width="444" height="105"></a><div class="seg sys" role="group" aria-label="Sistēma"><a href="/admin/sakums" aria-current="true">Vietne</a><a href="/api/auth/login?to=brand">Zīmols</a></div><nav aria-label="Izvēlne">${NAV.map(([g,x])=>`<div>${g?`<span class="eb">${g}</span>`:''}${x.map(link).join('')}</div>`).join('')}</nav><div class="me"><span>${esc(who)}</span><a class="ib" href="/api/auth/logout" title="Iziet" aria-label="Iziet">${IC.out}</a></div>`;
+  $('.side').innerHTML=`<img class="lg" src="/media/spark-logo-white.png" alt="SPARK" width="484" height="112"><div class="seg sys" role="group" aria-label="Sistēma"><a href="/admin/sakums" aria-current="true">Vietne</a><a href="/api/auth/login?to=brand">Zīmols</a></div><nav aria-label="Izvēlne">${NAV.map(([g,x])=>`<div>${g?`<span class="eb">${g}</span>`:''}${x.map(link).join('')}</div>`).join('')}</nav><div class="me"><span></span><a class="ib" href="/api/auth/logout" title="Iziet" aria-label="Iziet">${IC.out}</a></div>`;
   $('.bb').innerHTML=NAV.flatMap(g=>g[1]).slice(0,4).map(([k,h,t])=>`<a href="${h}" class="${k===on&&!menu?'on':''}" ${k===on?'aria-current="page"':''}>${t}</a>`).join('')+`<button type="button" class="${menu?'on':''}" aria-expanded="${menu}">${menu?'Aizvērt':'Izvēlne'}</button>`;
   $('.bb button').onclick=()=>{menu=!menu;app.classList.toggle('open',menu);draw();mirror()};
 }
@@ -70,7 +69,7 @@ function review(){
 // An editor's button: saves while there are changes, otherwise leads to publishing
 function mainBtn(b,count,save){const c=pend?.commits.length||0;b.disabled=!count&&!c;b.textContent=count||!c?'Saglabāt melnrakstu':'Pārskatīt un publicēt';b.onclick=count?save:review}
 
-fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(u=>{who=u.name||u.email;draw();dispatchEvent(new CustomEvent('spark:me',{detail:u}))}).catch(s=>{if(s===401)location.href='/admin-login'});
+fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(u=>{dispatchEvent(new CustomEvent('spark:me',{detail:u}))}).catch(s=>{if(s===401)location.href='/admin-login'});
 draw();setTimeout(refresh);
 return{nav(k){on=k;if(menu){menu=false;app.classList.remove('open')}draw();mirror()},toast,panel,close,review,refresh,mainBtn,esc,IC,PAGES,what,n,get pend(){return pend}};
 })();

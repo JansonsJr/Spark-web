@@ -17,7 +17,7 @@ body{margin:0;background:#231F20}
 .two>a+a{background:#fff;color:#231F20}
 /* The chosen half fills like a website button (ds.css), then its system opens */
 .two>a::before{content:"";position:absolute;inset:0;z-index:-1;background:#1770FF;transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.7,0,.2,1)}
-.two>.on::before{transform:none}.two .logo{transition:filter .2s}.two>.on .logo{filter:brightness(0) invert(1)} /* all white on blue */
+.two>.on::before{transform:none}
 .two>a.on,.two>a.on p,.two>a+.on~.me a{color:#fff}
 .two .logo{height:28px;width:auto;align-self:flex-start;margin-bottom:auto}
 .two h1,.two h2{display:flex;justify-content:space-between;align-items:center;gap:24px;margin:0;font-weight:300;font-size:clamp(40px,5vw,72px);line-height:1.05;letter-spacing:-.03em}
@@ -36,7 +36,7 @@ body{margin:0;background:#231F20}
 <body>
 <script src="/admin/reveal.js"></script>
 <main class="two">
-  <a href="/admin/sakums"><img class="logo" src="/media/spark-logo.png" alt="SPARK" width="444" height="105"><h1>Vietne <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></h1><p>Lapas, moduļi, mediji, piedāvājumi</p></a>
+  <a href="/admin/sakums"><img class="logo" src="/media/spark-logo-white.png" alt="SPARK" width="484" height="112"><h1>Vietne <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></h1><p>Lapas, moduļi, mediji, piedāvājumi</p></a>
   <a href="/api/auth/login?to=brand"><h2>Zīmols <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></h2><p>Veidnes, e-pasti, klienti, noteikumi</p></a>
   <div class="me"><a href="/api/auth/logout">Iziet</a></div>
 </main>
