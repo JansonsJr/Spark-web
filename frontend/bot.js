@@ -18,8 +18,7 @@ const trk=$('trk'),len=trk.getTotalLength(),bars=[...$('bars').children],t0=perf
 let next=0,on=false;
 const pad=n=>String(n).padStart(2,'0');
 const frame=now=>{if(!on)return;const t=vid.currentTime||0,el=(now-t0)/1000;
- const spd=31.6+1.6*Math.sin(t*.9)+.3*Math.sin(t*3.1),jet=13.4+1.1*Math.sin(t*.9+.4),hdg=(214+5*Math.sin(t*.45)+360)%360;
- $('spd').textContent=spd.toFixed(1);$('spdbar').style.width=(spd/35*100).toFixed(1)+'%';
+ const jet=13.4+1.1*Math.sin(t*.9+.4),hdg=(214+5*Math.sin(t*.45)+360)%360;
  $('jet').textContent=jet.toFixed(1);
  $('hdg').textContent=Math.round(hdg)+'°';tape.style.transform=`translateX(${-(hdg/10)*40-20}px)`;
  const bat=Math.max(20,78-el/90);$('bat').textContent=Math.floor(bat);$('batbar').style.width=bat+'%';
