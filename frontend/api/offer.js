@@ -1,5 +1,5 @@
 // The page a client opens (rewrite in vercel.json). Anyone with the link can open it, the key is random.
-//   /offers/<40 letters and digits>      offer in the CRM, read on every opening; + /pdf = the CRM's PDF through our server;
+//   /offers/<40 letters and digits>      offer in the CRM, read on every opening; + /pdf = the CRM's PDF through our server, ?legal=1 and ?invoice=1 = contract and advance invoice;
 //                                        POST { event, revision, comment } = viewed or the client's answer -> CRM
 //                                        POST { event: 'configuration', revision, comment, gelcoat, ... } = the client changed the boat in the configurator
 //   /offers/p-<40 hex>                   enquiry that waited for the CRM (_lib/queue.js): "being prepared", then goes to the CRM offer
@@ -11,7 +11,8 @@ import { TOKEN, crmOffer, crmPdf, crmEvent, crmConfigure } from './_lib/crm.js';
 
 export default async function handler(req, res, deps = {}) {
   const u = new URL(req.url, 'https://x');
-  const raw = String(req.query?.id ?? u.searchParams.get('id') ?? u.pathname.split('/').pop()), id = raw.toLowerCase(), pdf = req.query?.pdf ?? u.searchParams.get('pdf');
+  const raw = String(req.query?.id ?? u.searchParams.get('id') ?? u.pathname.split('/').pop()), id = raw.toLowerCase(), asks = k => req.query?.[k] ?? u.searchParams.get(k);
+  const file = asks('legal') ? 'legal-pack' : asks('invoice') ? 'advance-invoice' : asks('pdf') ? 'pdf' : '';
   const from = String(req.query?.lang ?? u.searchParams.get('lang') ?? ''), known = /^(lv|en)$/.test(from); // ?lang = the language of the page the client came from
   const visitor = { lang: known ? from : /^lv\b/i.test(req.headers?.['accept-language'] || '') ? 'lv' : 'en' }; // only for pages that do not know the offer's language
   const fail = e => console.error('CRM offer failed:', e.name, e.message, e.cause?.code || e.cause?.message || ''); // no token or client data in logs
@@ -29,7 +30,7 @@ export default async function handler(req, res, deps = {}) {
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, gonePage('none', visitor));
   if (TOKEN.test(raw)) try {
-    if (pdf) { const b = await crmPdf(raw, deps.fetch); return b ? send(200, b, 'application/pdf') : send(404, gonePage('none', visitor)); }
+    if (file) { const b = await crmPdf(raw, file, deps.fetch); return b ? send(200, b, 'application/pdf') : send(404, gonePage('none', visitor)); }
     const o = await crmOffer(raw, deps.fetch);
     if (!o) return send(404, gonePage('none', visitor));
     return o.validUntil && today(deps.now) > o.validUntil && !o.accepted && !o.estimate ? send(410, gonePage('expired', o)) : send(200, offerPage(o, deps.now));

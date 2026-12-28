@@ -18,8 +18,9 @@ async function call(path, accept, ms, fetcher, body, method = 'POST') {
   return r;
 }
 
-export async function crmPdf(token, fetcher = fetch) {
-  const r = await call(token + '/pdf', 'application/pdf, application/json', 25000, fetcher);
+// file: pdf = the offer, legal-pack and advance-invoice = papers of the order, there once the seller has sent them.
+export async function crmPdf(token, file, fetcher = fetch) {
+  const r = await call(token + '/' + file, 'application/pdf, application/json', 25000, fetcher);
   if (!r) return null;
   const b = Buffer.from(await r.arrayBuffer());
   if (b.subarray(0, 5).toString() !== '%PDF-') throw new Error('not a pdf');
@@ -92,7 +93,9 @@ const STAGES = ['documents_preparing', 'documents_sent', 'advance_paid', 'in_pro
 function ordered(x) {
   if (!STAGES.includes(x?.stage)) return null;
   const sum = v => Number.isFinite(v) && v >= 0 ? v : null;
-  return { stage: x.stage, making: MAKING.indexOf(x.production_stage?.code), vat: x.vat_included === true, advance: sum(x.advance), paid: sum(x.paid), remaining: sum(x.remaining) };
+  return { stage: x.stage, making: MAKING.indexOf(x.production_stage?.code), vat: x.vat_included === true, advance: sum(x.advance), paid: sum(x.paid), remaining: sum(x.remaining),
+    // Papers of the order, there once the seller has sent them. The addresses are the CRM's: the page links to our own server, which has the key.
+    legal: !!x.legal_pack_url, invoice: !!x.advance_invoice_url, invoiceNo: typeof x.advance_invoice_number === 'string' ? x.advance_invoice_number : '', due: /^\d{4}-\d{2}-\d{2}$/.test(x.advance_due_at) ? x.advance_due_at : null };
 }
 
 const day = s => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Riga' }).format(new Date(s));
