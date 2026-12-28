@@ -133,7 +133,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 (()=>{const forms=document.querySelectorAll('#lpForm,#abForm');if(!forms.length&&!window.SPARK)return;
 const w=(en,lv)=>document.documentElement.lang==='lv'?lv:en;
 const send=async(f,st,lead,mail)=>{const b=f.querySelector('[type=submit]');if(b.disabled)return;const label=b.innerHTML;b.disabled=true;b.textContent=w('Sending…','Sūta…');let ok=false,offer,later=false,mailed=false;const st270=lead.model==='ST270'; // not for sale yet: a place in the queue, never an offer
- try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...lead,website:f.elements.website.value,locale:w('en','lv')})});ok=r.status===201||r.status===202;if(ok){const x=await r.json();later=!!x.link;mailed=x.emailed===true;offer=x.offer_token||x.link}}catch{}
+ try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...lead,website:f.elements.website.value,newsletter:f.elements.newsletter.checked,locale:w('en','lv')})});ok=r.status===201||r.status===202;if(ok){const x=await r.json();later=!!x.link;mailed=x.emailed===true;offer=x.offer_token||x.link}}catch{}
  b.disabled=false;b.innerHTML=label;const el=(tag,text,o)=>Object.assign(document.createElement(tag),{textContent:text},o);
  // Sent: the confirmation takes the place of the fields (.is-sent in ds.css), because on a phone the line under the button is out of view.
  if(ok){const d=f.closest('dialog');if(!d)f.style.minHeight=f.offsetHeight+'px';f.reset();f.classList.add('is-sent');st.classList.add('sent');

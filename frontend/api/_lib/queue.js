@@ -27,8 +27,8 @@ async function ask(msg, deps = {}) {
 }
 
 // The id is the client's link: the same enquiry gives the same one, nobody else can work it out.
-export async function queuePut(body, deps) {
-  const id = 'p-' + createHmac('sha256', await derive(env, 'spark-lead-queue-id-v1')).update(body).digest('hex').slice(0, 40);
+export async function queuePut(body, deps, same = body) { // same = what makes two enquiries the same one
+  const id = 'p-' + createHmac('sha256', await derive(env, 'spark-lead-queue-id-v1')).update(same).digest('hex').slice(0, 40);
   const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', await derive(env, 'spark-lead-queue-enc-v1'), iv); c.setAAD(Buffer.from(id));
   const data = Buffer.concat([iv, c.update(body, 'utf8'), c.final(), c.getAuthTag()]).toString('base64url');
   if (!(await ask({ op: 'put', id, data }, deps))?.ok) throw new Error('queue did not confirm');

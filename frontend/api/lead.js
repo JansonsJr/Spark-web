@@ -3,7 +3,7 @@ import { bad, pickFields } from './_lib/fields.js';
 import { queueOn, queuePut, queueNext, queueDone, queuePublicKey } from './_lib/queue.js';
 // /api/lead: website enquiries -> SPARK-CRM `POST /api/public/v1/leads` (contract: INTEGRATION.md).
 //   GET  -> { on }   is the CRM connected? When not, the forms open the visitor's email app as before.
-//   POST { name, email, phone, interest, message, model, gelcoat, gelcoat_hex, decking, deck_design, deck_colors, deck_logo, options, option_codes, configuration_url, locale, website } -> 201 { ok, offer_token? }
+//   POST { name, email, phone, interest, message, model, gelcoat, gelcoat_hex, decking, deck_design, deck_colors, deck_logo, options, option_codes, configuration_url, locale, newsletter, website } -> 201 { ok, offer_token? }
 // Env CRM_URL = the CRM tenant's https address, e.g. https://crm.example.com; CRM_KEY = its API key (scope leads:write). Either one missing = off.
 const LIMITS = { name: 255, email: 255, phone: 50, interest: 255, message: 5000, model: 50, gelcoat: 50, decking: 50, configuration_url: 500, locale: 5, website: 255 };
 
@@ -13,8 +13,16 @@ export function makeLead(b, host) {
   const x = pickFields(b, host, LIMITS);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email || '')) throw bad('email');
   if (!x.name) throw bad('name');
+  if (b.newsletter !== undefined) { // "I want to receive SPARK news": ticked or not
+    if (typeof b.newsletter !== 'boolean') throw bad('newsletter');
+    x.newsletter = b.newsletter;
+    if (x.newsletter) x.newsletter_at = new Date().toISOString().slice(0, 19) + '+00:00'; // when the consent reached us, by our clock; stays the same if the enquiry waits in the buffer
+  }
   return x;
 }
+
+// The same enquiry sent again has only a new newsletter_at, so the Idempotency-Key and the buffer's id leave it out.
+const same = body => { const { newsletter_at, ...x } = JSON.parse(body); return JSON.stringify(x); };
 
 export default async function handler(req, res, deps = {}) {
   const url = crmUrl();
@@ -36,7 +44,7 @@ export default async function handler(req, res, deps = {}) {
   const body = JSON.stringify(lead);
   const r = await toCrm(url, body, deps);
   if (r.ok) return res.status(201).json({ ok: true, ...(r.token && { offer_token: r.token }), ...(r.emailed && { emailed: true }) });
-  if (r.down && queueOn()) try { return res.status(202).json({ ok: true, link: await queuePut(body, deps) }); } catch (e) { console.error('queue failed:', e.name, e.message); }
+  if (r.down && queueOn()) try { return res.status(202).json({ ok: true, link: await queuePut(body, deps, same(body)) }); } catch (e) { console.error('queue failed:', e.name, e.message); }
   return res.status(502).json({ error: 'crm' }); // the form then offers the same message ready in the visitor's email app
 }
 
@@ -44,7 +52,7 @@ export default async function handler(req, res, deps = {}) {
 async function toCrm(url, body, deps) {
   try {
     const r = await (deps.fetch || fetch)(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', authorization: 'Bearer ' + process.env.CRM_KEY,
-      'idempotency-key': createHash('sha256').update(body).digest('hex') }, body, redirect: 'error', signal: AbortSignal.timeout(8000) });
+      'idempotency-key': createHash('sha256').update(same(body)).digest('hex') }, body, redirect: 'error', signal: AbortSignal.timeout(8000) });
     if (r.status === 201) {
       console.log('CRM lead accepted, limit per minute:', r.headers.get('x-ratelimit-limit')); // 300 = CRM_KEY recognised, 10 = not
       const x = await r.json().catch(() => null), t = x?.offer_token; // only with a recognised key; the lead is saved either way
