@@ -274,3 +274,26 @@ test('after "I want to order" the link says the configuration is confirmed and w
   for (const status of ['online', 'updated', 'rejected', 'requested']) assert.ok(!(await get({ status })).includes('class="steps"'), status);
   for (const w of [/\baccept/i, /pieņem/i]) assert.ok(!w.test(lv.replace(/data-[^>]*|<script[^]*$/g, '')));
 });
+const ORDER = { advance: 20624.45, paid: 0, remaining: 41248.9 };
+test('the order stages of the CRM move the steps', async () => {
+  const get = async (order, x) => { const b = (await open(json(offer({ status: 'accepted', order, ...x })))).body, l = b.slice(b.indexOf('<div class="next">'), b.indexOf('</ol>')); return { b, done: l.match(/<li class="done"><b>[^<]+/g)?.map(z => z.split('<b>')[1]) || [], now: l.match(/aria-current="step"><b>([^<]+)/)?.[1], text: l.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|').replace(/\u00a0/g, ' ') }; };
+  const doc = await get({ stage: 'documents_preparing', ...ORDER }); assert.deepEqual([doc.done.length, doc.now], [1, 'Dokumenti']); assert.ok(doc.text.includes('SPARK gatavo dokumentus') && !doc.text.includes('20 624'));
+  const sent = await get({ stage: 'documents_sent', ...ORDER }); assert.deepEqual([sent.done.length, sent.now], [2, 'Avanss']); assert.ok(sent.text.includes('Avansa summa: 20 624,45 €') && sent.text.includes('Saistošs ir tikai līgums'));
+  const paid = await get({ stage: 'advance_paid', advance: 20624.45, paid: 20624.45, remaining: 20624.45 }); assert.deepEqual([paid.done.length, paid.now], [3, 'Ražošana']);
+  assert.ok(paid.text.includes('Samaksāts 20 624,45 €, atlikums 20 624,45 €') && paid.text.includes('Avanss ir saņemts') && !paid.text.includes('Tas vēl nav saistošs'));
+  const ready = await get({ stage: 'ready' }); assert.deepEqual([ready.done.length, ready.now], [4, 'Laiva gatava']); assert.ok(!ready.text.includes('Montāža'));
+  const given = await get({ stage: 'delivered' }); assert.deepEqual([given.done.length, given.now], [5, undefined]);
+  for (const order of [null, 'x', {}, { stage: 'something_new' }]) { const r = await get(order); assert.deepEqual([r.done.length, r.now], [1, 'Dokumenti']); }
+  assert.ok((await get({ stage: 'documents_sent' })).text.includes('Summa ir norādīta dokumentos')); // no amounts from the CRM
+});
+test('production: three stages, the last one only when the CRM says so', async () => {
+  const get = async (code, x) => { const b = (await open(json(offer({ status: 'accepted', order: { stage: 'in_production', production_stage: code && { code, at: '2026-12-28T10:00:00Z' } }, ...x })))).body, u = b.slice(b.indexOf('<ul class="steps"'), b.indexOf('</ul>', b.indexOf('<ul class="steps"'))); return { b, list: [...u.matchAll(/<li([^>]*)><b>([^<]+)/g)].map(m => [m[1].trim(), m[2]]) }; };
+  assert.deepEqual((await get('assembly')).list, [['class="done"', 'Korpuss un detaļas'], ['aria-current="true"', 'Montāža'], ['', 'Sagatavošana nodošanai']]);
+  assert.deepEqual((await get('handover_prep', { locale: 'en' })).list, [['class="done"', 'Hull and parts'], ['class="done"', 'Assembly'], ['aria-current="true"', 'Preparing for handover']]);
+  for (const c of [null, 'other']) assert.deepEqual((await get(c)).list.map(x => x[0]), ['', '', '']);
+  assert.ok((await get('hull_parts')).b.includes('Pirmie divi posmi ir garākie'));
+});
+test('an order started by the seller: no "I want to order" on the page, but a refused offer stays refused', async () => {
+  const b = (await open(json(offer({ status: 'updated', order: { stage: 'in_production' } })))).body; assert.ok(b.includes('class="steps"') && !b.includes('data-answer=') && !b.includes('id="hold"'));
+  assert.ok(!(await open(json(offer({ status: 'rejected', order: { stage: 'documents_preparing' } })))).body.includes('class="steps"'));
+});
