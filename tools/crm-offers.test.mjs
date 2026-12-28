@@ -249,3 +249,17 @@ test('history: three newest are open, older ones behind a button', async () => {
   const { body } = await open(json(offer({ history }))), [a, b] = body.slice(body.indexOf('<div class="hist">'), body.indexOf('id="pn"')).split('<details>');
   assert.deepEqual([a.match(/<li>/g).length, b.match(/<li>/g).length, b.includes('Vecākas izmaiņas (2)')], [3, 2, true]);
 });
+test('today and yesterday (Riga) are said in words, older days as a date', async () => {
+  // now = 22.12.2026 12:00 in Riga
+  const at = async (t, locale = 'lv') => hist((await open(json(offer({ locale, history: [{ kind: 'revised', revision: 2, at: t, net: 1 }] })))).body).split('|')[2];
+  assert.deepEqual([await at('2026-12-22T09:19:00Z'), await at('2026-12-21T22:05:00Z'), await at('2026-12-21T14:02:00Z'), await at('2026-12-20T14:02:00Z'), await at('2026-12-22T09:19:00Z', 'en'), await at('2026-12-21T14:02:00Z', 'en')],
+    ['Šodien 11:19', 'Šodien 00:05', 'Vakar 16:02', '20.12.2026 16:02', 'Today 11:19', 'Yesterday 16:02']);
+});
+test('one more change: the client is asked first, with the time of the last one', async () => {
+  const w = { ...WISH, at: '2026-12-22T09:19:00Z' }, get = async x => { const { body } = await open(json(offer(x))), i = body.indexOf('id="more"'); return { button: body.includes('id="again"'), edits: body.match(/data-edit /g)?.length || 0, box: i < 0 ? null : body.slice(i, body.indexOf('</dialog>', i)) }; };
+  const a = await get({ history: [w, { kind: 'comment', revision: 2, at: '2026-12-22T09:50:00Z', comment: 'x' }] });
+  assert.ok(a.button && a.edits === 1 && a.box.includes('Vai tiešām vēlaties iesniegt vēl vienu labojumu?') && a.box.includes('Pēdējais labojums: Šodien 11:19') && a.box.includes('data-edit '));
+  assert.ok((await get({ history: [w], indicative: true })).box && (await get({ history: [w], locale: 'en' })).box.includes('Last change: Today 11:19'));
+  for (const history of [undefined, [w, { kind: 'revised', revision: 3, at: '2026-12-22T09:55:00Z', net: 1 }], [{ ...w, kind: 'comment', comment: 'x' }]]) assert.deepEqual(await get({ history }), { button: false, edits: 1, box: null }); // never changed, or SPARK has already answered
+  assert.equal((await get({ history: [w], status: 'accepted' })).box, null);
+});
