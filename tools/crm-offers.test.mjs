@@ -286,6 +286,7 @@ test('the order stages of the CRM move the steps', async () => {
   const vat = await get({ stage: 'advance_paid', vat_included: true, advance: 20624.45, paid: 20624.45, remaining: 20624.45 }); assert.ok(vat.text.includes('atlikums 20 624,45 € (ar PVN)'));
   assert.ok((await get({ stage: 'documents_sent', vat_included: true, ...ORDER })).text.includes('20 624,45 € (ar PVN)'));
   const given = await get({ stage: 'delivered' }); assert.deepEqual([given.done.length, given.now], [5, undefined]);
+  const over = (await get({ stage: 'delivered', advance: 20624.45, paid: 20624.45, remaining: 20624.45 })).text; assert.ok(!over.includes('atlikums') && !over.includes('Kas notiks tālāk')); // the CRM does not record the final payment
   for (const order of [null, 'x', {}, { stage: 'something_new' }]) { const r = await get(order); assert.deepEqual([r.done.length, r.now], [1, 'Dokumenti']); }
   assert.ok((await get({ stage: 'documents_sent' })).text.includes('Summa ir norādīta dokumentos')); // no amounts from the CRM
 });
