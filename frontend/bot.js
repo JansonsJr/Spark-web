@@ -41,7 +41,7 @@ bs.forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pres
 
 (function(){if(!matchMedia('(max-width:800px)').matches)return;var s=document.querySelector('.hl-s'),c=s&&s.querySelector('.hl-c'),z=c&&c.querySelector('.hl-z');if(!c||!z)return;
 s.appendChild(z);var lv=document.documentElement.lang==='lv',bar=document.createElement('div');bar.className='hl-tabs';
-bar.innerHTML='<button type="button" class="on" data-i="0" data-en="Multi-mission USV" data-lv="Daudzfunkciju USV">'+(lv?'Daudzfunkciju USV':'Multi-mission USV')+'</button><button type="button" data-i="1" data-en="Tactical platform" data-lv="Taktiskā platforma">'+(lv?'Taktiskā platforma':'Tactical platform')+'</button>';
+bar.innerHTML='<button type="button" class="on" data-i="0" data-en="Multi-mission USV" data-lv="Misijai pielāgojams USV">'+(lv?'Misijai pielāgojams USV':'Multi-mission USV')+'</button><button type="button" data-i="1" data-en="Tactical platform" data-lv="Taktiskā platforma">'+(lv?'Taktiskā platforma':'Tactical platform')+'</button>';
 c.after(bar);var btn=bar.querySelectorAll('button');
 function set(i){btn.forEach(function(x,k){x.classList.toggle('on',k===i)});s.classList.toggle('t-on',i===1)}
 btn.forEach(function(x){x.addEventListener('click',function(){c.scrollTo({left:+x.dataset.i*c.clientWidth,behavior:'smooth'})})});
