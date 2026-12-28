@@ -263,3 +263,14 @@ test('one more change: the client is asked first, with the time of the last one'
   for (const history of [undefined, [w, { kind: 'revised', revision: 3, at: '2026-12-22T09:55:00Z', net: 1 }], [{ ...w, kind: 'comment', comment: 'x' }]]) assert.deepEqual(await get({ history }), { button: false, edits: 1, box: null }); // never changed, or SPARK has already answered
   assert.equal((await get({ history: [w], status: 'accepted' })).box, null);
 });
+test('after "I want to order" the link says the configuration is confirmed and what comes next', async () => {
+  const get = async x => (await open(json(offer(x)))).body, steps = b => [...b.slice(b.indexOf('<ol class="steps"'), b.indexOf('</ol>')).matchAll(/<li([^>]*)>(?:<[^>]+>)*([^<]+)/g)].map(m => [m[1].trim(), m[2]]);
+  const lv = await get({ status: 'accepted' });
+  assert.ok(lv.includes('Paldies! Jūsu konfigurācija ir apstiprināta.') && lv.includes('Saistošs ir tikai līgums'));
+  assert.deepEqual(steps(lv).map(x => x[0]), ['class="done"', 'aria-current="step"', '', '', '']);
+  assert.equal(steps(lv)[1][1], 'Dokumenti');
+  assert.ok(/<div class="meta">.*Konfigurācija apstiprināta/.test(lv));
+  assert.ok((await get({ status: 'accepted', locale: 'en' })).includes('Thank you! Your configuration is confirmed.'));
+  for (const status of ['online', 'updated', 'rejected', 'requested']) assert.ok(!(await get({ status })).includes('class="steps"'), status);
+  for (const w of [/\baccept/i, /pieņem/i]) assert.ok(!w.test(lv.replace(/data-[^>]*|<script[^]*$/g, '')));
+});

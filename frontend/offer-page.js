@@ -58,7 +58,7 @@ const ask=$('ask');if(ask){
   const answered=text=>{pick('');box.value='';btns.forEach(b=>b.remove());hold?.remove();document.querySelectorAll('[data-edit],#again').forEach(a=>a.remove());note.textContent=text};
   ask.addEventListener('submit',async ev=>{ev.preventDefault();const comment=box.value.trim(),was=event;if(box.required&&!comment){note.textContent=tr('Please write your comment.','Lūdzu, uzrakstiet komentāru.');box.focus();return}
     if(!await send(was,comment,$('askl').textContent,ask.querySelector('[type=submit]'),note))return;
-    if(was==='accepted')answered(tr('Thank you. SPARK has received your order request and will contact you. It is not binding.','Paldies. SPARK ir saņēmis jūsu pasūtījuma vēlmi un sazināsies ar jums. Tā nav saistoša.'));
+    if(was==='accepted')location.reload(); // the page then says what happens next
     else{pick('');box.value='';note.textContent=tr('Thank you. SPARK has received your comment.','Paldies. SPARK ir saņēmis jūsu komentāru.')}});
   // "No, thank you" is final: hold for a second (finger, mouse, Space or Enter), then confirm. A short press only says to hold.
   if(hold){const name=hold.textContent;let timer=0,back=0;
