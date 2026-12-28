@@ -217,3 +217,35 @@ test('PDF errors are pages, not broken files', async () => {
   assert.equal((await open(json({}, 404), { pdf: true })).code, 404);
   for (const f of [json({}, 500), pdf('<html>'), pdf('<html>', 'text/html')]) { const r = await open(f, { pdf: true }); assert.equal(r.code, 503); assert.match(r.h['content-type'], /text\/html/); }
 });
+const hist = b => { const a = b.indexOf('<div class="hist">'); return a < 0 ? null : b.slice(a, b.indexOf('<p class="note" id="pn"')).replace(/<[^>]+>/g, '|').replace(/\|+/g, '|').replace(/\u00a0/g, ' '); };
+const WISH = { kind: 'configuration_wish', revision: 2, at: '2026-12-28T09:03:00+00:00', comment: null, net: null };
+test('no history, an empty or a broken one: the page is as before', async () => {
+  for (const history of [undefined, null, [], 'x', {}, [null], [{ kind: 'viewed', at: WISH.at }], [{ ...WISH, at: 'x' }]]) {
+    const r = await open(json(offer({ history }))); assert.equal(r.code, 200); assert.equal(hist(r.body), null, JSON.stringify(history));
+  }
+});
+test('history: newest first, Riga time, price and version of each new version', async () => {
+  const history = [{ kind: 'configuration_updated', revision: 2, at: '2026-12-27T22:30:00+00:00', net: 34475 }, { kind: 'revised', revision: 3, at: '2026-12-28T10:15:00+00:00', net: 34100.5, comment: null }];
+  assert.equal(hist((await open(json(offer({ history })))).body), '|Vēsture|28.12.2026 12:15|SPARK atjaunoja piedāvājumu|3. versija · 34 100,50 € bez PVN|28.12.2026 00:30|Jūs mainījāt konfigurāciju|2. versija · 34 475 € bez PVN|');
+  const en = hist((await open(json(offer({ history, locale: 'en' })))).body); assert.ok(en.includes('You changed the configuration') && en.includes('Revision 2 · €34,475 excl. VAT'), en);
+  assert.ok(hist((await open(json(offer({ history, indicative: true })))).body).includes('SPARK atjaunoja konfigurāciju'));
+});
+test('history: the comment sent with a change belongs to that change, and is escaped', async () => {
+  const c = { kind: 'changes_requested', revision: 2, at: '2026-12-28T09:03:01+00:00', comment: 'Zilu <b>', net: null };
+  const one = (await open(json(offer({ history: [WISH, c] })))).body;
+  assert.equal(hist(one), '|Vēsture|28.12.2026 11:03|Jūs lūdzāt mainīt konfigurāciju|“Zilu &lt;b&gt;”|'); assert.ok(!one.includes('Zilu <b>'));
+  assert.ok(hist((await open(json(offer({ history: [WISH, { ...c, at: '2026-12-28T10:00:00+00:00' }] })))).body).includes('Jūs lūdzāt izmaiņas'));
+  assert.ok(hist((await open(json(offer({ history: [{ ...c, kind: 'comment' }] })))).body).includes('Jūs pievienojāt komentāru'));
+});
+test('history: a waiting change says what the client changed, when the CRM sends it', async () => {
+  const wish = { gelcoat: 'jurmala-white', gelcoat_hex: null, decking: 'dark-grey', option_codes: ['softNonskidStandard', 'telescopicLadder'] }, page = async x => hist((await open(json(offer(x)))).body);
+  const now = await page({ change_pending_at: WISH.at, history: [{ ...WISH, wish }] });
+  assert.ok(now.includes('Korpuss: Sniega baltā') && /\+ [^,|]*kāpnes/i.test(now) && /− [^,|]*rite/i.test(now) && !now.includes('Klājs'), now);
+  assert.ok(!(await page({ history: [{ ...WISH, wish }] })).includes('Korpuss')); // applied or replaced: the offer it was compared with is gone
+  for (const w of [{ gelcoat: null, gelcoat_hex: '#aa0000', option_codes: 'x' }, 'x', []]) assert.ok((await page({ change_pending_at: WISH.at, history: [{ ...WISH, wish: w }] })).includes('Jūs lūdzāt'));
+});
+test('history: three newest are open, older ones behind a button', async () => {
+  const history = [1, 2, 3, 4, 5].map(n => ({ kind: 'revised', revision: n, at: `2026-12-2${n}T09:00:00+00:00`, net: 100 }));
+  const { body } = await open(json(offer({ history }))), [a, b] = body.slice(body.indexOf('<div class="hist">'), body.indexOf('id="pn"')).split('<details>');
+  assert.deepEqual([a.match(/<li>/g).length, b.match(/<li>/g).length, b.includes('Vecākas izmaiņas (2)')], [3, 2, true]);
+});
