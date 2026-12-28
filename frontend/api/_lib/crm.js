@@ -9,19 +9,21 @@ const CONFIRMED = ['online', 'updated', 'changes_requested', 'accepted', 'reject
 const EVENTS = ['viewed', 'accepted', 'changes_requested', 'rejected', 'comment'];
 
 // -> Response of the CRM; null = the CRM says there is no such offer. Everything else throws: the page then says "temporarily unavailable".
-async function call(path, accept, ms, fetcher, body, method = 'POST') {
+async function call(path, accept, ms, fetcher, body, method = 'POST', more) {
   const u = new URL(process.env.CRM_URL), key = process.env.CRM_KEY;
   if (u.protocol !== 'https:' || !key) throw new Error('off');
-  const r = await fetcher(new URL('/api/integration/v1/offers/' + path, u).href, { ...(body && { method, body: JSON.stringify(body) }), headers: { accept, authorization: 'Bearer ' + key, ...(body && { 'content-type': 'application/json' }) }, redirect: 'error', signal: AbortSignal.timeout(ms) });
+  const r = await fetcher(new URL('/api/integration/v1/offers/' + path, u).href, { ...(body && { method, body: JSON.stringify(body) }), headers: { accept, authorization: 'Bearer ' + key, ...(body && { 'content-type': 'application/json' }), ...more }, redirect: 'error', signal: AbortSignal.timeout(ms) });
   if (r.status === 404 && /json/.test(r.headers.get('content-type') || '')) return null; // an HTML 404 is not the CRM's answer
-  if (!r.ok && !(body && r.status === 409)) throw new Error('status ' + r.status);
+  if (!r.ok && !(body && r.status === 409) && !(more && r.status === 403)) throw new Error('status ' + r.status);
   return r;
 }
 
 // file: pdf = the offer, legal-pack and advance-invoice = papers of the order, there once the seller has sent them.
-export async function crmPdf(token, file, fetcher = fetch) {
-  const r = await call(token + '/' + file, 'application/pdf, application/json', 25000, fetcher);
+// The papers need the access the CRM gives for a code (crmUnlock); 'locked' = the CRM no longer takes it.
+export async function crmPdf(token, file, fetcher = fetch, access) {
+  const r = await call(token + '/' + file, 'application/pdf, application/json', 25000, fetcher, null, 'GET', access && { 'x-documents-access': access });
   if (!r) return null;
+  if (r.status === 403) { if ((await r.json().catch(() => null))?.code === 'code_required') return 'locked'; throw new Error('status 403'); }
   const b = Buffer.from(await r.arrayBuffer());
   if (b.subarray(0, 5).toString() !== '%PDF-') throw new Error('not a pdf');
   return b;
@@ -42,6 +44,27 @@ export async function crmEvent(token, b, fetcher = fetch) {
   if (r.status === 409 && ['stale_revision', 'already_answered', 'not_published'].includes(j.code)) return [409, { error: j.code }];
   if (r.status === 409 || j.ok !== true) throw new Error('event ' + r.status);
   return [200, { ok: true }];
+}
+
+// The contract and the invoice open only with a code from the client's e-mail (Jansons 2026-12-28). The CRM knows the address, sends the code,
+// checks it and counts the tries; the access it gives back stays in a cookie. -> [status, body, access, seconds]
+export const ACCESS = /^[A-Za-z0-9]{40,128}$/;
+const refused = async r => { const { code } = await r.json(); if (!['wrong_code', 'expired_code', 'too_many'].includes(code)) throw new Error('code 409'); return [409, { error: code }]; };
+export async function crmCode(token, b, fetcher = fetch) {
+  const r = await call(token + '/documents-code', 'application/json', 15000, fetcher, { locale: b.locale === 'en' ? 'en' : 'lv' });
+  if (!r) return [404, { error: 'not_found' }];
+  if (r.status === 409) return refused(r);
+  const j = await r.json(); if (j.sent !== true) throw new Error('code not sent');
+  return [200, { ok: true, to: typeof j.to === 'string' ? j.to : '' }];
+}
+export async function crmUnlock(token, b, fetcher = fetch) {
+  const code = typeof b.code === 'string' ? b.code.trim() : '';
+  if (!/^\d{6}$/.test(code)) return [400, { error: 'wrong_code' }];
+  const r = await call(token + '/documents-access', 'application/json', 8000, fetcher, { code });
+  if (!r) return [404, { error: 'not_found' }];
+  if (r.status === 409) return refused(r);
+  const j = await r.json(); if (!ACCESS.test(j.access) || !Number.isInteger(j.expires_in) || j.expires_in < 1) throw new Error('access shape');
+  return [200, { ok: true }, j.access, j.expires_in];
 }
 
 // A configuration the client changed in the configurator -> the same offer. The CRM decides what it means: "updated" = nobody has checked

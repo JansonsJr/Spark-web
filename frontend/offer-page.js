@@ -75,6 +75,24 @@ const ask=$('ask');if(ask){
     $('noy').addEventListener('click',async()=>{if(await send('rejected',$('nosay').value.trim(),name,$('noy'),$('non'))){dlg.close();answered(tr('Thank you. SPARK has received your answer.','Paldies. SPARK ir saņēmis jūsu atbildi.'))}});
   }
 }
+// Contract and advance invoice: a code from the client's e-mail opens them on this device. The CRM sends and checks it, the access is in a cookie this script cannot read.
+const docs=$('docs');if(docs){
+  const note=$('docsn'),box=$('docsi'),go=$('docss'),again=$('docsa'),ready=()=>!$('docsc').hidden;let paper='';
+  const post=async b=>{try{const r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});return await r.json()}catch{return{error:'unavailable'}}};
+  const why=e=>e==='wrong_code'?tr('The code is not right. Check it and try again.','Kods nav pareizs. Pārbaudiet to un mēģiniet vēlreiz.'):e==='expired_code'?tr('The code is no longer valid. Send a new one.','Kods vairs neder. Nosūtiet jaunu.'):e==='too_many'?tr('Too many tries. Please wait a while and try again.','Pārāk daudz mēģinājumu. Lūdzu, brīdi uzgaidiet un mēģiniet vēlreiz.'):tr('It did not work. Try again, or contact SPARK.','Neizdevās. Mēģiniet vēlreiz vai sazinieties ar SPARK.');
+  const busy=on=>{go.disabled=again.disabled=on};
+  const ask1=p=>{paper=p;note.textContent='';docs.showModal();(ready()?box:go).focus()};
+  const mail=async()=>{busy(true);note.textContent='';const r=await post({event:'code',locale:lv?'lv':'en'});busy(false);if(!r.ok){note.textContent=why(r.error);return}
+    $('docst').textContent=tr('We sent a code to ','Kodu nosūtījām uz ')+(r.to||tr('your e-mail','jūsu e-pastu'))+tr('. It is valid for 10 minutes.','. Tas derīgs 10 minūtes.');$('docsc').hidden=again.hidden=false;go.textContent=tr('Open','Atvērt');box.value='';box.focus()};
+  document.querySelectorAll('[data-doc]').forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();ask1(a.getAttribute('href'))}));
+  again.addEventListener('click',mail);$('docsx').addEventListener('click',()=>docs.close());
+  $('docsf').addEventListener('submit',async ev=>{ev.preventDefault();if(!ready())return mail();
+    const code=box.value.replace(/\D/g,'');if(code.length!==6){note.textContent=tr('The code has 6 digits.','Kodā ir 6 cipari.');box.focus();return}
+    busy(true);note.textContent='';const r=await post({event:'unlock',code});busy(false);if(!r.ok){note.textContent=why(r.error);box.select();return}
+    location.assign(paper)}); // same tab: a new one opened after waiting for the CRM is blocked by browsers
+  const want=/[?&]code=(legal|invoice)\b/.exec(location.search);if(want){history.replaceState(null,'',location.pathname);ask1('?'+want[1]+'=1')}
+  addEventListener('pageshow',e=>{if(e.persisted)location.reload()}); // back from the paper: the page then knows that this device may open them
+}
 // "Viewed": once per version in a tab, only from a visible page in a real browser. The seller's own look, …?preview, does not count.
 const rev=document.querySelector('[data-seen]')?.dataset.seen;if(rev&&!/[?&]preview\b/.test(location.search)){
   const k='spark-offer-seen:'+location.pathname+':'+rev;let seen=false;try{seen=sessionStorage.getItem(k)}catch{}

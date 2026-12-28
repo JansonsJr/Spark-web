@@ -297,10 +297,31 @@ test('production: its three stages take the bar, the last one only once the boat
 });
 test('contract and advance invoice: opened through our server, only when the CRM has them', async () => {
   const { web } = await ordered({ stage: 'documents_sent', ...SUMS, ...PAPERS }); assert.ok(web.includes('href="?legal=1"') && web.includes('href="?invoice=1"') && web.includes('AV-&lt;1&gt;') && !web.includes('/api/integration'));
+  const headers = { cookie: `x=1; doc=${ACCESS}` };
   for (const [paper, path] of [['legal', 'legal-pack'], ['invoice', 'advance-invoice']]) {
-    const r = await open(pdf(), { paper }); assert.equal(r.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}/${path}`); assert.deepEqual([r.code, r.h['content-type'], r.h['cache-control']], [200, 'application/pdf', 'no-store']); assert.match(r.h['x-robots-tag'], /noindex/);
-    assert.equal((await open(json({}, 404), { paper })).code, 404); assert.equal((await open(json({}, 500), { paper })).code, 503);
+    const r = await open(pdf(), { paper, headers }); assert.equal(r.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}/${path}`); assert.equal(r.calls[0][1].headers['x-documents-access'], ACCESS);
+    assert.deepEqual([r.code, r.h['content-type'], r.h['cache-control']], [200, 'application/pdf', 'no-store']); assert.match(r.h['x-robots-tag'], /noindex/);
+    assert.equal((await open(json({}, 404), { paper, headers })).code, 404); assert.equal((await open(json({}, 500), { paper, headers })).code, 503);
+    for (const cookie of [undefined, 'doc=', 'doc=short', `doc=${ACCESS}%0d%0ax`]) { const n = await open(pdf(), { paper, headers: { cookie } }); assert.deepEqual([n.code, n.h.location, n.calls.length], [302, `/offers/${TOKEN}?code=${paper}`, 0]); } // no code yet: the CRM is not even asked
+    const old = await open(json({ code: 'code_required' }, 403), { paper, headers }); assert.deepEqual([old.code, old.h.location], [302, `/offers/${TOKEN}?code=${paper}`]); assert.match(old.h['set-cookie'], /^doc=; .*Max-Age=0/);
+    assert.equal((await open(json({ code: 'other' }, 403), { paper, headers })).code, 503); // our key is refused: not the client's fault
   }
+});
+const ACCESS = 'Zz9'.repeat(16);
+test('the code for the papers: sent by the CRM, checked by the CRM, kept in a cookie scripts cannot read', async () => {
+  const post = (body, answer) => open(answer, { method: 'POST', body });
+  const sent = await post({ event: 'code', locale: 'lv', to: 'evil@example.com' }, json({ sent: true, to: 'a***@e***.lv', expires_in: 600, code: '123456' }));
+  assert.equal(sent.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}/documents-code`); assert.deepEqual(JSON.parse(sent.calls[0][1].body), { locale: 'lv' }); assert.deepEqual([sent.code, sent.body], [200, { ok: true, to: 'a***@e***.lv' }]);
+  const ok = await post({ event: 'unlock', code: ' 123456 ' }, json({ access: ACCESS, expires_in: 86400 }));
+  assert.equal(ok.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}/documents-access`); assert.deepEqual([ok.code, ok.body], [200, { ok: true }]);
+  assert.equal(ok.h['set-cookie'], `doc=${ACCESS}; Path=/offers/${TOKEN}; Max-Age=86400; HttpOnly; Secure; SameSite=Lax`);
+  for (const code of ['wrong_code', 'expired_code', 'too_many']) { const r = await post({ event: 'unlock', code: '000000' }, json({ code, retry_after: 90 }, 409)); assert.deepEqual([r.code, r.body.error, r.h['set-cookie']], [409, code, undefined]); }
+  for (const code of ['12345', 'abcdef', '', 123456, null]) { const r = await post({ event: 'unlock', code }, json({})); assert.deepEqual([r.code, r.calls.length], [400, 0]); }
+  for (const [b, x] of [[{ event: 'unlock', code: '123456' }, { access: 'a; Domain=evil', expires_in: 5 }], [{ event: 'code' }, {}]]) assert.equal((await post(b, json(x))).code, 503);
+  assert.equal((await post({ event: 'code' }, () => new Response('<html>', { status: 404, headers: { 'content-type': 'text/html' } }))).code, 503); // a CRM that has no codes yet
+  const page = async headers => (await open(json(offer({ status: 'accepted', order: { stage: 'documents_sent', ...SUMS, ...PAPERS } })), { headers })).body;
+  assert.ok((await page({})).includes('id="docs"') && (await page({})).includes('data-doc') && !(await page({ cookie: `doc=${ACCESS}` })).includes(ACCESS));
+  assert.ok(!(await open(json(offer({ status: 'accepted' })))).body.includes('id="docs"')); // no papers, no window
 });
 test('an order started by the seller: no "I want to order" on the page, but a refused offer stays refused', async () => {
   const b = (await open(json(offer({ status: 'updated', order: { stage: 'in_production' } })))).body; assert.ok(b.includes('class="bar"') && !b.includes('data-answer=') && !b.includes('id="hold"'));
