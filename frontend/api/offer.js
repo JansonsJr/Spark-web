@@ -32,7 +32,7 @@ export default async function handler(req, res, deps = {}) {
     if (pdf) { const b = await crmPdf(raw, deps.fetch); return b ? send(200, b, 'application/pdf') : send(404, gonePage('none', visitor)); }
     const o = await crmOffer(raw, deps.fetch);
     if (!o) return send(404, gonePage('none', visitor));
-    return o.validUntil && today(deps.now) > o.validUntil && !o.accepted && !o.estimate ? send(410, gonePage('expired', o)) : send(200, offerPage(o, deps.now));
+    return o.validUntil && today(deps.now) > o.validUntil && !o.accepted && !o.estimate ? send(410, gonePage('expired', o)) : send(200, offerPage(o));
   } catch (e) { fail(e); res.setHeader('Retry-After', '60'); return send(503, gonePage('down', visitor)); }
   if (QUEUE_ID.test(id)) try {
     const q = await queueGet(id, deps);

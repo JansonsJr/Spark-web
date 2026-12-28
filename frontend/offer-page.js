@@ -53,9 +53,8 @@ const ask=$('ask');if(ask){
     // Not delivered: say so and let the client send the same words by e-mail.
     const a=document.createElement('a');a.href=ask.dataset.mail+'&body='+encodeURIComponent(label+(comment?'\n\n'+comment:''));a.textContent=tr('Send by e-mail','Nosūtīt e-pastā');
     note.textContent=tr('Your answer was not sent. Try again, or: ','Atbilde netika nosūtīta. Mēģiniet vēlreiz vai: ');note.append(a)};
-  const more=$('more');if(more){$('again').addEventListener('click',()=>more.showModal());more.querySelector('[data-edit]').addEventListener('click',()=>more.close());$('morex').addEventListener('click',()=>more.close())} // one more change: ask first
   const hold=$('hold'),dlg=$('no');
-  const answered=text=>{pick('');box.value='';btns.forEach(b=>b.remove());hold?.remove();document.querySelectorAll('[data-edit],#again').forEach(a=>a.remove());note.textContent=text};
+  const answered=text=>{pick('');box.value='';btns.forEach(b=>b.remove());hold?.remove();document.querySelectorAll('[data-edit]').forEach(a=>a.remove());note.textContent=text};
   ask.addEventListener('submit',async ev=>{ev.preventDefault();const comment=box.value.trim(),was=event;if(box.required&&!comment){note.textContent=tr('Please write your comment.','Lūdzu, uzrakstiet komentāru.');box.focus();return}
     if(!await send(was,comment,$('askl').textContent,ask.querySelector('[type=submit]'),note))return;
     if(was==='accepted')answered(tr('Thank you. SPARK has received your order request and will contact you. It is not binding.','Paldies. SPARK ir saņēmis jūsu pasūtījuma vēlmi un sazināsies ar jums. Tā nav saistoša.'));
