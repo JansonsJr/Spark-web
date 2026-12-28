@@ -87,6 +87,14 @@ function changed(c, w, d, lang) {
   return { hull: h !== hull(c) ? h : null, deck: k !== deck(c, a) ? k : null, add: more(a, b), drop: more(b, a) };
 }
 
+// The order behind the offer, once the seller has started it. An unknown stage is left out: the page then says what it says without an order.
+const STAGES = ['documents_preparing', 'documents_sent', 'advance_paid', 'in_production', 'ready', 'delivered'], MAKING = ['hull_parts', 'assembly', 'handover_prep'];
+function ordered(x) {
+  if (!STAGES.includes(x?.stage)) return null;
+  const sum = v => Number.isFinite(v) && v >= 0 ? v : null;
+  return { stage: x.stage, making: MAKING.indexOf(x.production_stage?.code), vat: x.vat_included === true, advance: sum(x.advance), paid: sum(x.paid), remaining: sum(x.remaining) };
+}
+
 const day = s => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Riga' }).format(new Date(s));
 
 // The CRM answer as the record offerPage() draws. Prices only from the CRM; pictures, colour names and technical data from the site's catalogue.
@@ -114,9 +122,10 @@ function view(j) {
     if (ids.includes('softNonskidCustom')) { const l = c.deck_colors; if (Array.isArray(l) && l.length === 2 && l.every(x => /^#[0-9a-f]{6}$/i.test(x))) { q.set('top', l[0].slice(1)); q.set('bottom', l[1].slice(1)); } if (/^(spark|own)$/.test(c.deck_logo)) q.set('logo', c.deck_logo); }
     edit = (lang === 'lv' ? '/lv' : '') + '/explore#configurator?' + String(q).replace(/%2C/g, ',');
   }
+  const order = j.status === 'rejected' ? null : ordered(j.order);
   const s = j.seller, revised = j.revised_at || j.updated_at; // updated_at: CRM versions before revised_at
   return {
-    crm: true, no: String(j.number), lang, model, estimate: typeof j.indicative === 'boolean' ? j.indicative : !CONFIRMED.includes(j.status), accepted: j.status === 'accepted', rejected: j.status === 'rejected', changes: !!j.changes_requested_at || j.status === 'changes_requested', pending: !!j.change_pending_at, revision: num(j.revision), updated: day(revised),
+    crm: true, no: String(j.number), lang, model, estimate: typeof j.indicative === 'boolean' ? j.indicative : !CONFIRMED.includes(j.status), accepted: j.status === 'accepted' || !!order, order, rejected: j.status === 'rejected', changes: !!j.changes_requested_at || j.status === 'changes_requested', pending: !!j.change_pending_at, revision: num(j.revision), updated: day(revised),
     client: j.customer?.name || '', created: day(j.published_at || revised), validUntil: j.valid_until || null,
     contact: s?.name && s.phone && s.email ? { name: s.name, phone: s.phone, email: s.email } : null,
     hull: c && hullName ? { id: hull?.id, hex, name: hullName } : null, deck: c && deckName ? { id: deck?.id, hex: deck?.hex, name: deckName } : null,
