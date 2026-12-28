@@ -92,7 +92,7 @@ const STAGES = ['documents_preparing', 'documents_sent', 'advance_paid', 'in_pro
 function ordered(x) {
   if (!STAGES.includes(x?.stage)) return null;
   const sum = v => Number.isFinite(v) && v >= 0 ? v : null;
-  return { stage: x.stage, making: MAKING.indexOf(x.production_stage?.code), advance: sum(x.advance), paid: sum(x.paid), remaining: sum(x.remaining) };
+  return { stage: x.stage, making: MAKING.indexOf(x.production_stage?.code), vat: x.vat_included === true, advance: sum(x.advance), paid: sum(x.paid), remaining: sum(x.remaining) };
 }
 
 const day = s => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Riga' }).format(new Date(s));

@@ -281,7 +281,10 @@ test('the order stages of the CRM move the steps', async () => {
   const sent = await get({ stage: 'documents_sent', ...ORDER }); assert.deepEqual([sent.done.length, sent.now], [2, 'Avanss']); assert.ok(sent.text.includes('Avansa summa: 20 624,45 €') && sent.text.includes('Saistošs ir tikai līgums'));
   const paid = await get({ stage: 'advance_paid', advance: 20624.45, paid: 20624.45, remaining: 20624.45 }); assert.deepEqual([paid.done.length, paid.now], [3, 'Ražošana']);
   assert.ok(paid.text.includes('Samaksāts 20 624,45 €, atlikums 20 624,45 €') && paid.text.includes('Avanss ir saņemts') && !paid.text.includes('Tas vēl nav saistošs'));
-  const ready = await get({ stage: 'ready' }); assert.deepEqual([ready.done.length, ready.now], [4, 'Laiva gatava']); assert.ok(!ready.text.includes('Montāža'));
+  const ready = await get({ stage: 'ready', production_stage: { code: 'handover_prep' } }); assert.deepEqual([ready.done.length, ready.now], [5, 'Ražošana']); assert.ok(ready.b.includes('aria-current="true"><b>Sagatavošana nodošanai') && ready.text.includes('Jūsu laiva ir uzbūvēta') && !ready.text.includes('garākie')); // the CRM sends handover_prep only once the boat is in the warehouse = ready
+  const early = await get({ stage: 'in_production', advance: 20624.45, paid: 0, remaining: 41248.9 }); assert.ok(!early.done.includes('Avanss') && early.text.includes('Avansa summa: 20 624,45 €')); // started without the advance: never shown as paid
+  const vat = await get({ stage: 'advance_paid', vat_included: true, advance: 20624.45, paid: 20624.45, remaining: 20624.45 }); assert.ok(vat.text.includes('atlikums 20 624,45 € (ar PVN)'));
+  assert.ok((await get({ stage: 'documents_sent', vat_included: true, ...ORDER })).text.includes('20 624,45 € (ar PVN)'));
   const given = await get({ stage: 'delivered' }); assert.deepEqual([given.done.length, given.now], [5, undefined]);
   for (const order of [null, 'x', {}, { stage: 'something_new' }]) { const r = await get(order); assert.deepEqual([r.done.length, r.now], [1, 'Dokumenti']); }
   assert.ok((await get({ stage: 'documents_sent' })).text.includes('Summa ir norādīta dokumentos')); // no amounts from the CRM
