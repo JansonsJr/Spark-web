@@ -19,6 +19,7 @@ const check = loc => { const u = new URL(loc), [p, s] = u.searchParams.get('t').
 let k = await pub(); const publicKey = crypto.createPublicKey({ key: k.body, format: 'jwk' });
 const cookies = r => [].concat(r.h['set-cookie'] || []).join('|');
 ok(k.code === 200 && k.body.crv === 'Ed25519' && k.body.x && !k.body.d, 'public key out, private half never');
+ok(k.body.web === crypto.createHash('sha256').update(await S.mediaKey(process.env)).digest('hex') && !JSON.stringify(k.body).includes(await S.mediaKey(process.env)), 'media key: only its hash out');
 let r = await run('anna@sparkboats.eu', 'brand');
 ok(r.loc.endsWith('e=denied') && !cookies(r).includes('__Host-spark_admin='), 'not on ADMIN_EMAILS: no hub pass, no session');
 ok((await run('anna@sparkboats.eu', 'site')).loc.endsWith('e=denied'), 'not on list: /admin denied');
