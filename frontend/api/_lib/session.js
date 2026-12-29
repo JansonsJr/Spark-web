@@ -80,7 +80,7 @@ export function destination(to, env) {
 
 // The brand hub on Cloudflare (BRAND_URL) opens only with a pass from here: signed (Ed25519), one minute, one use.
 // The signing key is derived from SESSION_SECRET (HKDF, own label), so no extra secret is stored; the hub holds
-// only the public half (GET /api/auth/me?brand_key). Changing SESSION_SECRET changes it: then update the hub's PASS_KEY.
+// only the public half (GET /api/auth/me?brand_key). Changing SESSION_SECRET changes it: then update the hub's PASS_KEY and WEB_KEY_HASH.
 export const brandOn = env => !!(https(env.BRAND_URL) && env.SESSION_SECRET);
 const PKCS8_ED25519 = Uint8Array.from([0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20]);
 export async function derive(env, label) { // 32 bytes from SESSION_SECRET, different for every label
@@ -93,10 +93,13 @@ export async function signingKey(env, label) {
   const der = new Uint8Array(48); der.set(PKCS8_ED25519); der.set(seed, 16);
   return crypto.subtle.importKey('pkcs8', der, { name: 'Ed25519' }, true, ['sign']);
 }
+// The key for reading the hub's website pictures (api/_lib/brand.js): derived too, never stored or shown. The hub knows only its SHA-256, WEB_KEY_HASH.
+export const mediaKey = async env => brandOn(env) ? Buffer.from(await derive(env, 'spark-brand-media-v1')).toString('base64url') : null;
 export async function brandPublicKey(env) {
   if (!brandOn(env)) return null;
   const { kty, crv, x } = await crypto.subtle.exportKey('jwk', await brandKey(env));
-  return { kty, crv, x };
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(await mediaKey(env)));
+  return { kty, crv, x, web: Buffer.from(h).toString('hex') };
 }
 export async function brandLink(email, env, now = Date.now()) {
   if (!brandOn(env)) return destination('brand', env);
