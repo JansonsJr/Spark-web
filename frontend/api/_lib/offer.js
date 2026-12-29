@@ -76,14 +76,14 @@ export function makeOffer(b, user, now = Date.now()) {
     created: day, validUntil, delivery: text(b.delivery, 'delivery', 80, false), contact: { name: text(b.contact, 'contact', 80), phone, email }, by: user.email, revoked: null,
     hull: { name: c.hull[lang], hex: c.hull.hex, id: c.hull.id }, deck: { name: c.deck[lang], hex: c.deck.hex, id: c.deck.id },
     wheels: c.ids.includes('railblazaBeachWheel'), bags: c.ids.includes('meshBagsSet'),
-    base: d.base, items: chosen.map(o => ({ name: o[lang], price: o.price, from: !!o.from })), total: chosen.reduce((s, o) => s + (o.price || 0), d.base),
+    base: d.base, items: chosen.map(o => ({ name: o[lang], price: o.price, from: !!o.from })), terms: true, total: chosen.reduce((s, o) => s + (o.price || 0), d.base),
     ...facts(d, lang), edit: (lang === 'lv' ? '/lv' : '') + '/explore#configurator?' + String(edit).replace(/%2C/g, ','),
     pics: c.customHull ? { main: picture(b.pics?.main, 'pics'), side: picture(b.pics?.side, 'pics') } : null // no ready render: made from the 3D model in /admin
   };
 }
 
 const T = {
-  en: { personal: 'Personal offer', offer: 'Offer', no: 'Offer no.', for: 'Prepared for', valid: 'Valid until', your: 'Your', cfg: 'Configuration', hull: 'Hull', deck: 'Deck', from: 'from', incl: 'Included',
+  en: { personal: 'Personal offer', offer: 'Offer', no: 'Offer no.', for: 'Prepared for', valid: 'Valid until', your: 'Your', cfg: 'Configuration', hull: 'Hull', deck: 'Deck', from: 'from', incl: 'Included', quoted: 'Individual quote', quotedNote: 'Individually priced items are not included in the total.', terms: 'Freight and insurance are quoted separately. Payment: 50% at order, 50% five days before shipping.',
     delivery: 'Delivery', tba: 'To be agreed', total: 'Total, excl. VAT', item: 'Item', price: 'Price, excl. VAT', reply: 'Reply to this offer', edit: 'Edit configuration', copy: 'Copy link', pdf: 'Save as PDF', v3: 'View in 3D', ar: 'View in AR',
     tech: 'Technical data', std: 'Standard equipment', note: 'Speed, range and time are subject to change. Measured with the boat and one driver on calm water.', approx: 'Colours are approximate.', contact: 'Your contact', page: 'Page', alt: 'side view',
     gone: { expired: ['This offer has expired.', 'Prices and availability may have changed. Your SPARK manager will send you an updated offer.'], revoked: ['This offer is no longer available.', 'Your SPARK manager will send you an updated offer.'], none: ['Offer not found.', 'Check that the link is complete, or contact SPARK.'], wait: ['We have your enquiry.', 'Your offer is being prepared. It will open at this same link, so please save it.'], down: ['The offer is temporarily unavailable.', 'Please try again in a few minutes, or contact SPARK.'] }, ask: 'Contact SPARK',
@@ -95,7 +95,7 @@ const T = {
     soon: 'The next step is building your boat.', making: ['Hull and parts', 'Assembly', 'Preparing for handover'],
     today: 'Today', yday: 'Yesterday', more: 'Do you really want to submit one more change?', last: 'Last change:', yesMore: 'Yes, change',
     legal: 'Contract and terms', invoice: 'Advance invoice', openInvoice: 'Open advance invoice', docs2: ['Open documents', 'Enter the e-mail address where you received the documents. We will send a code to it.', 'Code from the e-mail', 'Send code', 'New code', 'E-mail'], advance: 'Advance payment', payBy: 'Pay by', paidSum: 'Paid', left: 'Remaining', gross2: 'Total, incl. VAT', papers: 'Documents', money: 'Payments', then: 'Next', of: (a, b) => `${a} of ${b}`, hist: 'History', older: n => `Older changes (${n})`, net: 'excl. VAT', did: { revised: 'SPARK updated the offer', revisedEst: 'SPARK updated the configuration', configuration_updated: 'You changed the configuration', configuration_wish: 'You asked to change the configuration', changes_requested: 'You asked for changes', comment: 'You added a comment' } },
-  lv: { personal: 'Personīgs piedāvājums', offer: 'Piedāvājums', no: 'Piedāvājums nr.', for: 'Sagatavots:', valid: 'Derīgs līdz', your: 'Jūsu', cfg: 'Komplektācija', hull: 'Korpuss', deck: 'Klājs', from: 'no', incl: 'Iekļauts',
+  lv: { personal: 'Personīgs piedāvājums', offer: 'Piedāvājums', no: 'Piedāvājums nr.', for: 'Sagatavots:', valid: 'Derīgs līdz', your: 'Jūsu', cfg: 'Komplektācija', hull: 'Korpuss', deck: 'Klājs', from: 'no', incl: 'Iekļauts', quoted: 'Individuāls piedāvājums', quotedNote: 'Individuāli izcenojamās pozīcijas kopsummā nav iekļautas.', terms: 'Frahtu un apdrošināšanu aprēķina atsevišķi. Apmaksa: 50 % pasūtot, 50 % piecas dienas pirms nosūtīšanas.',
     delivery: 'Piegāde', tba: 'Pēc vienošanās', total: 'Kopā, bez PVN', item: 'Pozīcija', price: 'Cena, bez PVN', reply: 'Atbildēt uz piedāvājumu', edit: 'Mainīt konfigurāciju', copy: 'Kopēt saiti', pdf: 'Saglabāt PDF', v3: 'Skatīt 3D', ar: 'Skatīt AR',
     tech: 'Tehniskie dati', std: 'Standarta aprīkojums', note: 'Ātrums, distance un laiks var mainīties. Mērīts ar laivu un vienu vadītāju mierīgā ūdenī.', approx: 'Krāsas ir aptuvenas.', contact: 'Jūsu kontakts', page: 'Lapa', alt: 'sānskats',
     gone: { expired: ['Šis piedāvājums vairs nav spēkā.', 'Cenas un pieejamība var būt mainījušās. Jūsu SPARK pārstāvis nosūtīs jaunu piedāvājumu.'], revoked: ['Šis piedāvājums vairs nav pieejams.', 'Jūsu SPARK pārstāvis nosūtīs jaunu piedāvājumu.'], none: ['Piedāvājums nav atrasts.', 'Pārbaudiet, vai saite ir pilna, vai sazinieties ar SPARK.'], wait: ['Jūsu pieprasījums ir saņemts.', 'Piedāvājums tiek gatavots. Tas atvērsies šajā pašā saitē, tāpēc saglabājiet to.'], down: ['Piedāvājums īslaicīgi nav pieejams.', 'Mēģiniet vēlreiz pēc dažām minūtēm vai sazinieties ar SPARK.'] }, ask: 'Sazināties ar SPARK',
@@ -114,7 +114,7 @@ export function money(n, lang) { // cents only when there are any
   return lang === 'lv' ? group('\u00a0') + (cents ? ',' + cents : '') + '\u00a0€' : '€' + group(',') + (cents ? '.' + cents : '');
 }
 const dmy = s => s.split('-').reverse().join('.');
-const V = '15'; // raise when offer-page.css or offer-page.js changes
+const V = '16'; // raise when offer-page.css or offer-page.js changes
 
 const shell = (lang, title, body) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer"><title>${esc(title)}</title><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/offer-page.css?v=${V}"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icons/favicon-48.png" type="image/png" sizes="48x48"></head><body>${body}</body></html>`;
 const home = lang => lang === 'lv' ? '/lv/' : '/';
@@ -139,11 +139,12 @@ export function offerPage(o, now, unlocked) { // unlocked = this device has give
   const boat = show ? `<div class="pic"><img src="${main}"${shoot ? ' data-shot="main"' : ''} alt="SPARK ${model}">${layers}</div>` : '', other = show && !known ? `<p class="note other">${t.other}</p>` : '';
   const cover = alt => side ? `<img class="boat" src="${side}" alt="${alt}">` : shoot ? `<img class="boat" data-shot="side" alt="${alt}" hidden>` : '';
   const base = x => `${x} ${t.boat}`, name = n => typeof n === 'string' ? n : n.base ? base(n.base) : n.hull ? `${t.hull}: ${n.hull}` : `${t.deck}: ${n.deck}`;
-  const rows = o.crm ? o.rows.map(l => [name(l.name) + (l.qty === 1 ? '' : ` × ${String(l.qty).replace('.', o.lang === 'lv' ? ',' : '.')}`), l.total ? m(l.total) : t.incl])
-    : [[base(model), m(o.base)], ...o.items.map(i => [i.name, i.price ? (i.from ? t.from + ' ' : '') + m(i.price) : t.incl]), [t.delivery, o.delivery || t.tba]];
+  const rows = o.crm ? o.rows.map(l => [name(l.name) + (l.qty === 1 ? '' : ` × ${String(l.qty).replace('.', o.lang === 'lv' ? ',' : '.')}`), l.total ? m(l.total) : l.quoted ? t.quoted : t.incl])
+    : [[base(model), m(o.base)], ...o.items.map(i => [i.name, i.price ? (i.from ? t.from + ' ' : '') + m(i.price) : i.price === null ? t.quoted : t.incl]), [t.delivery, o.delivery || t.tba]];
   const total = o.estimate ? t.estTotal : t.total, vat = o.crm && o.vatRate ? [[`${t.vat} ${String(o.vatRate).replace('.', o.lang === 'lv' ? ',' : '.')} %`, m(o.vat)], [t.gross, m(o.gross)]] : [];
   const div = r => `<div class="r"><span>${e(r[0])}</span><span>${e(r[1])}</span></div>`, tr = r => `<tr><td>${e(r[0])}</td><td>${e(r[1])}</td></tr>`;
-  const note = (o.estimate ? `<p class="note">${t.estNote}</p>` : '') + (o.note ? `<p class="said">${e(o.note)}</p>` : '');
+  const quoted = o.crm ? o.rows.some(l => l.quoted && !l.total) : o.items.some(i => i.price === null), terms = o.terms || o.estimate && model === 'ST330';
+  const note = (o.estimate ? `<p class="note">${t.estNote}</p>` : '') + (quoted ? `<p class="note">${t.quotedNote}</p>` : '') + (terms ? `<p class="note">${t.terms}</p>` : '') + (o.note ? `<p class="said">${e(o.note)}</p>` : '');
   const chip = (x, label) => x ? `<div>${x.hex ? `<i style="background:${e(x.hex)}"></i>` : ''}<span><small>${label}</small>${e(x.name)}</span></div>` : '';
   const sw = show ? `<div class="sw">${chip(o.hull, t.hull)}${chip(o.deck, t.deck)}</div>` : '';
   const specs = o.specs && `<div class="specs">${o.specs.map(g => `<div><h3>${e(g.name)}</h3>${g.rows.map(div).join('')}</div>`).join('')}</div><p class="note">${t.note}</p><h3>${t.std}</h3><ul class="std">${o.standard.map(s => `<li>${e(s)}</li>`).join('')}</ul>`;
@@ -182,7 +183,7 @@ export function offerPage(o, now, unlocked) { // unlocked = this device has give
   const go = { 1: ord.stage ? t.docs : t.wait[1], 2: t.before, 3: built ? t.wait[4] : making ? '' : t.soon, 5: '' }[at];
   const after = at === 1 ? [t.steps[2], t.wait[2]] : at === 2 ? [t.steps[3], t.wait[3]] : making && !built ? [t.steps[4], t.wait[4]] : null;
   const three = show && o.hull.hex && o.deck?.hex, build = three ? e(JSON.stringify({ model, hull: o.hull.hex, deck: o.deck.hex, own: vd === 'own', wheels: o.wheels, bags: o.bags })) : '';
-  const size = rows.length + vat.length > 15 || (o.note || '').length > 200 ? ' full long' : rows.length + vat.length > 10 ? ' full' : '';
+  const size = rows.length + vat.length > 13 || (o.note || '').length > 200 ? ' full long' : rows.length + vat.length > 10 ? ' full' : '';
   return shell(o.lang, `SPARK ${kind} ${o.no}`, `<div class="web${o.accepted ? ' ord' : ''}"${o.crm ? ` data-seen="${o.revision}"` : ''}>${o.accepted ? `<section class="slim"><div class="top"><a href="${home(o.lang)}"><img src="/media/spark-logo-dark-v2.png" alt="SPARK"></a><span>${t.no} ${e(o.no)}${o.client ? '<br>' + e(o.client) : ''}</span></div>${bar}</section>` : `<section class="cover">${top(o.estimate ? t.est : t.personal, o.lang)}<div><div class="eyebrow">${o.estimate ? t.est + ' ' : t.no + ' '}${e(o.no)}</div>${lock}</div>
 ${cover(`SPARK ${model}, ${t.alt}`)}<div class="meta"><div>${who}<p>${dates}</p></div></div></section>`}
 <section class="two${show ? '' : ' one'}">${show ? `<div><div class="stage" id="stage">${boat}</div>${three ? `<div class="view"><button class="btn" type="button" id="v3" aria-pressed="false">${t.v3}</button><button class="btn" type="button" id="ar">${t.ar}</button></div><p class="note" id="vn" role="status">${t.approx}</p>` : ''}${other}${sw}</div>

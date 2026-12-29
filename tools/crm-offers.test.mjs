@@ -93,6 +93,11 @@ test('after the last day (Riga) there is no price or client, unless it was accep
   assert.equal((await open(json(offer({ ...x, status: 'accepted' })))).code, 200);
   assert.equal((await open(json(offer({ valid_until: '2026-12-22' })))).code, 200);
 });
+test('an individually priced option without a price in the CRM is not shown as included', async () => {
+  const lines = [line('model', 'SPARK ST330', 33800), line('offer:4', 'Klājs', 0, 1, 'softNonskidCustom'), line('offer:5', 'Kaste', 650, 1, 'shippingCrate')];
+  const { body } = await open(json(offer({ lines })));
+  assert.ok(body.includes('Individuāls piedāvājums') && body.includes('kopsummā nav iekļautas') && body.includes('Transporta kaste vienai laivai'));
+});
 test('404 from the CRM is "not found"', async () => {
   const r = await open(json({ message: '' }, 404)); assert.equal(r.code, 404); assert.ok(r.body.includes('Offer not found'));
   assert.ok((await open(json({}, 404), { headers: { 'accept-language': 'lv,en;q=0.8' } })).body.includes('Piedāvājums nav atrasts'));
