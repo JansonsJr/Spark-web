@@ -31,14 +31,14 @@ ok(files.size === 0, 'nothing written');
 // 2. create + open
 const made = await call('POST', base, 's@sparkboats.eu'); ok(made.code === 200 && O.ID.test(made.body.id), 'created by sales');
 const id = made.body.id, r = await open(id);
-ok(r.code === 200 && r.body.includes('€35,430'), 'total 33800+790+550+290');
+ok(r.code === 200 && r.body.includes('€36,290') && r.body.includes('50% five days before shipping'), 'total 33800+1650+550+290, terms');
 ok(r.body.includes('A &lt;b&gt;&amp;&quot;Co&quot;') && !r.body.includes('A <b>'), 'client name escaped');
 ok(r.body.includes('st330-daugava-blue-dark-grey-cover.webp') && r.body.includes('st330-net-config') && r.body.includes('st330-wheels-config'), 'pictures follow the build');
 ok(r.h['x-robots-tag'].includes('noindex') && r.h['cache-control'] === 'no-store' && r.h['referrer-policy'] === 'no-referrer', 'headers');
 ok(r.body.includes('config=softNonskidStandard,meshBagsSet,railblazaBeachWheel') && r.body.includes('deck=dark-grey'), 'edit link keeps the build');
 
 // 3. frozen prices, expiry on the Riga date, withdrawal
-const cat = O.catalogue(), was = cat.base; cat.base = 1; ok((await open(id)).body.includes('€35,430'), 'price change does not touch a sent offer'); cat.base = was;
+const cat = O.catalogue(), was = cat.base; cat.base = 1; ok((await open(id)).body.includes('€36,290'), 'price change does not touch a sent offer'); cat.base = was;
 ok((await open(id, Date.parse('2027-01-21T21:59:00Z'))).code === 200, 'last day, 23:59 Riga');
 const exp = await open(id, Date.parse('2027-01-21T22:01:00Z'));
 ok(exp.code === 410 && !/€|Co&quot;|daugava/.test(exp.body), 'expired: no price, client or build in the source');
@@ -60,7 +60,7 @@ const own = { ...base, lang: 'lv', link: L + 'config=hullCustomColour&custom=AA3
 ok((await call('POST', own)).body.field === 'pics', 'pictures required');
 const px = 'data:image/webp;base64,AAAA'; ok((await call('POST', { ...own, pics: { main: px, side: 'data:text/html;base64,AAAA' } })).code === 400, 'only pictures');
 const o2 = await open((await call('POST', { ...own, pics: { main: px, side: px } })).body.id);
-ok(o2.body.includes('34\u00a0690\u00a0€') && o2.body.includes('no 890') && o2.body.includes('lang="lv"') && o2.body.includes('/lv/explore#configurator?') && o2.body.includes('custom=aa3300'), 'LV');
+ok(o2.body.includes('34\u00a0690\u00a0€') && !o2.body.includes('no 890') && o2.body.includes('Korpuss individuālā RAL krāsā') && o2.body.includes('lang="lv"') && o2.body.includes('/lv/explore#configurator?') && o2.body.includes('custom=aa3300'), 'LV');
 ok((await call('GET')).body.offers.length === 2, 'list');
 
 // light grey is included: an old link with it as the paid option loses the option
@@ -71,4 +71,6 @@ const lay = readLink(L + 'config=softNonskidCustom&top=24465F&bottom=x&logo=own'
 
 // 7. no store connected
 delete process.env.BLOB_READ_WRITE_TOKEN; const q = mkres(); await page({ method: 'GET', url: '/offers/' + id, headers: {} }, q, {}); ok(q.code === 503, 'no store');
+const ownDeck = await open((await call('POST', { ...base, no: 'OWN1', link: L + 'config=softNonskidCustom,shippingCrate' })).body.id);
+ok(ownDeck.body.includes('Individual quote') && ownDeck.body.includes('not included in the total') && ownDeck.body.includes('€34,450'), 'an individually priced deck is named, not "included" and not in the total 33800+650');
 console.log(n + ' checks passed');

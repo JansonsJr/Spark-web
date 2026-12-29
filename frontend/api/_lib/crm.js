@@ -130,7 +130,7 @@ function view(j) {
     contact: s?.name && s.phone && s.email ? { name: s.name, phone: s.phone, email: s.email } : null,
     hull: c && hullName ? { id: hull?.id, hex, name: hullName } : null, deck: c && deckName ? { id: deck?.id, hex: deck?.hex, name: deckName } : null,
     wheels: codes.includes('railblazaBeachWheel'), bags: codes.includes('meshBagsSet'),
-    rows: j.lines.map(l => ({ name: named(l), qty: num(l.qty), total: num(l.total) })),
+    rows: j.lines.map(l => ({ name: named(l), qty: num(l.qty), total: num(l.total), quoted: d.options.some(o => o.id === l.code && o.price === null) })),
     total: num(j.net), vatRate: num(j.vat_rate), vat: num(j.vat), gross: num(j.gross), note: j.note || '', history: past(j, d, lang),
     ...(model === 'ST330' && facts(d, lang)), edit
   };
