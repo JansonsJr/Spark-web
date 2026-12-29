@@ -119,8 +119,8 @@ ok(r.code === 200 && mc.files[nn] && !mc.files['index.html'].includes(pic) && mc
   ok((await post(fakeGh(), { video: 'media/hull-wide-v2.mp4', brand: 'x' })).body.error === 'no_brand', 'no key: says so');
   r = mkres(); await media.default(await req('GET', { url: '/api/media?brand=1' }), r, { brand: hub }); ok(r.body.items.length === 1, 'brand list');
   const { brand } = await import(new URL('api/_lib/brand.js', F)); let seen;
-  const b = brand({ BRAND_KEY: 'k' }, async (u, o) => { seen = [u, o.headers.Authorization]; return new Response(new Uint8Array(10), { headers: { 'content-type': 'image/jpeg' } }); });
-  await b.file('st330-a', 'thumb', 100); ok(seen[0].endsWith('/api/web/thumb/st330-a') && seen[1] === 'Bearer k', 'key only in the header');
+  const b = brand({ BRAND_URL: 'https://h.example', SESSION_SECRET: 's'.repeat(48) }, async (u, o) => { seen = [u, o.headers.Authorization]; return new Response(new Uint8Array(10), { headers: { 'content-type': 'image/jpeg' } }); });
+  await b.file('st330-a', 'thumb', 100); ok(seen[0].endsWith('/api/web/thumb/st330-a') && /^Bearer [\w-]{43}$/.test(seen[1]), 'key only in the header');
   await assert.rejects(b.file('../x', 'file', 100), e => e.code === 'bad_file'); await assert.rejects(b.file('a', 'file', 5), e => e.code === 'too_big'); n += 2;
 }
 // 5d. preview: saved files come from the draft

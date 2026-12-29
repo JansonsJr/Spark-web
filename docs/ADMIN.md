@@ -122,7 +122,7 @@ Jansons 2026-12-22: klienta piedāvājums turpmāk dzīvo CRM. Lapa `/offers/<40
 - **Lapas**: trīs skati. Lapā (`labot.html`): uzspiež uz teksta, attēla vai video. Moduļi: sadaļu slēdži. Saraksts (`vietne.html#lapas`): visi teksti EN/LV.
 - **Moduļi**: izslēgtai `<section>` pieliek `data-off`, `site.css` to paslēpj. Saitēm uz tās `id` visās lapās (arī privātuma un noteikumu) arī pieliek `data-off`. Izslēgtam BUJ nav FAQ datu Google. Teksts paliek HTML. Pirmo ekrānu, pieprasījuma formu (`.lp-ask`) un `#model270` izslēgt nevar. `api/content.js` POST `modules`.
 - **Video**: `api/media.js` POST `video`. Viens MP4 aizstāj visus šī video izmērus un formātus visās lapās, kopā ar pirmo kadru. No ierīces līdz 3 MB, no Zīmola līdz 25 MB.
-- **Izvēle no Zīmola**: serveris lasa zīmola pārvaldības `/api/web/*` ar atslēgu `BRAND_KEY` (Vercel vide; zīmola pusē tikai tās SHA-256 `WEB_KEY_HASH`). Bez atslēgas poga pasaka, ka nav pieslēgts.
+- **Izvēle no Zīmola**: serveris lasa zīmola pārvaldības `/api/web/*` ar atslēgu, ko pats atvasina no `SESSION_SECRET`: to nekur neievada un nerāda. Zīmola pusē ir tikai tās SHA-256 `WEB_KEY_HASH` (`/api/auth/me?brand_key`, lauks `web`). Ja maina `SESSION_SECRET`, zīmola pusē atjauno `PASS_KEY` un `WEB_KEY_HASH`. Izvēlē ir tikai tas, kas zīmola pārvaldībā atzīmēts sadaļā Mediji > Mājaslapa.
 - **Priekšskatījums**: vēl nepublicētus attēlus rāda no melnraksta (`/api/preview?file=`), video no publiskā repo.
 
 ## Faili

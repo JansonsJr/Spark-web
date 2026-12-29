@@ -1,13 +1,14 @@
 // The brand hub's media marked for the website (Mediji > Mājaslapa). Read on the server only, with our own key.
-// Env: BRAND_KEY (the hub knows only its SHA-256, WEB_KEY_HASH), BRAND_API (default: the live hub).
+// Env: BRAND_API (default: the live hub). The key comes from SESSION_SECRET (session.js, mediaKey); the hub knows only its SHA-256.
+import { mediaKey } from './session.js';
 const code = (c, m) => Object.assign(new Error(m || c), { code: c });
 export const VIDEO_MAX = 25 * 1024 * 1024, PIC_MAX = 4 * 1024 * 1024; // a video goes into the repo; a picture back through a function's answer
 const ID = /^[a-z0-9-]{1,120}$/;
 
 export function brand(env = process.env, fetchImpl = fetch) {
-  const key = env.BRAND_KEY, base = env.BRAND_API || 'https://spark-hub.sparkboats.workers.dev';
-  if (!key) throw code('no_brand');
+  const base = env.BRAND_API || 'https://spark-hub.sparkboats.workers.dev';
   const get = async path => {
+    const key = await mediaKey(env); if (!key) throw code('no_brand');
     const r = await fetchImpl(base + path, { headers: { Authorization: 'Bearer ' + key }, redirect: 'error', signal: AbortSignal.timeout(25000) }).catch(() => null);
     if (!r?.ok) throw code('brand');
     return r;
