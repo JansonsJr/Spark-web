@@ -309,6 +309,7 @@ test('contract, advance and final invoice: opened through our server, only when 
   const { web } = await ordered({ stage: 'documents_sent', ...SUMS, ...PAPERS }); assert.ok(web.includes('href="?legal=1"') && web.includes('href="?invoice=1"') && web.includes('AV-&lt;1&gt;') && !web.includes('/api/integration') && !web.includes('?final=1') && !web.includes('Gala rēķins'));
   const last = await ordered({ stage: 'in_production', ...PAID, ...PAPERS, final_invoice_url: '/api/integration/v1/offers/x/final-invoice', final_invoice_number: 'AR-<2>', final_invoice_amount: 20624.45, final_invoice_due_at: '2027-02-20' });
   assert.ok(last.web.includes('href="?final=1"') && last.web.includes('AR-&lt;2&gt;') && last.all.includes('Gala rēķins|20 624,45 €') && last.all.includes('Apmaksāt līdz|20.02.2027') && !last.web.includes('/api/integration'));
+  const settled = await ordered({ stage: 'ready', ...PAID, paid: 41248.9, remaining: 0, final_invoice_url: '/x', final_invoice_number: 'AR-2', final_invoice_amount: 20624.45, final_invoice_due_at: '2027-02-20' }); assert.ok(settled.all.includes('Gala rēķins') && !settled.all.includes('20.02.2027')); // paid: no date to pay by
   const headers = { cookie: `x=1; doc=${ACCESS}` };
   for (const [paper, path] of [['legal', 'legal-pack'], ['invoice', 'advance-invoice'], ['final', 'final-invoice']]) {
     const r = await open(pdf(), { paper, headers }); assert.equal(r.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}/${path}`); assert.equal(r.calls[0][1].headers['x-documents-access'], ACCESS);
