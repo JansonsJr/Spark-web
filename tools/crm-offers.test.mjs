@@ -335,6 +335,7 @@ test('the code for the papers: sent by the CRM, checked by the CRM, kept in a co
   assert.equal((await post({ event: 'comment', comment: 'x', revision: 1 }, json({}, 422))).code, 503); // other answers: as before
   const page = async headers => (await open(json(offer({ status: 'accepted', order: { stage: 'documents_sent', ...SUMS, ...PAPERS } })), { headers })).body;
   assert.ok((await page({})).includes('id="docs"') && (await page({})).includes('data-doc') && !(await page({ cookie: `doc=${ACCESS}` })).includes(ACCESS));
+  assert.match(await page({}), /<p class="note" id="docsw" hidden>Kods nav pienācis\?.*„Jauns kods”.*<a href="mailto:/); // what to do when no letter comes: the page never says whether the address was right
   assert.ok(!(await open(json(offer({ status: 'accepted' })))).body.includes('id="docs"')); // no papers, no window
 });
 test('an order started by the seller: no "I want to order" on the page, but a refused offer stays refused', async () => {

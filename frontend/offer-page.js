@@ -82,11 +82,11 @@ const docs=$('docs');if(docs){
   const why=e=>e==='wrong_code'?tr('The code is not right or is no longer valid. Check it or ask for a new one.','Kods nav pareizs vai vairs neder. Pārbaudiet to vai pieprasiet jaunu.'):e==='bad_email'?tr('Check the e-mail address.','Pārbaudiet e-pasta adresi.'):e==='locked'?tr('Too many wrong codes. Ask for a new one.','Pārāk daudz nepareizu kodu. Pieprasiet jaunu.'):e==='too_many'?tr('Too many tries. Please wait 10 minutes and try again.','Pārāk daudz mēģinājumu. Lūdzu, uzgaidiet 10 minūtes un mēģiniet vēlreiz.'):tr('It did not work. Try again, or contact SPARK.','Neizdevās. Mēģiniet vēlreiz vai sazinieties ar SPARK.');
   const mailBox=$('docsm'),first=$('docst').textContent,send=go.textContent;
   const busy=on=>{go.disabled=again.disabled=on};
-  const step=code=>{$('docse').hidden=code;$('docsc').hidden=again.hidden=!code;go.textContent=code?tr('Open','Atvērt'):send;note.textContent='';if(!code)$('docst').textContent=first;(code?box:mailBox).focus()};
+  const step=code=>{$('docse').hidden=code;$('docsc').hidden=$('docsw').hidden=again.hidden=!code;go.textContent=code?tr('Open','Atvērt'):send;note.textContent='';if(!code)$('docst').textContent=first;(code?box:mailBox).focus()};
   const ask1=p=>{paper=p;note.textContent='';docs.showModal();(ready()?box:mailBox).focus()};
   // The CRM does not say whether the address is right, so the page does not claim that a letter went out.
   const mail=async()=>{busy(true);note.textContent='';const r=await post({event:'code',email:mailBox.value});busy(false);if(!r.ok){note.textContent=why(r.error);return}
-    $('docst').textContent=tr('If this is the address where you received the documents, the code is on its way. It is valid for '+r.minutes+' minutes.','Ja uz šo adresi saņēmāt dokumentus, kods ir ceļā. Tas derīgs '+r.minutes+' minūtes.');box.value='';step(true)};
+    $('docst').textContent=tr('The code comes only if SPARK sent the documents to '+mailBox.value.trim()+'. It is valid for '+r.minutes+' minutes.','Kods pienāks tikai tad, ja SPARK dokumentus nosūtīja uz '+mailBox.value.trim()+'. Tas derīgs '+r.minutes+' minūtes.');box.value='';step(true)};
   document.querySelectorAll('[data-doc]').forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();ask1(a.getAttribute('href'))}));
   again.addEventListener('click',()=>step(false));$('docsx').addEventListener('click',()=>docs.close());
   $('docsf').addEventListener('submit',async ev=>{ev.preventDefault();if(!ready())return mail();
