@@ -18,7 +18,7 @@ async function call(path, accept, ms, fetcher, body, method = 'POST', more, pass
   return r;
 }
 
-// file: pdf = the offer, legal-pack and advance-invoice = papers of the order, there once the seller has sent them.
+// file: pdf = the offer, legal-pack, advance-invoice and final-invoice = papers of the order, there once the seller has sent them.
 // The papers need the access the CRM gives for a code (crmUnlock); 'locked' = the CRM no longer takes it.
 export async function crmPdf(token, file, fetcher = fetch, access) {
   const r = await call(token + '/' + file, 'application/pdf, application/json', 25000, fetcher, null, 'GET', access && { 'x-documents-access': access });
@@ -133,6 +133,7 @@ function ordered(x) {
   return { stage: x.stage, making: MAKING.indexOf(x.production_stage?.code), vat: x.vat_included === true, advance: sum(x.advance), paid: sum(x.paid), remaining: sum(x.remaining),
     // Papers of the order, there once the seller has sent them. The addresses are the CRM's: the page links to our own server, which has the key.
     legal: !!x.legal_pack_url, invoice: !!x.advance_invoice_url, invoiceNo: typeof x.advance_invoice_number === 'string' ? x.advance_invoice_number : '', due: /^\d{4}-\d{2}-\d{2}$/.test(x.advance_due_at) ? x.advance_due_at : null,
+    final: !!x.final_invoice_url, finalNo: typeof x.final_invoice_number === 'string' ? x.final_invoice_number : '', finalSum: sum(x.final_invoice_amount), finalDue: /^\d{4}-\d{2}-\d{2}$/.test(x.final_invoice_due_at) ? x.final_invoice_due_at : null,
     approve: !!x.legal_pack_url && x.documents_approved_at === null, approvedAt: Number.isNaN(Date.parse(x.documents_approved_at)) ? null : minute(x.documents_approved_at) }; // the field is missing in an older CRM: no button
 }
 

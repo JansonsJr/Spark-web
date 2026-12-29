@@ -93,7 +93,7 @@ const docs=$('docs');if(docs){
     const code=box.value.replace(/\D/g,'');if(code.length!==6){note.textContent=tr('The code has 6 digits.','Kodā ir 6 cipari.');box.focus();return}
     busy(true);note.textContent='';const r=await post({event:'unlock',code});busy(false);if(!r.ok){note.textContent=why(r.error);box.select();return}
     location.assign(paper)}); // same tab: a new one opened after waiting for the CRM is blocked by browsers
-  const want=/[?&]code=(legal|invoice)\b/.exec(location.search);if(want){history.replaceState(null,'',location.pathname);ask1('?'+want[1]+'=1')}
+  const want=/[?&]code=(legal|invoice|final)\b/.exec(location.search);if(want){history.replaceState(null,'',location.pathname);ask1('?'+want[1]+'=1')}
   addEventListener('pageshow',e=>{if(e.persisted)location.reload()}); // back from the paper: the page then knows that this device may open them
 }
 // The client approves the papers they have opened. The page is drawn again with the time the CRM recorded.

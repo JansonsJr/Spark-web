@@ -1,5 +1,5 @@
 // The page a client opens (rewrite in vercel.json). Anyone with the link can open it, the key is random.
-//   /offers/<40 letters and digits>      offer in the CRM, read on every opening; + /pdf = the CRM's PDF through our server, ?legal=1 and ?invoice=1 = contract and advance invoice, only after a code from the client's e-mail;
+//   /offers/<40 letters and digits>      offer in the CRM, read on every opening; + /pdf = the CRM's PDF through our server, ?legal=1, ?invoice=1 and ?final=1 = contract, advance invoice and final invoice, only after a code from the client's e-mail;
 //                                        POST { event, revision, comment } = viewed or the client's answer -> CRM
 //                                        POST { event: 'configuration', revision, comment, gelcoat, ... } = the client changed the boat in the configurator
 //                                        POST { event: 'code' } = send the code, { event: 'unlock', code } = open the papers on this device, { event: 'documents_approved', revision } = the client approves the papers
@@ -13,7 +13,7 @@ import { TOKEN, crmOffer, crmPdf, crmEvent, crmConfigure, crmCode, crmUnlock, cr
 export default async function handler(req, res, deps = {}) {
   const u = new URL(req.url, 'https://x');
   const raw = String(req.query?.id ?? u.searchParams.get('id') ?? u.pathname.split('/').pop()), id = raw.toLowerCase(), asks = k => req.query?.[k] ?? u.searchParams.get(k);
-  const file = asks('legal') ? 'legal-pack' : asks('invoice') ? 'advance-invoice' : asks('pdf') ? 'pdf' : '';
+  const file = asks('legal') ? 'legal-pack' : asks('invoice') ? 'advance-invoice' : asks('final') ? 'final-invoice' : asks('pdf') ? 'pdf' : '';
   const from = String(req.query?.lang ?? u.searchParams.get('lang') ?? ''), known = /^(lv|en)$/.test(from); // ?lang = the language of the page the client came from
   const visitor = { lang: known ? from : /^lv\b/i.test(req.headers?.['accept-language'] || '') ? 'lv' : 'en' }; // only for pages that do not know the offer's language
   const access = /(?:^|;\s*)doc=([^;]*)/.exec(req.headers?.cookie || '')?.[1] || '', keep = (value, seconds) => res.setHeader('Set-Cookie', `doc=${value}; Path=/offers/${raw}; Max-Age=${seconds}; HttpOnly; Secure; SameSite=Lax`);
@@ -37,7 +37,7 @@ export default async function handler(req, res, deps = {}) {
       const b = ACCESS.test(access) ? await crmPdf(raw, file, deps.fetch, access) : 'locked';
       if (b !== 'locked') return b ? send(200, b, 'application/pdf') : send(404, gonePage('none', visitor));
       if (access) keep('', 0);
-      res.setHeader('Location', `/offers/${raw}?code=${file === 'legal-pack' ? 'legal' : 'invoice'}`); return send(302, '');
+      res.setHeader('Location', `/offers/${raw}?code=${{ 'legal-pack': 'legal', 'advance-invoice': 'invoice', 'final-invoice': 'final' }[file]}`); return send(302, '');
     }
     if (file) { const b = await crmPdf(raw, file, deps.fetch); return b ? send(200, b, 'application/pdf') : send(404, gonePage('none', visitor)); }
     const o = await crmOffer(raw, deps.fetch);

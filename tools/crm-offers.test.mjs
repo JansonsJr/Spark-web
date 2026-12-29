@@ -305,10 +305,12 @@ test('production: its three stages take the bar, the last one only once the boat
   for (const c of [null, 'other']) { const x = await get(c); assert.deepEqual([x.done.length, x.now, x.phone], [3, 'Ražošana', '4. no 5. Ražošana']); } // not told which: the stages of the deal stay
   const early = await ordered({ stage: 'in_production', production_stage: { code: 'hull_parts' }, ...SUMS, ...PAPERS }); assert.ok(early.all.includes('Samaksāts|0 €') && early.all.includes('Apmaksāt līdz')); // started without the advance
 });
-test('contract and advance invoice: opened through our server, only when the CRM has them', async () => {
-  const { web } = await ordered({ stage: 'documents_sent', ...SUMS, ...PAPERS }); assert.ok(web.includes('href="?legal=1"') && web.includes('href="?invoice=1"') && web.includes('AV-&lt;1&gt;') && !web.includes('/api/integration'));
+test('contract, advance and final invoice: opened through our server, only when the CRM has them', async () => {
+  const { web } = await ordered({ stage: 'documents_sent', ...SUMS, ...PAPERS }); assert.ok(web.includes('href="?legal=1"') && web.includes('href="?invoice=1"') && web.includes('AV-&lt;1&gt;') && !web.includes('/api/integration') && !web.includes('?final=1') && !web.includes('Gala rēķins'));
+  const last = await ordered({ stage: 'in_production', ...PAID, ...PAPERS, final_invoice_url: '/api/integration/v1/offers/x/final-invoice', final_invoice_number: 'AR-<2>', final_invoice_amount: 20624.45, final_invoice_due_at: '2027-02-20' });
+  assert.ok(last.web.includes('href="?final=1"') && last.web.includes('AR-&lt;2&gt;') && last.all.includes('Gala rēķins|20 624,45 €') && last.all.includes('Apmaksāt līdz|20.02.2027') && !last.web.includes('/api/integration'));
   const headers = { cookie: `x=1; doc=${ACCESS}` };
-  for (const [paper, path] of [['legal', 'legal-pack'], ['invoice', 'advance-invoice']]) {
+  for (const [paper, path] of [['legal', 'legal-pack'], ['invoice', 'advance-invoice'], ['final', 'final-invoice']]) {
     const r = await open(pdf(), { paper, headers }); assert.equal(r.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}/${path}`); assert.equal(r.calls[0][1].headers['x-documents-access'], ACCESS);
     assert.deepEqual([r.code, r.h['content-type'], r.h['cache-control']], [200, 'application/pdf', 'no-store']); assert.match(r.h['x-robots-tag'], /noindex/);
     assert.equal((await open(json({}, 404), { paper, headers })).code, 404); assert.equal((await open(json({}, 500), { paper, headers })).code, 503);
