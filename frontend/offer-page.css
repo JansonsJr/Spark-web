@@ -29,6 +29,7 @@ h2{font-size:48px;margin:8px 0 40px}
 .act{display:flex;flex-wrap:wrap;gap:16px;margin-top:40px}.act .btn{flex:1 1 40%}.gone .btn{flex:none}
 .btn{min-height:54px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;font:500 16px 'DM Sans',Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer;color:#231F20;border:1px solid #231F20;border-radius:0;background:linear-gradient(to bottom left,transparent 50%,#231F20 50% calc(50% + 1px),transparent calc(50% + 1px)) top right/12px 12px no-repeat border-box;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
 .btn:hover{background-color:#E9F1FF}.btn.p{background:#1770FF;border-color:#1770FF;color:#fff}.btn.p:hover{background:#498EFF;border-color:#498EFF}.btn.w{background:#fff;border-color:#fff}
+.r:has(.btn){align-items:center}.btn.s{min-height:44px;padding:0 16px;font-size:14px;white-space:nowrap}.btn.mail{display:flex;margin-top:16px}
 .btn:focus-visible{outline:2px solid #438CF5;outline-offset:-5px}
 .note{font-size:13px;color:#474747;margin-top:8px;min-height:20px;overflow-wrap:anywhere}
 .said{white-space:pre-line;overflow-wrap:anywhere;margin-top:24px}.said:empty{display:none}.said a{color:#1770FF}

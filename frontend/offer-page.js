@@ -51,7 +51,7 @@ const ask=$('ask');if(ask){
     if(error==='already_answered'||error==='not_published'){location.reload();return}
     if(!error)return true;
     // Not delivered: say so and let the client send the same words by e-mail.
-    const a=document.createElement('a');a.href=ask.dataset.mail+'&body='+encodeURIComponent(label+(comment?'\n\n'+comment:''));a.textContent=tr('Send by e-mail','Nosūtīt e-pastā');
+    const a=document.createElement('a');a.className='btn mail';a.href=ask.dataset.mail+'&body='+encodeURIComponent(label+(comment?'\n\n'+comment:''));a.textContent=tr('Send by e-mail','Nosūtīt e-pastā');
     note.textContent=tr('Your answer was not sent. Try again, or: ','Atbilde netika nosūtīta. Mēģiniet vēlreiz vai: ');note.append(a)};
   const more=$('more');if(more){$('again').addEventListener('click',()=>more.showModal());more.querySelector('[data-edit]').addEventListener('click',()=>more.close());$('morex').addEventListener('click',()=>more.close())} // one more change: ask first
   const hold=$('hold'),dlg=$('no');
