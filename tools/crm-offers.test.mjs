@@ -303,22 +303,26 @@ test('contract and advance invoice: opened through our server, only when the CRM
     assert.deepEqual([r.code, r.h['content-type'], r.h['cache-control']], [200, 'application/pdf', 'no-store']); assert.match(r.h['x-robots-tag'], /noindex/);
     assert.equal((await open(json({}, 404), { paper, headers })).code, 404); assert.equal((await open(json({}, 500), { paper, headers })).code, 503);
     for (const cookie of [undefined, 'doc=', 'doc=short', `doc=${ACCESS}%0d%0ax`]) { const n = await open(pdf(), { paper, headers: { cookie } }); assert.deepEqual([n.code, n.h.location, n.calls.length], [302, `/offers/${TOKEN}?code=${paper}`, 0]); } // no code yet: the CRM is not even asked
-    const old = await open(json({ code: 'code_required' }, 403), { paper, headers }); assert.deepEqual([old.code, old.h.location], [302, `/offers/${TOKEN}?code=${paper}`]); assert.match(old.h['set-cookie'], /^doc=; .*Max-Age=0/);
-    assert.equal((await open(json({ code: 'other' }, 403), { paper, headers })).code, 503); // our key is refused: not the client's fault
+    const old = await open(json({ error: 'code_required' }, 403), { paper, headers }); assert.deepEqual([old.code, old.h.location], [302, `/offers/${TOKEN}?code=${paper}`]); assert.match(old.h['set-cookie'], /^doc=; .*Max-Age=0/);
+    assert.equal((await open(json({ error: 'This key may not do that.', code: 'forbidden' }, 403), { paper, headers })).code, 503); // our key is refused: not the client's fault
   }
 });
 const ACCESS = 'Zz9'.repeat(16);
 test('the code for the papers: sent by the CRM, checked by the CRM, kept in a cookie scripts cannot read', async () => {
   const post = (body, answer) => open(answer, { method: 'POST', body });
-  const sent = await post({ event: 'code', locale: 'lv', to: 'evil@example.com' }, json({ sent: true, to: 'a***@e***.lv', expires_in: 600, code: '123456' }));
-  assert.equal(sent.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}/documents-code`); assert.deepEqual(JSON.parse(sent.calls[0][1].body), { locale: 'lv' }); assert.deepEqual([sent.code, sent.body], [200, { ok: true, to: 'a***@e***.lv' }]);
-  const ok = await post({ event: 'unlock', code: ' 123456 ' }, json({ access: ACCESS, expires_in: 86400 }));
+  const sent = await post({ event: 'code', email: ' anna@example.com ', x: 1 }, json({ sent: true, code_minutes: 10, code: '123456' }));
+  assert.equal(sent.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}/documents-code`); assert.deepEqual(JSON.parse(sent.calls[0][1].body), { email: 'anna@example.com' }); assert.deepEqual([sent.code, sent.body], [200, { ok: true, minutes: 10 }]);
+  const until = s => new Date(Date.now() + s * 1000).toISOString();
+  const ok = await post({ event: 'unlock', code: ' 123456 ' }, json({ access: ACCESS, expires_at: until(86400) }));
   assert.equal(ok.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}/documents-access`); assert.deepEqual([ok.code, ok.body], [200, { ok: true }]);
-  assert.equal(ok.h['set-cookie'], `doc=${ACCESS}; Path=/offers/${TOKEN}; Max-Age=86400; HttpOnly; Secure; SameSite=Lax`);
-  for (const code of ['wrong_code', 'expired_code', 'too_many']) { const r = await post({ event: 'unlock', code: '000000' }, json({ code, retry_after: 90 }, 409)); assert.deepEqual([r.code, r.body.error, r.h['set-cookie']], [409, code, undefined]); }
+  const [, age] = /^doc=[A-Za-z0-9]{48}; Path=\/offers\/[A-Za-z0-9]{40}; Max-Age=(\d+); HttpOnly; Secure; SameSite=Lax$/.exec(ok.h['set-cookie']); assert.ok(age > 86300 && age <= 86400);
+  for (const [status, body, code, error] of [[422, { error: 'invalid_code' }, 409, 'wrong_code'], [429, { error: 'too_many_attempts' }, 409, 'locked'], [429, { message: 'Too Many Attempts.' }, 409, 'too_many']]) { const r = await post({ event: 'unlock', code: '000000' }, json(body, status)); assert.deepEqual([r.code, r.body.error, r.h['set-cookie']], [code, error, undefined]); }
+  assert.deepEqual((await post({ event: 'code', email: 'a@example.com' }, json({ message: 'Too Many Attempts.' }, 429))).body, { error: 'too_many' }); assert.deepEqual((await post({ event: 'code', email: 'a@example.com' }, json({ message: 'x', errors: {} }, 422))).body, { error: 'bad_email' });
   for (const code of ['12345', 'abcdef', '', 123456, null]) { const r = await post({ event: 'unlock', code }, json({})); assert.deepEqual([r.code, r.calls.length], [400, 0]); }
-  for (const [b, x] of [[{ event: 'unlock', code: '123456' }, { access: 'a; Domain=evil', expires_in: 5 }], [{ event: 'code' }, {}]]) assert.equal((await post(b, json(x))).code, 503);
-  assert.equal((await post({ event: 'code' }, () => new Response('<html>', { status: 404, headers: { 'content-type': 'text/html' } }))).code, 503); // a CRM that has no codes yet
+  for (const email of ['', 'anna', 'a b@example.com', 5, null, 'a'.repeat(160) + '@example.com']) { const r = await post({ event: 'code', email }, json({ sent: true })); assert.deepEqual([r.code, r.body.error, r.calls.length], [400, 'bad_email', 0]); }
+  for (const [b, x] of [[{ event: 'unlock', code: '123456' }, { access: 'a; Domain=evil', expires_at: until(99) }], [{ event: 'unlock', code: '123456' }, { access: ACCESS, expires_at: 'x' }], [{ event: 'unlock', code: '123456' }, { access: ACCESS, expires_at: until(-5) }], [{ event: 'code', email: 'a@example.com' }, {}]]) assert.equal((await post(b, json(x))).code, 503);
+  assert.equal((await post({ event: 'code', email: 'a@example.com' }, () => new Response('<html>', { status: 404, headers: { 'content-type': 'text/html' } }))).code, 503); // a CRM that has no codes yet
+  assert.equal((await post({ event: 'comment', comment: 'x', revision: 1 }, json({}, 422))).code, 503); // other answers: as before
   const page = async headers => (await open(json(offer({ status: 'accepted', order: { stage: 'documents_sent', ...SUMS, ...PAPERS } })), { headers })).body;
   assert.ok((await page({})).includes('id="docs"') && (await page({})).includes('data-doc') && !(await page({ cookie: `doc=${ACCESS}` })).includes(ACCESS));
   assert.ok(!(await open(json(offer({ status: 'accepted' })))).body.includes('id="docs"')); // no papers, no window

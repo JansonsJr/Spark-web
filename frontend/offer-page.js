@@ -79,13 +79,16 @@ const ask=$('ask');if(ask){
 const docs=$('docs');if(docs){
   const note=$('docsn'),box=$('docsi'),go=$('docss'),again=$('docsa'),ready=()=>!$('docsc').hidden;let paper='';
   const post=async b=>{try{const r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});return await r.json()}catch{return{error:'unavailable'}}};
-  const why=e=>e==='wrong_code'?tr('The code is not right. Check it and try again.','Kods nav pareizs. Pārbaudiet to un mēģiniet vēlreiz.'):e==='expired_code'?tr('The code is no longer valid. Send a new one.','Kods vairs neder. Nosūtiet jaunu.'):e==='too_many'?tr('Too many tries. Please wait a while and try again.','Pārāk daudz mēģinājumu. Lūdzu, brīdi uzgaidiet un mēģiniet vēlreiz.'):tr('It did not work. Try again, or contact SPARK.','Neizdevās. Mēģiniet vēlreiz vai sazinieties ar SPARK.');
+  const why=e=>e==='wrong_code'?tr('The code is not right or is no longer valid. Check it or ask for a new one.','Kods nav pareizs vai vairs neder. Pārbaudiet to vai pieprasiet jaunu.'):e==='bad_email'?tr('Check the e-mail address.','Pārbaudiet e-pasta adresi.'):e==='locked'?tr('Too many wrong codes. Ask for a new one.','Pārāk daudz nepareizu kodu. Pieprasiet jaunu.'):e==='too_many'?tr('Too many tries. Please wait 10 minutes and try again.','Pārāk daudz mēģinājumu. Lūdzu, uzgaidiet 10 minūtes un mēģiniet vēlreiz.'):tr('It did not work. Try again, or contact SPARK.','Neizdevās. Mēģiniet vēlreiz vai sazinieties ar SPARK.');
+  const mailBox=$('docsm'),first=$('docst').textContent,send=go.textContent;
   const busy=on=>{go.disabled=again.disabled=on};
-  const ask1=p=>{paper=p;note.textContent='';docs.showModal();(ready()?box:go).focus()};
-  const mail=async()=>{busy(true);note.textContent='';const r=await post({event:'code',locale:lv?'lv':'en'});busy(false);if(!r.ok){note.textContent=why(r.error);return}
-    $('docst').textContent=tr('We sent a code to ','Kodu nosūtījām uz ')+(r.to||tr('your e-mail','jūsu e-pastu'))+tr('. It is valid for 10 minutes.','. Tas derīgs 10 minūtes.');$('docsc').hidden=again.hidden=false;go.textContent=tr('Open','Atvērt');box.value='';box.focus()};
+  const step=code=>{$('docse').hidden=code;$('docsc').hidden=again.hidden=!code;go.textContent=code?tr('Open','Atvērt'):send;note.textContent='';if(!code)$('docst').textContent=first;(code?box:mailBox).focus()};
+  const ask1=p=>{paper=p;note.textContent='';docs.showModal();(ready()?box:mailBox).focus()};
+  // The CRM does not say whether the address is right, so the page does not claim that a letter went out.
+  const mail=async()=>{busy(true);note.textContent='';const r=await post({event:'code',email:mailBox.value});busy(false);if(!r.ok){note.textContent=why(r.error);return}
+    $('docst').textContent=tr('If this is the address where you received the documents, the code is on its way. It is valid for '+r.minutes+' minutes.','Ja uz šo adresi saņēmāt dokumentus, kods ir ceļā. Tas derīgs '+r.minutes+' minūtes.');box.value='';step(true)};
   document.querySelectorAll('[data-doc]').forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();ask1(a.getAttribute('href'))}));
-  again.addEventListener('click',mail);$('docsx').addEventListener('click',()=>docs.close());
+  again.addEventListener('click',()=>step(false));$('docsx').addEventListener('click',()=>docs.close());
   $('docsf').addEventListener('submit',async ev=>{ev.preventDefault();if(!ready())return mail();
     const code=box.value.replace(/\D/g,'');if(code.length!==6){note.textContent=tr('The code has 6 digits.','Kodā ir 6 cipari.');box.focus();return}
     busy(true);note.textContent='';const r=await post({event:'unlock',code});busy(false);if(!r.ok){note.textContent=why(r.error);box.select();return}
