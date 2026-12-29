@@ -75,6 +75,32 @@ const ask=$('ask');if(ask){
     $('noy').addEventListener('click',async()=>{if(await send('rejected',$('nosay').value.trim(),name,$('noy'),$('non'))){dlg.close();answered(tr('Thank you. SPARK has received your answer.','Paldies. SPARK ir saņēmis jūsu atbildi.'))}});
   }
 }
+// Contract and advance invoice: a code from the client's e-mail opens them on this device. The CRM sends and checks it, the access is in a cookie this script cannot read.
+const docs=$('docs');if(docs){
+  const note=$('docsn'),box=$('docsi'),go=$('docss'),again=$('docsa'),ready=()=>!$('docsc').hidden;let paper='';
+  const post=async b=>{try{const r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});return await r.json()}catch{return{error:'unavailable'}}};
+  const why=e=>e==='wrong_code'?tr('The code is not right or is no longer valid. Check it or ask for a new one.','Kods nav pareizs vai vairs neder. Pārbaudiet to vai pieprasiet jaunu.'):e==='wrong_email'?tr('This is not the address SPARK sent the documents to. Check it and try again.','Šī nav adrese, uz kuru SPARK nosūtīja dokumentus. Pārbaudiet to un mēģiniet vēlreiz.'):e==='bad_email'?tr('Check the e-mail address.','Pārbaudiet e-pasta adresi.'):e==='locked'?tr('Too many wrong codes. Ask for a new one.','Pārāk daudz nepareizu kodu. Pieprasiet jaunu.'):e==='too_many'?tr('Too many tries. Please wait 10 minutes and try again.','Pārāk daudz mēģinājumu. Lūdzu, uzgaidiet 10 minūtes un mēģiniet vēlreiz.'):tr('It did not work. Try again, or contact SPARK.','Neizdevās. Mēģiniet vēlreiz vai sazinieties ar SPARK.');
+  const mailBox=$('docsm'),first=$('docst').textContent,send=go.textContent;
+  const busy=on=>{go.disabled=again.disabled=on};
+  const step=code=>{$('docse').hidden=code;$('docsc').hidden=$('docsw').hidden=again.hidden=!code;go.textContent=code?tr('Open','Atvērt'):send;note.textContent='';if(!code)$('docst').textContent=first;(code?box:mailBox).focus()};
+  const ask1=p=>{paper=p;note.textContent='';docs.showModal();(ready()?box:mailBox).focus()};
+  // A wrong address is said openly (Jansons 2026-12-29). An older CRM answers the same for every address, so the text below stays careful.
+  const mail=async()=>{busy(true);note.textContent='';const r=await post({event:'code',email:mailBox.value});busy(false);if(!r.ok){note.textContent=why(r.error);mailBox.select();return}
+    $('docst').textContent=tr('The code comes only if SPARK sent the documents to '+mailBox.value.trim()+'. It is valid for '+r.minutes+' minutes.','Kods pienāks tikai tad, ja SPARK dokumentus nosūtīja uz '+mailBox.value.trim()+'. Tas derīgs '+r.minutes+' minūtes.');box.value='';step(true)};
+  document.querySelectorAll('[data-doc]').forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();ask1(a.getAttribute('href'))}));
+  again.addEventListener('click',()=>step(false));$('docsx').addEventListener('click',()=>docs.close());
+  $('docsf').addEventListener('submit',async ev=>{ev.preventDefault();if(!ready())return mail();
+    const code=box.value.replace(/\D/g,'');if(code.length!==6){note.textContent=tr('The code has 6 digits.','Kodā ir 6 cipari.');box.focus();return}
+    busy(true);note.textContent='';const r=await post({event:'unlock',code});busy(false);if(!r.ok){note.textContent=why(r.error);box.select();return}
+    location.assign(paper)}); // same tab: a new one opened after waiting for the CRM is blocked by browsers
+  const want=/[?&]code=(legal|invoice|final)\b/.exec(location.search);if(want){history.replaceState(null,'',location.pathname);ask1('?'+want[1]+'=1')}
+  addEventListener('pageshow',e=>{if(e.persisted)location.reload()}); // back from the paper: the page then knows that this device may open them
+}
+// The client approves the papers they have opened. The page is drawn again with the time the CRM recorded.
+$('okdocs')?.addEventListener('click',async()=>{const b=$('okdocs'),note=$('okn');b.disabled=true;note.textContent='';
+  let error='unavailable';try{const r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'documents_approved',revision:+b.dataset.revision})});error=r.ok?'':(await r.json()).error}catch{}
+  if(!error||error==='stale_revision'||error==='code_required'){location.reload();return}
+  b.disabled=false;note.textContent=tr('It did not work. Try again, or contact SPARK.','Neizdevās. Mēģiniet vēlreiz vai sazinieties ar SPARK.')});
 // "Viewed": once per version in a tab, only from a visible page in a real browser. The seller's own look, …?preview, does not count.
 const rev=document.querySelector('[data-seen]')?.dataset.seen;if(rev&&!/[?&]preview\b/.test(location.search)){
   const k='spark-offer-seen:'+location.pathname+':'+rev;let seen=false;try{seen=sessionStorage.getItem(k)}catch{}

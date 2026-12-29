@@ -12,10 +12,10 @@ const offer = (x = {}) => ({ number: 'P-2026-001', revision: 2, status: 'updated
   net: 31556, vat_rate: 21, vat: 6626.76, gross: 38182.76, note: 'Pirmā rinda\n<i>otrā</i>', pdf_url: 'https://evil.example/x', ...x });
 const json = (b, status = 200) => () => new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } });
 const env = (url = 'https://crm.example', key = KEY) => { for (const [k, v] of [['CRM_URL', url], ['CRM_KEY', key]]) v ? process.env[k] = v : delete process.env[k]; };
-async function open(answer, { id = TOKEN, pdf, method = 'GET', headers = {}, body } = {}) {
+async function open(answer, { id = TOKEN, pdf, paper, method = 'GET', headers = {}, body } = {}) {
   const calls = [], r = { h: {}, code: 0, setHeader(k, v) { this.h[k.toLowerCase()] = v; }, status(c) { this.code = c; return this; }, send(b) { this.body = b; return this; }, json(b) { this.body = b; return this; } };
   const log = console.error; console.error = () => {};
-  try { await page({ method, body, url: `/api/offer?id=${id}${pdf ? '&pdf=1' : ''}`, headers }, r, { now, fetch: async (u, i) => { calls.push([String(u), i]); return answer(); } }); } finally { console.error = log; }
+  try { await page({ method, body, url: `/api/offer?id=${id}${pdf ? '&pdf=1' : ''}${paper ? `&${paper}=1` : ''}`, headers }, r, { now, fetch: async (u, i) => { calls.push([String(u), i]); return answer(); } }); } finally { console.error = log; }
   return { ...r, calls };
 }
 env();
@@ -45,6 +45,11 @@ test('shows revision and update date in Riga time', async () => {
 test('pictures follow the build', async () => {
   const { body } = await open(json(offer()));
   assert.ok(body.includes('st330-daugava-blue-dark-grey-cover.webp') && body.includes('st330-wheels-config') && !body.includes('st330-net-config'));
+});
+test('the logo leads to the home page in the page language, in every state', async () => {
+  const lv = '<a href="/lv/"><img src="/media/spark-logo', en = '<a href="/"><img src="/media/spark-logo';
+  for (const x of [{}, { status: 'accepted' }, { status: 'rejected' }, { status: 'requested' }]) { assert.ok((await open(json(offer(x)))).body.includes(lv)); assert.ok((await open(json(offer({ ...x, locale: 'en' })))).body.includes(en)); }
+  for (const status of [404, 500]) { assert.ok((await open(json({}, status))).body.includes(en)); assert.ok((await open(json({}, status), { headers: { 'accept-language': 'lv' } })).body.includes(lv)); }
 });
 test('language follows the CRM; without it the page is Latvian like the CRM line texts', async () => {
   assert.ok((await open(json(offer()))).body.includes('<html lang="lv">'));
@@ -268,41 +273,91 @@ test('one more change: the client is asked first, with the time of the last one'
   for (const history of [undefined, [w, { kind: 'revised', revision: 3, at: '2026-12-22T09:55:00Z', net: 1 }], [{ ...w, kind: 'comment', comment: 'x' }]]) assert.deepEqual(await get({ history }), { button: false, edits: 1, box: null }); // never changed, or SPARK has already answered
   assert.equal((await get({ history: [w], status: 'accepted' })).box, null);
 });
-test('after "I want to order" the link says the configuration is confirmed and what comes next', async () => {
-  const get = async x => (await open(json(offer(x)))).body, steps = b => [...b.slice(b.indexOf('<ol class="steps"'), b.indexOf('</ol>')).matchAll(/<li([^>]*)>(?:<[^>]+>)*([^<]+)/g)].map(m => [m[1].trim(), m[2]]);
-  const lv = await get({ status: 'accepted' });
-  assert.ok(lv.includes('Paldies! Jūsu konfigurācija ir apstiprināta.') && lv.includes('Saistošs ir tikai līgums'));
-  assert.deepEqual(steps(lv).map(x => x[0]), ['class="done"', 'aria-current="step"', '', '', '']);
-  assert.equal(steps(lv)[1][1], 'Dokumenti');
-  assert.ok(/<div class="meta">.*Konfigurācija apstiprināta/.test(lv));
-  assert.ok((await get({ status: 'accepted', locale: 'en' })).includes('Thank you! Your configuration is confirmed.'));
-  for (const status of ['online', 'updated', 'rejected', 'requested']) assert.ok(!(await get({ status })).includes('class="steps"'), status);
-  for (const w of [/\baccept/i, /pieņem/i]) assert.ok(!w.test(lv.replace(/data-[^>]*|<script[^]*$/g, '')));
+// The order view: the bar on top (finished stages, the current one, the phone line) and the text beside the boat.
+const text = b => b.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|').replace(/\u00a0/g, ' ');
+const ordered = async (order, x) => { const b = (await open(json(offer({ status: 'accepted', order, ...x })))).body, web = b.slice(0, b.indexOf('<div class="doc"')), bar = web.slice(web.indexOf('<div class="bar">'), web.indexOf('</section>', web.indexOf('<div class="bar">')));
+  return { web, all: text(web), done: [...bar.matchAll(/<li class="done">([^<]+)/g)].map(m => m[1]), now: bar.match(/<li aria-current="step">([^<]+)/)?.[1], phone: text(bar.slice(bar.indexOf('<p>'))).replace(/\|/g, '') }; };
+const SUMS = { vat_included: true, total: 41248.9, advance: 20624.45, paid: 0, remaining: 41248.9 }, PAID = { ...SUMS, paid: 20624.45, remaining: 20624.45 };
+const PAPERS = { legal_pack_url: '/api/integration/v1/offers/x/legal-pack', advance_invoice_url: '/api/integration/v1/offers/x/advance-invoice', advance_invoice_number: 'AV-<1>', advance_due_at: '2027-01-11' };
+test('after "I want to order": no cover, the stages on top, configuration confirmed and what comes next', async () => {
+  for (const order of [undefined, null, 'x', {}, { stage: 'something_new' }]) { const r = await ordered(order);
+    assert.ok(!r.web.includes('class="cover"') && r.all.includes('Paldies! Jūsu konfigurācija ir apstiprināta.') && r.all.includes('Saistošs ir tikai līgums') && r.all.includes('SPARK sazināsies ar jums'));
+    assert.deepEqual([r.done, r.now, r.phone], [['Konfigurācija apstiprināta'], 'Dokumenti', '2. no 5. Dokumenti']); assert.ok(!r.web.includes('?legal=1') && !r.web.includes('?invoice=1') && !r.all.includes('Maksājumi')); }
+  assert.ok((await ordered(null, { locale: 'en' })).all.includes('Thank you! Your configuration is confirmed.'));
+  const b = (await open(json(offer({ status: 'accepted' })))).body; assert.ok(b.includes('class="page dark"')); // the PDF keeps its cover
+  for (const status of ['online', 'updated', 'rejected', 'requested']) { const b = (await open(json(offer({ status })))).body; assert.ok(b.includes('class="cover"') && !b.includes('class="bar"'), status); }
+  for (const w of [/\baccept/i, /pieņem/i]) assert.ok(!w.test((await ordered(null)).web.replace(/data-[^>]*/g, '')));
 });
-const ORDER = { advance: 20624.45, paid: 0, remaining: 41248.9 };
-test('the order stages of the CRM move the steps', async () => {
-  const get = async (order, x) => { const b = (await open(json(offer({ status: 'accepted', order, ...x })))).body, l = b.slice(b.indexOf('<div class="next">'), b.indexOf('</ol>')); return { b, done: l.match(/<li class="done"><b>[^<]+/g)?.map(z => z.split('<b>')[1]) || [], now: l.match(/aria-current="step"><b>([^<]+)/)?.[1], text: l.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|').replace(/\u00a0/g, ' ') }; };
-  const doc = await get({ stage: 'documents_preparing', ...ORDER }); assert.deepEqual([doc.done.length, doc.now], [1, 'Dokumenti']); assert.ok(doc.text.includes('SPARK gatavo dokumentus') && !doc.text.includes('20 624'));
-  const sent = await get({ stage: 'documents_sent', ...ORDER }); assert.deepEqual([sent.done.length, sent.now], [2, 'Avanss']); assert.ok(sent.text.includes('Avansa summa: 20 624,45 €') && sent.text.includes('Saistošs ir tikai līgums'));
-  const paid = await get({ stage: 'advance_paid', advance: 20624.45, paid: 20624.45, remaining: 20624.45 }); assert.deepEqual([paid.done.length, paid.now], [3, 'Ražošana']);
-  assert.ok(paid.text.includes('Samaksāts 20 624,45 €, atlikums 20 624,45 €') && paid.text.includes('Avanss ir saņemts') && !paid.text.includes('Tas vēl nav saistošs'));
-  const ready = await get({ stage: 'ready', production_stage: { code: 'handover_prep' } }); assert.deepEqual([ready.done.length, ready.now], [5, 'Ražošana']); assert.ok(ready.b.includes('aria-current="true"><b>Sagatavošana nodošanai') && ready.text.includes('Jūsu laiva ir uzbūvēta') && !ready.text.includes('garākie')); // the CRM sends handover_prep only once the boat is in the warehouse = ready
-  const early = await get({ stage: 'in_production', advance: 20624.45, paid: 0, remaining: 41248.9 }); assert.ok(!early.done.includes('Avanss') && early.text.includes('Avansa summa: 20 624,45 €')); // started without the advance: never shown as paid
-  const vat = await get({ stage: 'advance_paid', vat_included: true, advance: 20624.45, paid: 20624.45, remaining: 20624.45 }); assert.ok(vat.text.includes('atlikums 20 624,45 € (ar PVN)'));
-  assert.ok((await get({ stage: 'documents_sent', vat_included: true, ...ORDER })).text.includes('20 624,45 € (ar PVN)'));
-  const given = await get({ stage: 'delivered' }); assert.deepEqual([given.done.length, given.now], [5, undefined]);
-  const over = (await get({ stage: 'delivered', advance: 20624.45, paid: 20624.45, remaining: 20624.45 })).text; assert.ok(!over.includes('atlikums') && !over.includes('Kas notiks tālāk')); // the CRM does not record the final payment
-  for (const order of [null, 'x', {}, { stage: 'something_new' }]) { const r = await get(order); assert.deepEqual([r.done.length, r.now], [1, 'Dokumenti']); }
-  assert.ok((await get({ stage: 'documents_sent' })).text.includes('Summa ir norādīta dokumentos')); // no amounts from the CRM
+test('the order stages of the CRM move the bar', async () => {
+  const doc = await ordered({ stage: 'documents_preparing', ...SUMS, advance: null }); assert.equal(doc.now, 'Dokumenti'); assert.ok(doc.all.includes('SPARK gatavo dokumentus'));
+  const sent = await ordered({ stage: 'documents_sent', ...SUMS, ...PAPERS }); assert.deepEqual([sent.done.length, sent.now], [2, 'Avanss']);
+  assert.ok(sent.all.includes('Avanss (ar PVN)|20 624,45 €|') && sent.all.includes('Apmaksāt līdz|11.01.2027') && sent.all.includes('Saistošs ir tikai līgums'));
+  const paid = await ordered({ stage: 'advance_paid', ...PAID, ...PAPERS }); assert.deepEqual([paid.done.length, paid.now], [3, 'Ražošana']);
+  assert.ok(paid.all.includes('Samaksāts|20 624,45 €') && paid.all.includes('Atlikums|20 624,45 €') && !paid.all.includes('Apmaksāt līdz') && !paid.all.includes('Tas vēl nav saistošs'));
+  const given = await ordered({ stage: 'delivered', ...PAID }); assert.deepEqual([given.done.length, given.now, given.phone], [5, undefined, '']);
+  assert.ok(given.all.includes('Jūsu laiva ir nodota') && !given.all.includes('Atlikums')); // the CRM does not record the final payment
+  assert.ok((await ordered({ stage: 'delivered', ...PAID, paid: 41248.9, remaining: 0 })).all.includes('Atlikums|0 €'));
 });
-test('production: three stages, the last one only when the CRM says so', async () => {
-  const get = async (code, x) => { const b = (await open(json(offer({ status: 'accepted', order: { stage: 'in_production', production_stage: code && { code, at: '2026-12-28T10:00:00Z' } }, ...x })))).body, u = b.slice(b.indexOf('<ul class="steps"'), b.indexOf('</ul>', b.indexOf('<ul class="steps"'))); return { b, list: [...u.matchAll(/<li([^>]*)><b>([^<]+)/g)].map(m => [m[1].trim(), m[2]]) }; };
-  assert.deepEqual((await get('assembly')).list, [['class="done"', 'Korpuss un detaļas'], ['aria-current="true"', 'Montāža'], ['', 'Sagatavošana nodošanai']]);
-  assert.deepEqual((await get('handover_prep', { locale: 'en' })).list, [['class="done"', 'Hull and parts'], ['class="done"', 'Assembly'], ['aria-current="true"', 'Preparing for handover']]);
-  for (const c of [null, 'other']) assert.deepEqual((await get(c)).list.map(x => x[0]), ['', '', '']);
-  assert.ok((await get('hull_parts')).b.includes('Pirmie divi posmi ir garākie'));
+test('production: its three stages take the bar, the last one only once the boat is in the warehouse', async () => {
+  const get = (code, stage = 'in_production', x) => ordered({ stage, production_stage: code && { code, at: '2026-12-28T10:00:00Z' }, ...PAID }, x);
+  const a = await get('assembly'); assert.deepEqual([a.done, a.now, a.phone], [['Korpuss un detaļas'], 'Montāža', 'Ražošana, 2. no 3. Montāža']); assert.ok(a.all.includes('Jūsu laiva ir ražošanā'));
+  const r = await get('handover_prep', 'ready', { locale: 'en' }); assert.deepEqual([r.done, r.now], [['Hull and parts', 'Assembly'], 'Preparing for handover']); assert.ok(r.all.includes('Your boat is built'));
+  for (const c of [null, 'other']) { const x = await get(c); assert.deepEqual([x.done.length, x.now, x.phone], [3, 'Ražošana', '4. no 5. Ražošana']); } // not told which: the stages of the deal stay
+  const early = await ordered({ stage: 'in_production', production_stage: { code: 'hull_parts' }, ...SUMS, ...PAPERS }); assert.ok(early.all.includes('Samaksāts|0 €') && early.all.includes('Apmaksāt līdz')); // started without the advance
+});
+test('contract, advance and final invoice: opened through our server, only when the CRM has them', async () => {
+  const { web } = await ordered({ stage: 'documents_sent', ...SUMS, ...PAPERS }); assert.ok(web.includes('href="?legal=1"') && web.includes('href="?invoice=1"') && web.includes('AV-&lt;1&gt;') && !web.includes('/api/integration') && !web.includes('?final=1') && !web.includes('Gala rēķins'));
+  const last = await ordered({ stage: 'in_production', ...PAID, ...PAPERS, final_invoice_url: '/api/integration/v1/offers/x/final-invoice', final_invoice_number: 'AR-<2>', final_invoice_amount: 20624.45, final_invoice_due_at: '2027-02-20' });
+  assert.ok(last.web.includes('href="?final=1"') && last.web.includes('AR-&lt;2&gt;') && last.all.includes('Gala rēķins|20 624,45 €') && last.all.includes('Apmaksāt līdz|20.02.2027') && !last.web.includes('/api/integration'));
+  const headers = { cookie: `x=1; doc=${ACCESS}` };
+  for (const [paper, path] of [['legal', 'legal-pack'], ['invoice', 'advance-invoice'], ['final', 'final-invoice']]) {
+    const r = await open(pdf(), { paper, headers }); assert.equal(r.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}/${path}`); assert.equal(r.calls[0][1].headers['x-documents-access'], ACCESS);
+    assert.deepEqual([r.code, r.h['content-type'], r.h['cache-control']], [200, 'application/pdf', 'no-store']); assert.match(r.h['x-robots-tag'], /noindex/);
+    assert.equal((await open(json({}, 404), { paper, headers })).code, 404); assert.equal((await open(json({}, 500), { paper, headers })).code, 503);
+    for (const cookie of [undefined, 'doc=', 'doc=short', `doc=${ACCESS}%0d%0ax`]) { const n = await open(pdf(), { paper, headers: { cookie } }); assert.deepEqual([n.code, n.h.location, n.calls.length], [302, `/offers/${TOKEN}?code=${paper}`, 0]); } // no code yet: the CRM is not even asked
+    const old = await open(json({ error: 'code_required' }, 403), { paper, headers }); assert.deepEqual([old.code, old.h.location], [302, `/offers/${TOKEN}?code=${paper}`]); assert.match(old.h['set-cookie'], /^doc=; .*Max-Age=0/);
+    assert.equal((await open(json({ error: 'This key may not do that.', code: 'forbidden' }, 403), { paper, headers })).code, 503); // our key is refused: not the client's fault
+  }
+});
+const ACCESS = 'Zz9'.repeat(16);
+test('the code for the papers: sent by the CRM, checked by the CRM, kept in a cookie scripts cannot read', async () => {
+  const post = (body, answer) => open(answer, { method: 'POST', body });
+  const sent = await post({ event: 'code', email: ' anna@example.com ', x: 1 }, json({ sent: true, code_minutes: 10, code: '123456' }));
+  assert.equal(sent.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}/documents-code`); assert.deepEqual(JSON.parse(sent.calls[0][1].body), { email: 'anna@example.com' }); assert.deepEqual([sent.code, sent.body], [200, { ok: true, minutes: 10 }]);
+  const until = s => new Date(Date.now() + s * 1000).toISOString();
+  const ok = await post({ event: 'unlock', code: ' 123456 ' }, json({ access: ACCESS, expires_at: until(86400) }));
+  assert.equal(ok.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}/documents-access`); assert.deepEqual([ok.code, ok.body], [200, { ok: true }]);
+  const [, age] = /^doc=[A-Za-z0-9]{48}; Path=\/offers\/[A-Za-z0-9]{40}; Max-Age=(\d+); HttpOnly; Secure; SameSite=Lax$/.exec(ok.h['set-cookie']); assert.ok(age > 86300 && age <= 86400);
+  for (const [status, body, code, error] of [[422, { error: 'invalid_code' }, 409, 'wrong_code'], [429, { error: 'too_many_attempts' }, 409, 'locked'], [429, { message: 'Too Many Attempts.' }, 409, 'too_many']]) { const r = await post({ event: 'unlock', code: '000000' }, json(body, status)); assert.deepEqual([r.code, r.body.error, r.h['set-cookie']], [code, error, undefined]); }
+  assert.deepEqual((await post({ event: 'code', email: 'a@example.com' }, json({ message: 'Too Many Attempts.' }, 429))).body, { error: 'too_many' }); assert.deepEqual((await post({ event: 'code', email: 'a@example.com' }, json({ message: 'x', errors: {} }, 422))).body, { error: 'bad_email' });
+  assert.deepEqual((await post({ event: 'code', email: 'a@example.com' }, json({ error: 'wrong_email', email: 'anna@example.com' }, 422))).body, { error: 'wrong_email' }); // said openly (Jansons 2026-12-29), never with the right address
+  for (const code of ['12345', 'abcdef', '', 123456, null]) { const r = await post({ event: 'unlock', code }, json({})); assert.deepEqual([r.code, r.calls.length], [400, 0]); }
+  for (const email of ['', 'anna', 'a b@example.com', 5, null, 'a'.repeat(160) + '@example.com']) { const r = await post({ event: 'code', email }, json({ sent: true })); assert.deepEqual([r.code, r.body.error, r.calls.length], [400, 'bad_email', 0]); }
+  for (const [b, x] of [[{ event: 'unlock', code: '123456' }, { access: 'a; Domain=evil', expires_at: until(99) }], [{ event: 'unlock', code: '123456' }, { access: ACCESS, expires_at: 'x' }], [{ event: 'unlock', code: '123456' }, { access: ACCESS, expires_at: until(-5) }], [{ event: 'code', email: 'a@example.com' }, {}]]) assert.equal((await post(b, json(x))).code, 503);
+  assert.equal((await post({ event: 'code', email: 'a@example.com' }, () => new Response('<html>', { status: 404, headers: { 'content-type': 'text/html' } }))).code, 503); // a CRM that has no codes yet
+  assert.equal((await post({ event: 'comment', comment: 'x', revision: 1 }, json({}, 422))).code, 503); // other answers: as before
+  const page = async headers => (await open(json(offer({ status: 'accepted', order: { stage: 'documents_sent', ...SUMS, ...PAPERS } })), { headers })).body;
+  assert.ok((await page({})).includes('id="docs"') && (await page({})).includes('data-doc') && !(await page({ cookie: `doc=${ACCESS}` })).includes(ACCESS));
+  assert.match(await page({}), /<p class="note" id="docsw" hidden>Kods nav pienācis\?.*„Jauns kods”.*<a href="mailto:/); // what to do when no letter comes: the page never says whether the address was right
+  assert.ok(!(await open(json(offer({ status: 'accepted' })))).body.includes('id="docs"')); // no papers, no window
+});
+test('the client approves the papers: only with the access of the code, and the page then shows when', async () => {
+  const cookie = `doc=${ACCESS}`, post = (body, answer, headers = { cookie }) => open(answer, { method: 'POST', body, headers }), yes = { event: 'documents_approved', revision: 2 };
+  const ok = await post(yes, json({ ok: true, approved_at: '2026-12-29T10:00:00Z' }));
+  assert.equal(ok.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}/documents-approval`); assert.deepEqual(JSON.parse(ok.calls[0][1].body), { revision: 2 }); assert.equal(ok.calls[0][1].headers['x-documents-access'], ACCESS);
+  assert.deepEqual([ok.code, ok.body, ok.h['set-cookie']], [200, { ok: true }, undefined]);
+  for (const headers of [{}, { cookie: 'doc=short' }]) { const r = await post(yes, json({ ok: true }), headers); assert.deepEqual([r.code, r.body.error, r.calls.length], [409, 'code_required', 0]); }
+  for (const revision of [0, '2', null]) { const r = await post({ ...yes, revision }, json({ ok: true })); assert.deepEqual([r.code, r.calls.length], [400, 0]); }
+  const old = await post(yes, json({ error: 'code_required' }, 403)); assert.deepEqual([old.code, old.body.error], [409, 'code_required']); assert.match(old.h['set-cookie'], /^doc=; .*Max-Age=0/);
+  assert.deepEqual((await post(yes, json({ code: 'stale_revision' }, 409))).body, { error: 'stale_revision' }); assert.equal((await post(yes, json({}, 404))).code, 404);
+  for (const [x, status] of [[{}, 200], [{ code: 'forbidden' }, 403], [{}, 500]]) assert.equal((await post(yes, json(x, status))).code, 503);
+  const page = async (order, headers = { cookie }) => (await open(json(offer({ status: 'accepted', order: { stage: 'documents_sent', ...SUMS, ...PAPERS, ...order } })), { headers })).body;
+  assert.match(await page({ documents_approved_at: null }), /id="okdocs" data-revision="\d+">Apstiprinu dokumentus/);
+  const locked = await page({ documents_approved_at: null }, {}); assert.ok(!locked.includes('id="okdocs"') && locked.includes('kad būsiet tos atvēruši'));
+  const done = await page({ documents_approved_at: '2026-12-28T10:00:00Z' }); assert.ok(!done.includes('id="okdocs"') && /Dokumenti apstiprināti<\/span><span>[^<]*12:00/.test(done));
+  for (const x of [{}, { documents_approved_at: null, legal_pack_url: null }, { documents_approved_at: 'x' }]) assert.ok(!(await page(x)).includes('id="okdocs"')); // an older CRM, or no contract: no button
 });
 test('an order started by the seller: no "I want to order" on the page, but a refused offer stays refused', async () => {
-  const b = (await open(json(offer({ status: 'updated', order: { stage: 'in_production' } })))).body; assert.ok(b.includes('class="steps"') && !b.includes('data-answer=') && !b.includes('id="hold"'));
-  assert.ok(!(await open(json(offer({ status: 'rejected', order: { stage: 'documents_preparing' } })))).body.includes('class="steps"'));
+  const b = (await open(json(offer({ status: 'updated', order: { stage: 'in_production' } })))).body; assert.ok(b.includes('class="bar"') && !b.includes('data-answer=') && !b.includes('id="hold"'));
+  assert.ok(!(await open(json(offer({ status: 'rejected', order: { stage: 'documents_preparing' } })))).body.includes('class="bar"'));
 });
