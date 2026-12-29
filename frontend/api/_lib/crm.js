@@ -55,9 +55,9 @@ export async function crmCode(token, b, fetcher = fetch) {
   if (email.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return [400, { error: 'bad_email' }];
   const r = await call(token + '/documents-code', 'application/json', 15000, fetcher, { email }, 'POST', null, [422, 429]);
   if (!r) return [404, { error: 'not_found' }];
-  if (!r.ok) return [409, { error: r.status === 422 ? 'bad_email' : await json429(r) }];
+  if (!r.ok) return [409, { error: r.status === 422 ? (await r.json().catch(() => null))?.error === 'wrong_email' ? 'wrong_email' : 'bad_email' : await json429(r) }];
   const j = await r.json(); if (j.sent !== true) throw new Error('code not sent');
-  return [200, { ok: true, minutes: Number.isInteger(j.code_minutes) ? j.code_minutes : 10 }]; // the CRM says the same for a strange address
+  return [200, { ok: true, minutes: Number.isInteger(j.code_minutes) ? j.code_minutes : 10 }]; // a CRM older than the wrong_email answer says this for a strange address too
 }
 export async function crmUnlock(token, b, fetcher = fetch) {
   const code = typeof b.code === 'string' ? b.code.trim() : '';

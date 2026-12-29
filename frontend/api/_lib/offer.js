@@ -114,7 +114,7 @@ export function money(n, lang) { // cents only when there are any
   return lang === 'lv' ? group('\u00a0') + (cents ? ',' + cents : '') + '\u00a0€' : '€' + group(',') + (cents ? '.' + cents : '');
 }
 const dmy = s => s.split('-').reverse().join('.');
-const V = '17'; // raise when offer-page.css or offer-page.js changes
+const V = '18'; // raise when offer-page.css or offer-page.js changes
 
 const shell = (lang, title, body) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer"><title>${esc(title)}</title><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/offer-page.css?v=${V}"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icons/favicon-48.png" type="image/png" sizes="48x48"></head><body>${body}</body></html>`;
 const home = lang => lang === 'lv' ? '/lv/' : '/';
