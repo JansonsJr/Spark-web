@@ -46,6 +46,11 @@ test('pictures follow the build', async () => {
   const { body } = await open(json(offer()));
   assert.ok(body.includes('st330-daugava-blue-dark-grey-cover.webp') && body.includes('st330-wheels-config') && !body.includes('st330-net-config'));
 });
+test('the logo leads to the home page in the page language, in every state', async () => {
+  const lv = '<a href="/lv/"><img src="/media/spark-logo', en = '<a href="/"><img src="/media/spark-logo';
+  for (const x of [{}, { status: 'accepted' }, { status: 'rejected' }, { status: 'requested' }]) { assert.ok((await open(json(offer(x)))).body.includes(lv)); assert.ok((await open(json(offer({ ...x, locale: 'en' })))).body.includes(en)); }
+  for (const status of [404, 500]) { assert.ok((await open(json({}, status))).body.includes(en)); assert.ok((await open(json({}, status), { headers: { 'accept-language': 'lv' } })).body.includes(lv)); }
+});
 test('language follows the CRM; without it the page is Latvian like the CRM line texts', async () => {
   assert.ok((await open(json(offer()))).body.includes('<html lang="lv">'));
   const en = (await open(json(offer({ locale: 'en' })))).body;
