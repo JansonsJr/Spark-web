@@ -96,6 +96,11 @@ const docs=$('docs');if(docs){
   const want=/[?&]code=(legal|invoice)\b/.exec(location.search);if(want){history.replaceState(null,'',location.pathname);ask1('?'+want[1]+'=1')}
   addEventListener('pageshow',e=>{if(e.persisted)location.reload()}); // back from the paper: the page then knows that this device may open them
 }
+// The client approves the papers they have opened. The page is drawn again with the time the CRM recorded.
+$('okdocs')?.addEventListener('click',async()=>{const b=$('okdocs'),note=$('okn');b.disabled=true;note.textContent='';
+  let error='unavailable';try{const r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'documents_approved',revision:+b.dataset.revision})});error=r.ok?'':(await r.json()).error}catch{}
+  if(!error||error==='stale_revision'||error==='code_required'){location.reload();return}
+  b.disabled=false;note.textContent=tr('It did not work. Try again, or contact SPARK.','Neizdevās. Mēģiniet vēlreiz vai sazinieties ar SPARK.')});
 // "Viewed": once per version in a tab, only from a visible page in a real browser. The seller's own look, …?preview, does not count.
 const rev=document.querySelector('[data-seen]')?.dataset.seen;if(rev&&!/[?&]preview\b/.test(location.search)){
   const k='spark-offer-seen:'+location.pathname+':'+rev;let seen=false;try{seen=sessionStorage.getItem(k)}catch{}

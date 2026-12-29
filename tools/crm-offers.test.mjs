@@ -339,6 +339,22 @@ test('the code for the papers: sent by the CRM, checked by the CRM, kept in a co
   assert.match(await page({}), /<p class="note" id="docsw" hidden>Kods nav pienācis\?.*„Jauns kods”.*<a href="mailto:/); // what to do when no letter comes: the page never says whether the address was right
   assert.ok(!(await open(json(offer({ status: 'accepted' })))).body.includes('id="docs"')); // no papers, no window
 });
+test('the client approves the papers: only with the access of the code, and the page then shows when', async () => {
+  const cookie = `doc=${ACCESS}`, post = (body, answer, headers = { cookie }) => open(answer, { method: 'POST', body, headers }), yes = { event: 'documents_approved', revision: 2 };
+  const ok = await post(yes, json({ ok: true, approved_at: '2026-12-29T10:00:00Z' }));
+  assert.equal(ok.calls[0][0], `https://crm.example/api/integration/v1/offers/${TOKEN}/documents-approval`); assert.deepEqual(JSON.parse(ok.calls[0][1].body), { revision: 2 }); assert.equal(ok.calls[0][1].headers['x-documents-access'], ACCESS);
+  assert.deepEqual([ok.code, ok.body, ok.h['set-cookie']], [200, { ok: true }, undefined]);
+  for (const headers of [{}, { cookie: 'doc=short' }]) { const r = await post(yes, json({ ok: true }), headers); assert.deepEqual([r.code, r.body.error, r.calls.length], [409, 'code_required', 0]); }
+  for (const revision of [0, '2', null]) { const r = await post({ ...yes, revision }, json({ ok: true })); assert.deepEqual([r.code, r.calls.length], [400, 0]); }
+  const old = await post(yes, json({ error: 'code_required' }, 403)); assert.deepEqual([old.code, old.body.error], [409, 'code_required']); assert.match(old.h['set-cookie'], /^doc=; .*Max-Age=0/);
+  assert.deepEqual((await post(yes, json({ code: 'stale_revision' }, 409))).body, { error: 'stale_revision' }); assert.equal((await post(yes, json({}, 404))).code, 404);
+  for (const [x, status] of [[{}, 200], [{ code: 'forbidden' }, 403], [{}, 500]]) assert.equal((await post(yes, json(x, status))).code, 503);
+  const page = async (order, headers = { cookie }) => (await open(json(offer({ status: 'accepted', order: { stage: 'documents_sent', ...SUMS, ...PAPERS, ...order } })), { headers })).body;
+  assert.match(await page({ documents_approved_at: null }), /id="okdocs" data-revision="\d+">Apstiprinu dokumentus/);
+  const locked = await page({ documents_approved_at: null }, {}); assert.ok(!locked.includes('id="okdocs"') && locked.includes('kad būsiet tos atvēruši'));
+  const done = await page({ documents_approved_at: '2026-12-28T10:00:00Z' }); assert.ok(!done.includes('id="okdocs"') && /Dokumenti apstiprināti<\/span><span>[^<]*12:00/.test(done));
+  for (const x of [{}, { documents_approved_at: null, legal_pack_url: null }, { documents_approved_at: 'x' }]) assert.ok(!(await page(x)).includes('id="okdocs"')); // an older CRM, or no contract: no button
+});
 test('an order started by the seller: no "I want to order" on the page, but a refused offer stays refused', async () => {
   const b = (await open(json(offer({ status: 'updated', order: { stage: 'in_production' } })))).body; assert.ok(b.includes('class="bar"') && !b.includes('data-answer=') && !b.includes('id="hold"'));
   assert.ok(!(await open(json(offer({ status: 'rejected', order: { stage: 'documents_preparing' } })))).body.includes('class="bar"'));

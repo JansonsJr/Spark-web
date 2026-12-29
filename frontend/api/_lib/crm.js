@@ -68,6 +68,18 @@ export async function crmUnlock(token, b, fetcher = fetch) {
   const j = await r.json(), left = Math.floor((Date.parse(j.expires_at) - Date.now()) / 1000); if (!ACCESS.test(j.access) || !(left > 0)) throw new Error('access shape');
   return [200, { ok: true }, j.access, left];
 }
+// The client has read the papers and approves them. Only a device that may open them can do it; not a signature: the contract is signed apart.
+export async function crmApprove(token, b, access, fetcher = fetch) {
+  if (!Number.isInteger(b.revision) || b.revision < 1) return [400, { error: 'bad_request' }];
+  if (!ACCESS.test(access)) return [409, { error: 'code_required' }];
+  const r = await call(token + '/documents-approval', 'application/json', 8000, fetcher, { revision: b.revision }, 'POST', { 'x-documents-access': access });
+  if (!r) return [404, { error: 'not_found' }];
+  const j = await r.json();
+  if (r.status === 403 && j.error === 'code_required') return [409, { error: 'code_required' }, '', 0]; // the access has ended: the cookie goes too
+  if (r.status === 409 && j.code === 'stale_revision') return [409, { error: 'stale_revision' }];
+  if (!r.ok || j.ok !== true) throw new Error('approval ' + r.status);
+  return [200, { ok: true }];
+}
 
 // A configuration the client changed in the configurator -> the same offer. The CRM decides what it means: "updated" = nobody has checked
 // the enquiry yet, so it is replaced (revision + 1); "requested" = the seller's offer stays and gets the client's wish. The comment follows as its own event.
@@ -120,7 +132,8 @@ function ordered(x) {
   const sum = v => Number.isFinite(v) && v >= 0 ? v : null;
   return { stage: x.stage, making: MAKING.indexOf(x.production_stage?.code), vat: x.vat_included === true, advance: sum(x.advance), paid: sum(x.paid), remaining: sum(x.remaining),
     // Papers of the order, there once the seller has sent them. The addresses are the CRM's: the page links to our own server, which has the key.
-    legal: !!x.legal_pack_url, invoice: !!x.advance_invoice_url, invoiceNo: typeof x.advance_invoice_number === 'string' ? x.advance_invoice_number : '', due: /^\d{4}-\d{2}-\d{2}$/.test(x.advance_due_at) ? x.advance_due_at : null };
+    legal: !!x.legal_pack_url, invoice: !!x.advance_invoice_url, invoiceNo: typeof x.advance_invoice_number === 'string' ? x.advance_invoice_number : '', due: /^\d{4}-\d{2}-\d{2}$/.test(x.advance_due_at) ? x.advance_due_at : null,
+    approve: !!x.legal_pack_url && x.documents_approved_at === null, approvedAt: Number.isNaN(Date.parse(x.documents_approved_at)) ? null : minute(x.documents_approved_at) }; // the field is missing in an older CRM: no button
 }
 
 const day = s => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Riga' }).format(new Date(s));
